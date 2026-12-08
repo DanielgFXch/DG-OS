@@ -1,0 +1,24 @@
+/* DG-OS: isolated Muse Sync panel */
+.dgos-muse-panel{margin:18px 0 24px;padding:20px;background:linear-gradient(135deg,rgba(17,37,61,.97),rgba(9,20,38,.98));border:1px solid rgba(99,171,238,.32);border-radius:22px;color:#edf6ff;box-shadow:0 12px 40px #0002}
+.dgos-muse-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dgos-muse-head small{font-size:10px;font-weight:800;letter-spacing:.15em;color:#82c8ff}
+.dgos-muse-head h3{margin:5px 0;font-size:22px;letter-spacing:-.03em}
+.dgos-muse-head p,.dgos-muse-notice{margin:6px 0 12px;color:#acc5db;font-size:12px;line-height:1.5}
+.dgos-muse-head button{background:#1d4566;border:1px solid #3c6788;color:#e1f3ff;border-radius:12px;padding:11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.dgos-muse-status{font-size:12px;color:#8fc2e5;margin:10px 0 15px}
+.dgos-muse-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:13px}
+.dgos-muse-grid>div{min-width:0;background:rgba(5,17,34,.65);border:1px solid #29445c;border-radius:15px;padding:15px}
+.dgos-muse-grid h4{font-size:14px;margin:0 0 12px;color:#c5e8ff}
+.dgos-muse-brief strong{display:block;margin:8px 0;font-size:17px}
+.dgos-muse-brief p{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:#e0edfa}
+.dgos-muse-meta,.dgos-muse-empty{font-size:11px;color:#9db4ca;line-height:1.55}
+.dgos-muse-priorities{padding-left:18px;font-size:12px;line-height:1.7;color:#d5e9fb}
+.dgos-muse-log{padding:0;margin:0;list-style:none}
+.dgos-muse-log li{padding:9px 0;border-bottom:1px solid #263b50;display:flex;flex-direction:column;gap:3px}
+.dgos-muse-log li:last-child{border:0}
+.dgos-muse-log li span{font-size:10px;color:#8fb6d5}
+.dgos-muse-log li strong{font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.dgos-muse-log li time{font-size:10px;color:#88a5c2}
+.dgos-muse-settings{display:inline-block;color:#8bd0ff;text-decoration:none;font-size:12px;margin-top:15px}
+.dgos-muse-panel :focus-visible{outline:2px solid #8bd0ff;outline-offset:3px}
+@media(max-width:650px){.dgos-muse-panel{padding:15px}.dgos-muse-grid{grid-template-columns:1fr}.dgos-muse-head{flex-wrap:wrap}.dgos-muse-head button{margin-left:auto}}

@@ -13,12 +13,12 @@ for(const name of ['personalHome','personalTasks','personalCalendar','personalHe
  'whoopSleepAnalysis','personalJarvis','personalJarvisOrbBtn','jarvisLifeCommandForm','jarvisLifeCommandInput','tradingWorkspace']){
  assert.ok(html.includes('id="'+name+'"'),'Do not remove original JS hooks: '+name);
 }
-for(const item of ['premium-ui.css?v=1.0.1','premium-ui.js?v=1.0.1']){
+for(const item of ['premium-ui.css?v=1.0.1','premium-ui.js?v=1.0.2']){
  assert.ok(html.includes(item),'New UI asset linked in index: '+item);
  assert.ok(sw.includes(item),'New UI asset available offline: '+item);
 }
 assert.ok(html.indexOf('jarvis-weather.css?v=1') < html.indexOf('premium-ui.css?v=1.0.1'),'Design system must be the last stylesheet');
-assert.ok(html.indexOf('navigation.js?v=0.60.1') < html.indexOf('premium-ui.js?v=1.0.1'),'Route engine must initialise before quick access');
+assert.ok(html.indexOf('navigation.js?v=0.60.1') < html.indexOf('premium-ui.js?v=1.0.2'),'Route engine must initialise before quick access');
 assert.ok(css.includes('@media(max-width:700px)'),'Mobile design must be explicit');
 assert.ok(css.includes('@media(max-width:390px)'),'Small iPhone sizes must be handled');
 assert.ok(css.includes('prefers-reduced-motion'),'Motion must respect accessibility');
@@ -116,7 +116,7 @@ assert.ok(dialog,'Native dialog should be appended');
 const search=dialog.children[0].children[1],list=dialog.children[2];
 trigger.click();
 assert.equal(dialog.open,true,'Header trigger opens quick access');
-assert.equal(list.children.length,11,'All genuine destinations should be available');
+assert.equal(list.children.length,12,'All genuine destinations should be available');
 search.value='schlafanalyse';search.fire('input');
 assert.equal(list.children.length,1,'Search filters by German label');
 dialog.fire('keydown',{key:'Enter',target:search,preventDefault(){},isComposing:false});

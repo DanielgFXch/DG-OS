@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07101c"><title>DG-OS · Muse Bridge</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#07101c;color:#eaf4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#163b60 0%,#07101c 55%);padding:28px 18px}
+main{max-width:580px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+a{color:#9dd1ff;text-decoration:none}.brand{font-size:12px;letter-spacing:2px;color:#78bafa;font-weight:750}
+h1{font-size:32px;letter-spacing:-1px;margin:0 0 10px}h2{font-size:18px;margin:0 0 10px}p{line-height:1.58;color:#b0c7da;font-size:14px}
+.card{border:1px solid #263e52;background:#101f2d;border-radius:22px;padding:22px;margin:16px 0}
+.pill{border:1px solid #244b61;border-radius:90px;color:#8bcee5;padding:7px 10px;font-size:11px}
+button{font:inherit;font-weight:650;border:0;cursor:pointer;background:#64b7ff;color:#051522;border-radius:13px;padding:15px 16px;width:100%;margin-top:10px}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#1a354b;color:#d0e9ff}.danger{background:#40252c;color:#ffd1da}
+code{display:block;border:1px solid #31556d;background:#071523;border-radius:10px;padding:13px;overflow-wrap:anywhere;font-size:12px;line-height:1.6;user-select:all}
+label{display:block;font-size:12px;color:#8fb0c6;margin:14px 0 5px}
+.small{font-size:12px;color:#82a2b7}.ok{color:#75d5a1}.err{color:#ff9da8}.hidden{display:none}
+ol{padding-left:21px;line-height:1.8;color:#c3d7e8;font-size:14px}
+</style></head><body><main>
+<div class="top"><div class="brand">DG / OS · JARVIS</div><a href="./index.html">Zurück zu DG-OS</a></div>
+<h1>Muse Bridge</h1><p>Verbinde einen externen KI-Assistenten mit deinem persönlichen DG-OS – mit einem zeitlich begrenzten, widerrufbaren Leseschlüssel. Kein Trading-Zugriff, keine Änderungen an Daten.</p>
+<div class="card"><div class="pill">SCHRITT 1 · GERÄTESICHERHEIT</div><h2 style="margin-top:15px">Eigentümergerät prüfen</h2>
+<p>Öffne diese Seite auf deinem iPhone, auf dem DG-OS bereits mit Telegram gekoppelt ist. Nur ein gültig gekoppeltes Gerät darf einen Schlüssel erzeugen.</p>
+<div id="deviceStatus" class="small"></div><button id="check">Verbindung prüfen</button></div>
+<div class="card"><div class="pill">SCHRITT 2 · LESEZUGRIFF</div><h2 style="margin-top:15px">Muse-Schlüssel erstellen</h2>
+<p>Der Schlüssel ist 30 Tage gültig. Beim Erstellen werden frühere Muse-Schlüssel automatisch gesperrt. Kopiere ihn nur in die vertrauenswürdige App-Einstellung – nie in öffentliche Chats.</p>
+<button id="create" disabled>30-Tage-Schlüssel erstellen</button>
+<div id="generated" class="hidden"><label>Einmalig angezeigter privater Schlüssel</label><code id="key"></code><button id="copy" class="secondary">Schlüssel kopieren</button><div id="expiry" class="small"></div></div>
+</div>
+<div class="card"><div class="pill">SCHRITT 3 · VERBINDEN</div><h2 style="margin-top:15px">Muse konfigurieren</h2>
+<ol><li>Öffne Muse und prüfe, ob deine Version externe APIs oder Custom Connectors unterstützt.</li><li>Verwende die API-URL unten und deinen privaten Schlüssel im HTTP-Header <strong>Authorization: Bearer ...</strong>.</li><li>Teste den Lesebefehl mit <strong>?action=health</strong> und danach <strong>?action=overview</strong>.</li><li>Wenn Muse keine eigene API-Verbindung erlaubt, ist eine alternative Integration erforderlich. Niemals den Schlüssel als normalen Chat-Text senden.</li></ol>
+<label>Nur-Lese-API (HTTPS)</label><code>https://jzvnmhfhyvmmbontsoej.supabase.co/functions/v1/muse-bridge?action=overview</code>
+<button class="secondary" id="copyEndpoint">API-Adresse kopieren</button></div>
+<div class="card"><div class="pill">ZUGRIFFSKONTROLLE</div><h2 style="margin-top:15px">Zugänge verwalten</h2>
+<button class="secondary" id="status" disabled>Aktive Schlüssel anzeigen</button><div id="connections" class="small"></div>
+<button class="danger" id="revoke" disabled>Alle Muse-Schlüssel sofort sperren</button></div>
+<p id="feedback" role="status" aria-live="polite"></p><p class="small">Datenumfang: offene Aufgaben, DG-OS-Kalendertermine, offene Rechnungen und Einkaufsliste. Gmail, WHOOP, Marktdaten, Trading Brain und Trading-Regeln sind nicht verfügbar.</p>
+</main><script>
+(()=>{"use strict";
+const BASE="https://jzvnmhfhyvmmbontsoej.supabase.co/functions/v1/muse-bridge";
+const $=id=>document.getElementById(id);let owner="";
+const tell=(msg,bad=false)=>{const el=$("feedback");el.textContent=msg;el.className=bad?"err":"ok"};
+function session(){return localStorage.getItem("dgos.deviceSession")||localStorage.getItem("dgos.whoopSession")||""}
+async function request(action,method="GET"){const response=await fetch(BASE+"?action="+action,{method,cache:"no-store",headers:{"authorization":"Bearer "+owner,"content-type":"application/json"}});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"HTTP "+response.status);return data}
+function ready(on){for(const id of ["create","status","revoke"])$(id).disabled=!on}
+$("check").onclick=async()=>{owner=session();if(!owner){$("deviceStatus").textContent="Keine lokale Geräteverbindung gefunden.";ready(false);tell("Bitte zuerst die DG-OS-App mit Telegram koppeln und diese Seite im selben Browser öffnen.",true);return}try{const x=await request("status");ready(true);$("deviceStatus").textContent="Dein Eigentümergerät ist verbunden.";tell("Verbindung bestätigt. Aktive Schlüssel: "+x.connections.filter(c=>!c.revoked_at&&new Date(c.expires_at)>new Date()).length)}catch(e){ready(false);tell("Gerät konnte nicht bestätigt werden: "+e.message,true)}};
+$("create").onclick=async()=>{if(!confirm("Neuen Leseschlüssel erzeugen und bisherige Muse-Schlüssel sperren?"))return;try{const x=await request("pair","POST");$("generated").classList.remove("hidden");$("key").textContent=x.token;$("expiry").textContent="Gültig bis "+new Date(x.expiresAt).toLocaleString("de-CH");tell("Schlüssel erstellt. Nur einmal sichtbar. Bitte sicher verwahren.")}catch(e){tell("Fehler: "+e.message,true)}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("key").textContent);tell("Schlüssel kopiert. Bitte nur in einer sicheren Connector-Konfiguration verwenden.")}catch{tell("Bitte Schlüssel manuell kopieren.",true)}};
+$("copyEndpoint").onclick=async()=>{try{await navigator.clipboard.writeText(BASE+"?action=overview");tell("API-Adresse kopiert.")}catch{tell("Bitte API-Adresse manuell kopieren.",true)}};
+$("status").onclick=async()=>{try{const x=await request("status");$("connections").textContent=x.connections.map(c=>(c.revoked_at?"Gesperrt":new Date(c.expires_at)<new Date()?"Abgelaufen":"Aktiv")+" · "+c.label+" · bis "+new Date(c.expires_at).toLocaleDateString("de-CH")).join(" | ")||"Keine Zugänge vorhanden."}catch(e){tell(e.message,true)}};
+$("revoke").onclick=async()=>{if(!confirm("Alle aktiven Muse-Schlüssel sofort sperren?"))return;try{const x=await request("revoke","POST");$("generated").classList.add("hidden");$("key").textContent="";tell(x.count+" Schlüssel gesperrt.");$("connections").textContent="Alle bisherigen Verbindungen wurden gesperrt."}catch(e){tell(e.message,true)}};
+if(session())$("check").click();
+})();
+</script></body></html>

@@ -44,6 +44,7 @@
     { id:'private', title:'Privat', description:'Deine persönliche Organisation', icon:'▣', target:'personalPrivate', keys:'privat liste dokumente rechnungen' },
     { id:'social', title:'Social Media', description:'Social Hub und Analysen', icon:'◎', target:'personalSocial', keys:'instagram social' },
     { id:'trading', title:'Trading', description:'Market Desk und Marktüberblick', icon:'▥', target:'tradingWorkspace', keys:'gold markt analyse' },
+    { id:'muse', title:'Muse Bridge', description:'KI-Agent mit deinem Jarvis verbinden', icon:'↔', href:'./muse-bridge.html', keys:'muse bridge connector verbinden integration ki agent' },
     { id:'settings', title:'Stimme & Einstellungen', description:'Jarvis Stimme und Verbindungen', icon:'⚙', target:'personalJarvis', keys:'einstellungen profil voice audio provider', after:() => {
       const settings = document.getElementById('jarvisDashSettingsLink');
       if (settings) settings.click();
@@ -102,6 +103,7 @@
   function choose(action) {
     if (!action) return;
     dialog.close();
+    if (action.href) { window.location.assign(action.href); return; }
     showRoute(action.target,action.section,action.after);
   }
   function render() {

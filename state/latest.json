@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-21T01:19:26.991Z",
+  "updatedAt": "2026-12-21T07:44:40.835Z",
   "dgOsVersion": "0.59.8",
   "liveData": {
-    "price": 3670.26696,
+    "price": 3651.04826,
     "dailyOpen": 3653.97847,
     "dailyHigh": 3687.85957,
-    "dailyLow": 3652.96804,
+    "dailyLow": 3643.69941,
     "barDate": "2026-12-21",
     "weeklyOpen": 3653.97847,
     "weeklyHigh": 3687.85957,
-    "weeklyLow": 3652.96804,
+    "weeklyLow": 3643.69941,
     "weekBarDate": "2026-12-21",
     "monthlyOpen": 3626.6499,
     "monthlyHigh": 3854.63989,
@@ -19,7 +19,7 @@
   "sessions": {
     "asia": {
       "high": 3687.85957,
-      "low": 3667.84038,
+      "low": 3643.69941,
       "date": "2026-12-21"
     },
     "london": {
@@ -36,38 +36,38 @@
   "premiumDiscount": {
     "daily": {
       "high": 3687.85957,
-      "low": 3652.96804,
-      "range": 34.891529999999875,
-      "equilibrium": 3670.413805,
-      "price": 3670.26696,
-      "distanceToEq": -0.14684500000021217,
-      "distanceToEqPercent": -0.4208614526224923,
-      "zone": "equilibrium",
+      "low": 3643.69941,
+      "range": 44.160159999999905,
+      "equilibrium": 3665.77949,
+      "price": 3651.04826,
+      "distanceToEq": -14.731229999999869,
+      "distanceToEqPercent": -33.35864272230875,
+      "zone": "discount",
       "isPremium": false,
-      "isDiscount": false,
-      "isEquilibrium": true
+      "isDiscount": true,
+      "isEquilibrium": false
     },
     "weekly": {
       "high": 3687.85957,
-      "low": 3652.96804,
-      "range": 34.891529999999875,
-      "equilibrium": 3670.413805,
-      "price": 3670.26696,
-      "distanceToEq": -0.14684500000021217,
-      "distanceToEqPercent": -0.4208614526224923,
-      "zone": "equilibrium",
+      "low": 3643.69941,
+      "range": 44.160159999999905,
+      "equilibrium": 3665.77949,
+      "price": 3651.04826,
+      "distanceToEq": -14.731229999999869,
+      "distanceToEqPercent": -33.35864272230875,
+      "zone": "discount",
       "isPremium": false,
-      "isDiscount": false,
-      "isEquilibrium": true
+      "isDiscount": true,
+      "isEquilibrium": false
     },
     "monthly": {
       "high": 3854.63989,
       "low": 3570.80005,
       "range": 283.8398400000001,
       "equilibrium": 3712.71997,
-      "price": 3670.26696,
-      "distanceToEq": -42.45301000000018,
-      "distanceToEqPercent": -14.956677681329078,
+      "price": 3651.04826,
+      "distanceToEq": -61.671710000000076,
+      "distanceToEqPercent": -21.727644012200702,
       "zone": "discount",
       "isPremium": false,
       "isDiscount": true,
@@ -75,10 +75,10 @@
     }
   },
   "htfBias": {
-    "bias": "bullish",
-    "confidence": 100,
-    "trendStrength": 36,
-    "reason": "Daily > Open · Weekly > Open · Monthly > Open",
+    "bias": "mixed",
+    "confidence": 67,
+    "trendStrength": 7,
+    "reason": "Daily < Open · Weekly < Open · Monthly > Open",
     "lastBOS": null,
     "currentStructure": null
   },
@@ -98,8 +98,8 @@
       "type": "low",
       "timeframe": "Daily",
       "period": "2026-12-21",
-      "price": 3652.96804,
-      "status": "active"
+      "price": 3643.69941,
+      "status": "approaching"
     },
     {
       "id": "weeklyHigh",
@@ -116,8 +116,8 @@
       "type": "low",
       "timeframe": "Weekly",
       "period": "2026-12-21",
-      "price": 3652.96804,
-      "status": "active"
+      "price": 3643.69941,
+      "status": "approaching"
     },
     {
       "id": "monthlyHigh",
@@ -152,7 +152,7 @@
       "type": "low",
       "timeframe": "Asia Session",
       "period": "2026-12-21",
-      "price": 3667.84038,
+      "price": 3643.69941,
       "status": "approaching"
     },
     {
@@ -162,7 +162,7 @@
       "timeframe": "London Session",
       "period": "2026-12-20",
       "price": 3656.44082,
-      "status": "sweeped"
+      "status": "approaching"
     },
     {
       "id": "londonLow",
@@ -171,7 +171,7 @@
       "timeframe": "London Session",
       "period": "2026-12-20",
       "price": 3653.67151,
-      "status": "active"
+      "status": "sweeped"
     },
     {
       "id": "nyHigh",
@@ -180,7 +180,7 @@
       "timeframe": "New York Session",
       "period": "2026-12-20",
       "price": 3657.68793,
-      "status": "sweeped"
+      "status": "approaching"
     },
     {
       "id": "nyLow",
@@ -189,7 +189,7 @@
       "timeframe": "New York Session",
       "period": "2026-12-20",
       "price": 3652.96804,
-      "status": "active"
+      "status": "sweeped"
     }
   ],
   "pois": [
@@ -235,19 +235,18 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "asiaLow",
         "londonHigh",
         "londonLow",
         "nyHigh"
       ],
       "relatedSession": null,
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-17T02:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-17 02:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 9.13
+      "distanceToPrice": 10.09
     },
     {
       "id": "orderBlock-H1-2026-12-15 12:00:00-3696.1481-3709.4856",
@@ -292,13 +291,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-16T02:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-16 02:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 32.55
+      "distanceToPrice": 51.77
     },
     {
       "id": "orderBlock-H1-2026-12-15 13:00:00-3675.5036-3712.2281",
@@ -347,13 +346,13 @@
         "asiaHigh"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-15T18:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-15 18:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 23.6
+      "distanceToPrice": 42.82
     },
     {
       "id": "orderBlock-H1-2026-12-16 14:00:00-3635.4383-3649.6350",
@@ -396,12 +395,16 @@
       },
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [],
+      "relatedLiquidity": [
+        "dailyLow",
+        "weeklyLow",
+        "asiaLow"
+      ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 27.73
+      "distanceToPrice": 8.51
     },
     {
       "id": "orderBlock-H1-2026-12-17 12:00:00-3675.9300-3689.7579",
@@ -450,13 +453,13 @@
         "asiaHigh"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-18T07:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 07:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 12.58
+      "distanceToPrice": 31.8
     },
     {
       "id": "orderBlock-H1-2026-12-18 01:00:00-3693.1713-3711.5392",
@@ -501,10 +504,10 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": null,
-      "distanceToPrice": 32.09
+      "distanceToPrice": 51.31
     },
     {
       "id": "orderBlock-H1-2026-12-18 12:00:00-3649.1023-3660.2115",
@@ -548,18 +551,16 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonHigh",
         "londonLow",
         "nyHigh",
         "nyLow"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 15.61
+      "distanceToPrice": 3.61
     },
     {
       "id": "orderBlock-H1-2026-12-20 13:00:00-3653.9290-3654.1480",
@@ -603,19 +604,17 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonLow",
         "nyLow"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-20T23:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-20 23:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 16.23
+      "distanceToPrice": 2.99
     },
     {
       "id": "orderBlock-H1-2026-12-20 16:00:00-3656.0255-3656.2443",
@@ -663,13 +662,13 @@
         "nyHigh"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-20T23:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-20 23:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 14.13
+      "distanceToPrice": 5.09
     },
     {
       "id": "orderBlock-H1-2026-12-20 18:00:00-3656.8834-3657.1025",
@@ -717,10 +716,13 @@
         "nyHigh"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
-      "reaction": null,
-      "distanceToPrice": 13.27
+      "reaction": {
+        "at": "2026-12-21T07:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 07:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 5.94
     },
     {
       "id": "orderBlock-H1-2026-12-21 00:00:00-3667.8404-3687.8596",
@@ -730,10 +732,10 @@
       "priceLow": 3667.84038,
       "timeframe": "H1",
       "createdAt": "2026-12-21T00:00:00.000Z",
-      "status": "fresh",
+      "status": "mitigated",
       "strength": null,
-      "confidence": 100,
-      "reason": "Bearischer Order Block: Kerze 2026-12-21 00:00:00 UTC (bullish) vor Displacement-Kerze 2026-12-21 01:00:00 UTC (3.7x Ø-Range, Close bei 99% der Kerze)",
+      "confidence": 94,
+      "reason": "Bearischer Order Block: Kerze 2026-12-21 00:00:00 UTC (bullish) vor Displacement-Kerze 2026-12-21 01:00:00 UTC (3.9x Ø-Range, Close bei 89% der Kerze)",
       "sourceCandle": {
         "datetime": "2026-12-21 00:00:00",
         "open": 3672.52874,
@@ -745,115 +747,93 @@
         "datetime": "2026-12-21 01:00:00",
         "open": 3684.0444,
         "high": 3687.72357,
-        "low": 3670.12882,
-        "close": 3670.26696
+        "low": 3668.37858,
+        "close": 3670.52761
       },
-      "impulseSize": 17.73075000000017,
+      "impulseSize": 19.48099000000002,
       "displacement": {
         "candle": {
           "datetime": "2026-12-21 01:00:00",
           "open": 3684.0444,
           "high": 3687.72357,
-          "low": 3670.12882,
-          "close": 3670.26696
+          "low": 3668.37858,
+          "close": 3670.52761
         },
-        "range": 17.594750000000204,
-        "avgRange": 4.787815333333401,
-        "ratio": 3.6749015521762582
+        "range": 19.344990000000053,
+        "avgRange": 4.904498000000058,
+        "ratio": 3.9443364030324455
       },
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
         "dailyHigh",
         "weeklyHigh",
-        "asiaHigh",
-        "asiaLow"
+        "asiaHigh"
       ],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
-      "reaction": null,
-      "distanceToPrice": 7.58
+      "reaction": {
+        "at": "2026-12-21T03:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 03:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 26.8
     },
     {
-      "id": "fvg-H1-2026-12-14 07:00:00-3704.5269-3704.5275",
-      "type": "fvg",
-      "direction": "bearish",
-      "priceHigh": 3704.52745,
-      "priceLow": 3704.52693,
+      "id": "orderBlock-H1-2026-12-21 02:00:00-3645.2448-3670.9232",
+      "type": "orderBlock",
+      "direction": "bullish",
+      "priceHigh": 3670.92322,
+      "priceLow": 3645.24478,
       "timeframe": "H1",
-      "createdAt": "2026-12-14T07:00:00.000Z",
+      "createdAt": "2026-12-21T02:00:00.000Z",
       "status": "mitigated",
       "strength": null,
-      "confidence": 0,
-      "reason": "Bearische Preislücke: High der Kerze 2026-12-14 08:00:00 UTC liegt unter dem Low der Kerze 2026-12-14 06:00:00 UTC",
+      "confidence": 80,
+      "reason": "Bullischer Order Block: Kerze 2026-12-21 02:00:00 UTC (bearish) vor Displacement-Kerze 2026-12-21 03:00:00 UTC (1.9x Ø-Range, Close bei 97% der Kerze)",
       "sourceCandle": {
-        "datetime": "2026-12-14 07:00:00",
-        "open": 3710.35402,
-        "high": 3716.78127,
-        "low": 3701.78426,
-        "close": 3702.38877
+        "datetime": "2026-12-21 02:00:00",
+        "open": 3670.92322,
+        "high": 3670.92322,
+        "low": 3645.24478,
+        "close": 3651.04263
       },
       "formedThroughCandle": {
-        "datetime": "2026-12-14 08:00:00",
-        "open": 3702.7182,
-        "high": 3704.52693,
-        "low": 3687.72357,
-        "close": 3695.66653
+        "datetime": "2026-12-21 03:00:00",
+        "open": 3650.65044,
+        "high": 3657.70447,
+        "low": 3643.69941,
+        "close": 3657.28887
       },
-      "impulseSize": null,
-      "displacement": null,
+      "impulseSize": 12.459690000000137,
+      "displacement": {
+        "candle": {
+          "datetime": "2026-12-21 03:00:00",
+          "open": 3650.65044,
+          "high": 3657.70447,
+          "low": 3643.69941,
+          "close": 3657.28887
+        },
+        "range": 14.005059999999958,
+        "avgRange": 7.520839333333364,
+        "ratio": 1.8621671570522271
+      },
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [],
+      "relatedLiquidity": [
+        "dailyLow",
+        "weeklyLow",
+        "asiaLow",
+        "londonHigh",
+        "londonLow",
+        "nyHigh",
+        "nyLow"
+      ],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
-      "premiumDiscountZone": "premium",
-      "reaction": {
-        "at": "2026-12-14T15:00:00.000Z",
-        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-14 15:00:00 UTC wieder außerhalb geschlossen"
-      },
-      "distanceToPrice": 34.26
-    },
-    {
-      "id": "fvg-H1-2026-12-14 08:00:00-3697.6779-3701.7843",
-      "type": "fvg",
-      "direction": "bearish",
-      "priceHigh": 3701.78426,
-      "priceLow": 3697.67786,
-      "timeframe": "H1",
-      "createdAt": "2026-12-14T08:00:00.000Z",
-      "status": "mitigated",
-      "strength": null,
-      "confidence": 31,
-      "reason": "Bearische Preislücke: High der Kerze 2026-12-14 09:00:00 UTC liegt unter dem Low der Kerze 2026-12-14 07:00:00 UTC",
-      "sourceCandle": {
-        "datetime": "2026-12-14 08:00:00",
-        "open": 3702.7182,
-        "high": 3704.52693,
-        "low": 3687.72357,
-        "close": 3695.66653
-      },
-      "formedThroughCandle": {
-        "datetime": "2026-12-14 09:00:00",
-        "open": 3695.28678,
-        "high": 3697.67786,
-        "low": 3689.35621,
-        "close": 3690.19261
-      },
-      "impulseSize": null,
-      "displacement": null,
-      "structureReference": null,
-      "mitigationDetail": null,
-      "relatedLiquidity": [],
-      "relatedSession": "london",
-      "relatedHTFBias": "bullish",
-      "premiumDiscountZone": "premium",
-      "reaction": {
-        "at": "2026-12-14T15:00:00.000Z",
-        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-14 15:00:00 UTC wieder außerhalb geschlossen"
-      },
-      "distanceToPrice": 29.46
+      "relatedHTFBias": "mixed",
+      "premiumDiscountZone": "discount",
+      "reaction": null,
+      "distanceToPrice": 7.04
     },
     {
       "id": "fvg-H1-2026-12-14 12:00:00-3692.7622-3694.2686",
@@ -865,7 +845,7 @@
       "createdAt": "2026-12-14T12:00:00.000Z",
       "status": "mitigated",
       "strength": null,
-      "confidence": 10,
+      "confidence": 8,
       "reason": "Bullische Preislücke: Low der Kerze 2026-12-14 13:00:00 UTC liegt über dem High der Kerze 2026-12-14 11:00:00 UTC",
       "sourceCandle": {
         "datetime": "2026-12-14 12:00:00",
@@ -887,13 +867,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-15T07:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-15 07:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 23.25
+      "distanceToPrice": 42.47
     },
     {
       "id": "fvg-H1-2026-12-14 14:00:00-3686.5488-3694.2686",
@@ -905,7 +885,7 @@
       "createdAt": "2026-12-14T14:00:00.000Z",
       "status": "mitigated",
       "strength": null,
-      "confidence": 46,
+      "confidence": 39,
       "reason": "Bearische Preislücke: High der Kerze 2026-12-14 15:00:00 UTC liegt unter dem Low der Kerze 2026-12-14 13:00:00 UTC",
       "sourceCandle": {
         "datetime": "2026-12-14 14:00:00",
@@ -931,13 +911,13 @@
         "asiaHigh"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-16T06:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-16 06:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 20.14
+      "distanceToPrice": 39.36
     },
     {
       "id": "fvg-H1-2026-12-14 15:00:00-3678.9052-3682.0207",
@@ -949,7 +929,7 @@
       "createdAt": "2026-12-14T15:00:00.000Z",
       "status": "mitigated",
       "strength": null,
-      "confidence": 18,
+      "confidence": 16,
       "reason": "Bearische Preislücke: High der Kerze 2026-12-14 16:00:00 UTC liegt unter dem Low der Kerze 2026-12-14 14:00:00 UTC",
       "sourceCandle": {
         "datetime": "2026-12-14 15:00:00",
@@ -971,13 +951,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-16T08:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-16 08:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 10.2
+      "distanceToPrice": 29.41
     },
     {
       "id": "fvg-H1-2026-12-15 00:00:00-3667.2995-3668.6477",
@@ -1009,17 +989,15 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [
-        "asiaLow"
-      ],
+      "relatedLiquidity": [],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
-      "premiumDiscountZone": "discount",
+      "relatedHTFBias": "mixed",
+      "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-17T02:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-17 02:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 2.29
+      "distanceToPrice": 16.93
     },
     {
       "id": "fvg-H1-2026-12-15 02:00:00-3680.9824-3683.0879",
@@ -1053,13 +1031,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-15T15:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-15 15:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 11.77
+      "distanceToPrice": 30.99
     },
     {
       "id": "fvg-H1-2026-12-15 07:00:00-3699.3362-3699.8580",
@@ -1093,13 +1071,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-15T18:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-15 18:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 29.33
+      "distanceToPrice": 48.55
     },
     {
       "id": "fvg-H1-2026-12-15 17:00:00-3703.2383-3714.8483",
@@ -1133,10 +1111,10 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": null,
-      "distanceToPrice": 38.78
+      "distanceToPrice": 58
     },
     {
       "id": "fvg-H1-2026-12-15 20:00:00-3710.5751-3710.9882",
@@ -1170,13 +1148,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-17T21:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-17 21:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 40.51
+      "distanceToPrice": 59.73
     },
     {
       "id": "fvg-H1-2026-12-16 08:00:00-3667.0900-3676.0651",
@@ -1208,17 +1186,15 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [
-        "asiaLow"
-      ],
+      "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-16T11:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-16 11:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 1.31
+      "distanceToPrice": 20.53
     },
     {
       "id": "fvg-H1-2026-12-16 13:00:00-3649.6350-3653.7689",
@@ -1251,19 +1227,17 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonLow",
         "nyLow"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-18T14:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 14:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 18.57
+      "distanceToPrice": 0.65
     },
     {
       "id": "fvg-H1-2026-12-16 15:00:00-3630.2502-3635.4383",
@@ -1297,10 +1271,10 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 37.42
+      "distanceToPrice": 18.2
     },
     {
       "id": "fvg-H1-2026-12-16 18:00:00-3629.5006-3632.2691",
@@ -1334,13 +1308,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-18T16:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 16:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 39.38
+      "distanceToPrice": 20.16
     },
     {
       "id": "fvg-H1-2026-12-16 19:00:00-3638.3482-3642.8390",
@@ -1372,15 +1346,19 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [],
+      "relatedLiquidity": [
+        "dailyLow",
+        "weeklyLow",
+        "asiaLow"
+      ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-18T17:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 17:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 29.67
+      "distanceToPrice": 10.45
     },
     {
       "id": "fvg-H1-2026-12-16 20:00:00-3646.0583-3652.8346",
@@ -1413,19 +1391,17 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonLow",
         "nyLow"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-16T23:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-16 23:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 20.82
+      "distanceToPrice": 1.6
     },
     {
       "id": "fvg-H1-2026-12-17 01:00:00-3668.0441-3671.5503",
@@ -1457,17 +1433,15 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [
-        "asiaLow"
-      ],
+      "relatedLiquidity": [],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
-      "premiumDiscountZone": "equilibrium",
+      "relatedHTFBias": "mixed",
+      "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-17T09:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-17 09:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 0.47
+      "distanceToPrice": 18.75
     },
     {
       "id": "fvg-H1-2026-12-17 16:00:00-3677.4170-3679.4476",
@@ -1501,10 +1475,10 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": null,
-      "distanceToPrice": 8.17
+      "distanceToPrice": 27.38
     },
     {
       "id": "fvg-H1-2026-12-17 17:00:00-3681.0605-3702.8808",
@@ -1542,10 +1516,10 @@
         "asiaHigh"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": null,
-      "distanceToPrice": 21.7
+      "distanceToPrice": 40.92
     },
     {
       "id": "fvg-H1-2026-12-17 21:00:00-3696.1745-3703.7037",
@@ -1579,13 +1553,13 @@
       "mitigationDetail": null,
       "relatedLiquidity": [],
       "relatedSession": null,
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
       "reaction": {
         "at": "2026-12-18T03:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 03:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 29.67
+      "distanceToPrice": 48.89
     },
     {
       "id": "fvg-H1-2026-12-18 02:00:00-3681.0719-3693.1713",
@@ -1623,10 +1597,13 @@
         "asiaHigh"
       ],
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "premium",
-      "reaction": null,
-      "distanceToPrice": 16.85
+      "reaction": {
+        "at": "2026-12-21T02:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 02:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 36.07
     },
     {
       "id": "fvg-H1-2026-12-18 08:00:00-3667.0954-3667.1294",
@@ -1658,14 +1635,15 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [
-        "asiaLow"
-      ],
+      "relatedLiquidity": [],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
-      "premiumDiscountZone": "discount",
-      "reaction": null,
-      "distanceToPrice": 3.15
+      "relatedHTFBias": "mixed",
+      "premiumDiscountZone": "premium",
+      "reaction": {
+        "at": "2026-12-21T03:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 03:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 16.06
     },
     {
       "id": "fvg-H1-2026-12-18 09:00:00-3654.4601-3665.5119",
@@ -1698,21 +1676,19 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonHigh",
         "londonLow",
         "nyHigh",
         "nyLow"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-18T14:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-18 14:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 10.28
+      "distanceToPrice": 8.94
     },
     {
       "id": "fvg-H1-2026-12-18 13:00:00-3643.2527-3649.1023",
@@ -1744,12 +1720,16 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [],
+      "relatedLiquidity": [
+        "dailyLow",
+        "weeklyLow",
+        "asiaLow"
+      ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 24.09
+      "distanceToPrice": 4.87
     },
     {
       "id": "fvg-H1-2026-12-18 16:00:00-3639.9389-3644.3673",
@@ -1759,7 +1739,7 @@
       "priceLow": 3639.93892,
       "timeframe": "H1",
       "createdAt": "2026-12-18T16:00:00.000Z",
-      "status": "fresh",
+      "status": "mitigated",
       "strength": null,
       "confidence": 38,
       "reason": "Bullische Preislücke: Low der Kerze 2026-12-18 17:00:00 UTC liegt über dem High der Kerze 2026-12-18 15:00:00 UTC",
@@ -1781,12 +1761,19 @@
       "displacement": null,
       "structureReference": null,
       "mitigationDetail": null,
-      "relatedLiquidity": [],
+      "relatedLiquidity": [
+        "dailyLow",
+        "weeklyLow",
+        "asiaLow"
+      ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
-      "reaction": null,
-      "distanceToPrice": 28.11
+      "reaction": {
+        "at": "2026-12-21T04:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 04:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 8.9
     },
     {
       "id": "fvg-H1-2026-12-18 17:00:00-3652.1573-3654.5700",
@@ -1819,19 +1806,17 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonLow",
         "nyLow"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-20T15:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-20 15:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 16.9
+      "distanceToPrice": 2.32
     },
     {
       "id": "fvg-H1-2026-12-20 14:00:00-3654.1480-3656.0250",
@@ -1864,21 +1849,19 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonHigh",
         "londonLow",
         "nyHigh",
         "nyLow"
       ],
       "relatedSession": "london",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-20T18:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-20 18:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 15.18
+      "distanceToPrice": 4.04
     },
     {
       "id": "fvg-H1-2026-12-20 17:00:00-3656.2443-3656.8834",
@@ -1915,13 +1898,13 @@
         "nyHigh"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": {
         "at": "2026-12-20T23:00:00.000Z",
         "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-20 23:00:00 UTC wieder außerhalb geschlossen"
       },
-      "distanceToPrice": 13.7
+      "distanceToPrice": 5.52
     },
     {
       "id": "fvg-H1-2026-12-20 19:00:00-3654.9708-3656.8834",
@@ -1959,10 +1942,10 @@
         "nyHigh"
       ],
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 14.34
+      "distanceToPrice": 4.88
     },
     {
       "id": "fvg-H1-2026-12-20 22:00:00-3654.7036-3657.4596",
@@ -1972,7 +1955,7 @@
       "priceLow": 3654.7036,
       "timeframe": "H1",
       "createdAt": "2026-12-20T22:00:00.000Z",
-      "status": "fresh",
+      "status": "mitigated",
       "strength": null,
       "confidence": 100,
       "reason": "Bullische Preislücke: Low der Kerze 2026-12-20 23:00:00 UTC liegt über dem High der Kerze 2026-12-20 21:00:00 UTC",
@@ -1995,18 +1978,16 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "dailyLow",
-        "weeklyLow",
         "londonHigh",
         "londonLow",
         "nyHigh",
         "nyLow"
       ],
       "relatedSession": null,
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 14.19
+      "distanceToPrice": 5.03
     },
     {
       "id": "fvg-H1-2026-12-20 23:00:00-3657.6474-3667.8404",
@@ -2016,7 +1997,7 @@
       "priceLow": 3657.64738,
       "timeframe": "H1",
       "createdAt": "2026-12-20T23:00:00.000Z",
-      "status": "fresh",
+      "status": "mitigated",
       "strength": null,
       "confidence": 100,
       "reason": "Bullische Preislücke: Low der Kerze 2026-12-21 00:00:00 UTC liegt über dem High der Kerze 2026-12-20 22:00:00 UTC",
@@ -2039,76 +2020,72 @@
       "structureReference": null,
       "mitigationDetail": null,
       "relatedLiquidity": [
-        "asiaLow",
         "londonHigh",
         "nyHigh"
       ],
       "relatedSession": null,
-      "relatedHTFBias": "bullish",
+      "relatedHTFBias": "mixed",
       "premiumDiscountZone": "discount",
       "reaction": null,
-      "distanceToPrice": 7.52
+      "distanceToPrice": 11.7
+    },
+    {
+      "id": "fvg-H1-2026-12-21 02:00:00-3657.7045-3668.3786",
+      "type": "fvg",
+      "direction": "bearish",
+      "priceHigh": 3668.37858,
+      "priceLow": 3657.70447,
+      "timeframe": "H1",
+      "createdAt": "2026-12-21T02:00:00.000Z",
+      "status": "mitigated",
+      "strength": null,
+      "confidence": 100,
+      "reason": "Bearische Preislücke: High der Kerze 2026-12-21 03:00:00 UTC liegt unter dem Low der Kerze 2026-12-21 01:00:00 UTC",
+      "sourceCandle": {
+        "datetime": "2026-12-21 02:00:00",
+        "open": 3670.92322,
+        "high": 3670.92322,
+        "low": 3645.24478,
+        "close": 3651.04263
+      },
+      "formedThroughCandle": {
+        "datetime": "2026-12-21 03:00:00",
+        "open": 3650.65044,
+        "high": 3657.70447,
+        "low": 3643.69941,
+        "close": 3657.28887
+      },
+      "impulseSize": null,
+      "displacement": null,
+      "structureReference": null,
+      "mitigationDetail": null,
+      "relatedLiquidity": [
+        "londonHigh",
+        "nyHigh"
+      ],
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed",
+      "premiumDiscountZone": "discount",
+      "reaction": {
+        "at": "2026-12-21T07:00:00.000Z",
+        "reason": "Preis hat die Zone getestet und mit Kerze 2026-12-21 07:00:00 UTC wieder außerhalb geschlossen"
+      },
+      "distanceToPrice": 11.99
     }
   ],
   "structure": [
     {
-      "id": "swingHigh-internal-2026-12-14 05:00:00--3716.5572",
+      "id": "swingHigh-internal-2026-12-14 12:00:00--3717.3339",
       "type": "swingHigh",
       "label": null,
-      "price": 3716.55721,
-      "createdAt": "2026-12-14T05:00:00.000Z",
+      "price": 3717.33393,
+      "createdAt": "2026-12-14T12:00:00.000Z",
       "timeframe": "H1",
       "direction": null,
       "structureType": "internal",
       "status": "active",
-      "confidence": 17,
-      "reason": "Erster erkannter Swing High bei 3716.55721 (2026-12-14 05:00:00 UTC, interne Struktur) — noch kein Vergleichspunkt",
-      "sourceCandle": {
-        "datetime": "2026-12-14 05:00:00",
-        "open": 3701.32169,
-        "high": 3716.55721,
-        "low": 3700.55138,
-        "close": 3708.5082
-      },
-      "brokenLevel": null,
-      "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
-    },
-    {
-      "id": "swingHigh-internal-2026-12-14 07:00:00-HH-3716.7813",
-      "type": "swingHigh",
-      "label": "HH",
-      "price": 3716.78127,
-      "createdAt": "2026-12-14T07:00:00.000Z",
-      "timeframe": "H1",
-      "direction": "bullish",
-      "structureType": "internal",
-      "status": "active",
-      "confidence": 16,
-      "reason": "Higher High: Swing High bei 3716.78127 (2026-12-14 07:00:00 UTC, interne Struktur)",
-      "sourceCandle": {
-        "datetime": "2026-12-14 07:00:00",
-        "open": 3710.35402,
-        "high": 3716.78127,
-        "low": 3701.78426,
-        "close": 3702.38877
-      },
-      "brokenLevel": null,
-      "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
-    },
-    {
-      "id": "swingHigh-internal-2026-12-14 12:00:00-HH-3717.3339",
-      "type": "swingHigh",
-      "label": "HH",
-      "price": 3717.33393,
-      "createdAt": "2026-12-14T12:00:00.000Z",
-      "timeframe": "H1",
-      "direction": "bullish",
-      "structureType": "internal",
-      "status": "active",
       "confidence": 15,
-      "reason": "Higher High: Swing High bei 3717.33393 (2026-12-14 12:00:00 UTC, interne Struktur)",
+      "reason": "Erster erkannter Swing High bei 3717.33393 (2026-12-14 12:00:00 UTC, interne Struktur) — noch kein Vergleichspunkt",
       "sourceCandle": {
         "datetime": "2026-12-14 12:00:00",
         "open": 3691.22561,
@@ -2118,7 +2095,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-14 18:00:00-LH-3672.6805",
@@ -2141,7 +2118,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-14 22:00:00-LH-3668.4893",
@@ -2164,7 +2141,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 00:00:00-HH-3684.0554",
@@ -2187,7 +2164,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 05:00:00-HH-3708.6358",
@@ -2210,7 +2187,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 07:00:00-HH-3711.8425",
@@ -2233,7 +2210,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 10:00:00-LH-3708.5110",
@@ -2256,7 +2233,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 13:00:00-HH-3712.2281",
@@ -2279,7 +2256,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 18:00:00-HH-3726.0839",
@@ -2302,7 +2279,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 20:00:00-LH-3723.2854",
@@ -2325,7 +2302,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-15 23:00:00-LH-3706.6462",
@@ -2348,7 +2325,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-16 03:00:00-LH-3694.2628",
@@ -2371,7 +2348,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-16 07:00:00-LH-3688.2995",
@@ -2394,7 +2371,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-16 10:00:00-LH-3670.6450",
@@ -2417,7 +2394,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-16 21:00:00-LH-3660.4561",
@@ -2440,7 +2417,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-16 23:00:00-HH-3678.2304",
@@ -2463,7 +2440,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 02:00:00-HH-3683.9197",
@@ -2486,7 +2463,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 04:00:00-LH-3683.7398",
@@ -2509,7 +2486,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 07:00:00-HH-3687.3156",
@@ -2532,7 +2509,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 10:00:00-HH-3688.0912",
@@ -2555,7 +2532,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 13:00:00-HH-3697.6779",
@@ -2578,7 +2555,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 18:00:00-HH-3719.8796",
@@ -2601,7 +2578,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-17 20:00:00-LH-3716.4793",
@@ -2624,7 +2601,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 01:00:00-LH-3711.5392",
@@ -2647,7 +2624,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 05:00:00-LH-3679.7174",
@@ -2670,7 +2647,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 08:00:00-LH-3676.0831",
@@ -2693,7 +2670,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 12:00:00-LH-3660.2115",
@@ -2716,7 +2693,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 18:00:00-HH-3663.2399",
@@ -2739,7 +2716,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-18 21:00:00-LH-3657.5694",
@@ -2762,7 +2739,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-19 01:00:00-LH-3654.1482",
@@ -2785,7 +2762,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-19 03:00:00-HH-3654.1521",
@@ -2808,7 +2785,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-19 05:00:00-LH-3654.1484",
@@ -2831,7 +2808,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-19 07:00:00-HH-3654.6181",
@@ -2854,7 +2831,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-19 10:00:00-LH-3654.1509",
@@ -2877,7 +2854,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-20 14:00:00-HH-3656.4408",
@@ -2900,7 +2877,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-20 17:00:00-HH-3657.1094",
@@ -2923,7 +2900,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-20 19:00:00-HH-3657.6879",
@@ -2946,7 +2923,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-internal-2026-12-21 00:00:00-HH-3687.8596",
@@ -2969,66 +2946,43 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "swingLow-internal-2026-12-14 04:00:00--3700.4672",
-      "type": "swingLow",
-      "label": null,
-      "price": 3700.46718,
-      "createdAt": "2026-12-14T04:00:00.000Z",
+      "id": "swingHigh-internal-2026-12-21 04:00:00-LH-3670.1326",
+      "type": "swingHigh",
+      "label": "LH",
+      "price": 3670.13259,
+      "createdAt": "2026-12-21T04:00:00.000Z",
       "timeframe": "H1",
-      "direction": null,
+      "direction": "bearish",
       "structureType": "internal",
       "status": "active",
-      "confidence": 1,
-      "reason": "Erster erkannter Swing Low bei 3700.46718 (2026-12-14 04:00:00 UTC, interne Struktur) — noch kein Vergleichspunkt",
+      "confidence": 9,
+      "reason": "Lower High: Swing High bei 3670.13259 (2026-12-21 04:00:00 UTC, interne Struktur)",
       "sourceCandle": {
-        "datetime": "2026-12-14 04:00:00",
-        "open": 3703.1945,
-        "high": 3706.724,
-        "low": 3700.46718,
-        "close": 3701.02143
+        "datetime": "2026-12-21 04:00:00",
+        "open": 3656.75379,
+        "high": 3670.13259,
+        "low": 3652.4684,
+        "close": 3666.88535
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "swingLow-internal-2026-12-14 08:00:00-LL-3687.7236",
+      "id": "swingLow-internal-2026-12-14 10:00:00--3676.4706",
       "type": "swingLow",
-      "label": "LL",
-      "price": 3687.72357,
-      "createdAt": "2026-12-14T08:00:00.000Z",
-      "timeframe": "H1",
-      "direction": "bearish",
-      "structureType": "internal",
-      "status": "active",
-      "confidence": 10,
-      "reason": "Lower Low: Swing Low bei 3687.72357 (2026-12-14 08:00:00 UTC, interne Struktur)",
-      "sourceCandle": {
-        "datetime": "2026-12-14 08:00:00",
-        "open": 3702.7182,
-        "high": 3704.52693,
-        "low": 3687.72357,
-        "close": 3695.66653
-      },
-      "brokenLevel": null,
-      "relatedSession": "london",
-      "relatedHTFBias": "bullish"
-    },
-    {
-      "id": "swingLow-internal-2026-12-14 10:00:00-LL-3676.4706",
-      "type": "swingLow",
-      "label": "LL",
+      "label": null,
       "price": 3676.47059,
       "createdAt": "2026-12-14T10:00:00.000Z",
       "timeframe": "H1",
-      "direction": "bearish",
+      "direction": null,
       "structureType": "internal",
       "status": "broken",
       "confidence": 14,
-      "reason": "Lower Low: Swing Low bei 3676.47059 (2026-12-14 10:00:00 UTC, interne Struktur)",
+      "reason": "Erster erkannter Swing Low bei 3676.47059 (2026-12-14 10:00:00 UTC, interne Struktur) — noch kein Vergleichspunkt",
       "sourceCandle": {
         "datetime": "2026-12-14 10:00:00",
         "open": 3690.27262,
@@ -3038,7 +2992,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-14 17:00:00-LL-3654.1317",
@@ -3061,7 +3015,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-14 21:00:00-HL-3659.1167",
@@ -3084,7 +3038,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-14 23:00:00-LL-3654.9708",
@@ -3107,7 +3061,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-15 06:00:00-HL-3692.2239",
@@ -3130,7 +3084,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-15 09:00:00-HL-3696.5844",
@@ -3153,7 +3107,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-15 11:00:00-LL-3692.4629",
@@ -3176,7 +3130,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-15 14:00:00-LL-3673.2295",
@@ -3199,7 +3153,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-15 22:00:00-HL-3692.7622",
@@ -3222,7 +3176,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 02:00:00-LL-3671.0720",
@@ -3245,7 +3199,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 09:00:00-LL-3646.9730",
@@ -3268,7 +3222,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 11:00:00-HL-3648.4672",
@@ -3291,7 +3245,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 13:00:00-LL-3626.6048",
@@ -3314,7 +3268,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 16:00:00-LL-3613.8918",
@@ -3337,7 +3291,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 18:00:00-HL-3615.0910",
@@ -3360,7 +3314,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-16 22:00:00-HL-3646.3358",
@@ -3383,7 +3337,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-17 05:00:00-HL-3673.0219",
@@ -3406,7 +3360,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-17 08:00:00-LL-3670.6782",
@@ -3429,7 +3383,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-17 11:00:00-HL-3671.9556",
@@ -3452,7 +3406,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-17 15:00:00-LL-3661.9306",
@@ -3475,7 +3429,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-17 22:00:00-HL-3686.0924",
@@ -3498,7 +3452,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 00:00:00-LL-3685.4131",
@@ -3521,7 +3475,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 02:00:00-LL-3676.3354",
@@ -3544,7 +3498,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 04:00:00-LL-3669.9280",
@@ -3567,7 +3521,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 10:00:00-LL-3643.6509",
@@ -3590,7 +3544,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 15:00:00-LL-3628.5358",
@@ -3613,7 +3567,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-18 21:00:00-HL-3646.1586",
@@ -3636,7 +3590,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-19 00:00:00-HL-3653.9252",
@@ -3659,7 +3613,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-19 02:00:00-LL-3653.9250",
@@ -3682,7 +3636,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-19 04:00:00-LL-3653.9242",
@@ -3705,7 +3659,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-19 07:00:00-LL-3652.5678",
@@ -3728,7 +3682,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-20 14:00:00-HL-3653.6715",
@@ -3751,7 +3705,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-20 17:00:00-HL-3656.0093",
@@ -3774,7 +3728,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-20 20:00:00-LL-3652.9680",
@@ -3797,7 +3751,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-internal-2026-12-20 22:00:00-HL-3653.7104",
@@ -3808,7 +3762,7 @@
       "timeframe": "H1",
       "direction": "bullish",
       "structureType": "internal",
-      "status": "active",
+      "status": "broken",
       "confidence": 8,
       "reason": "Higher Low: Swing Low bei 3653.71043 (2026-12-20 22:00:00 UTC, interne Struktur)",
       "sourceCandle": {
@@ -3820,7 +3774,30 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
+    },
+    {
+      "id": "swingLow-internal-2026-12-21 03:00:00-LL-3643.6994",
+      "type": "swingLow",
+      "label": "LL",
+      "price": 3643.69941,
+      "createdAt": "2026-12-21T03:00:00.000Z",
+      "timeframe": "H1",
+      "direction": "bearish",
+      "structureType": "internal",
+      "status": "active",
+      "confidence": 8,
+      "reason": "Lower Low: Swing Low bei 3643.69941 (2026-12-21 03:00:00 UTC, interne Struktur)",
+      "sourceCandle": {
+        "datetime": "2026-12-21 03:00:00",
+        "open": 3650.65044,
+        "high": 3657.70447,
+        "low": 3643.69941,
+        "close": 3657.28887
+      },
+      "brokenLevel": null,
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-internal-2026-12-14 15:00:00--3669.4136",
@@ -3847,7 +3824,7 @@
         "createdAt": "2026-12-14T10:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-15 02:00:00--3687.8228",
@@ -3874,7 +3851,7 @@
         "createdAt": "2026-12-15T00:00:00.000Z"
       },
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-15 13:00:00--3676.3338",
@@ -3901,7 +3878,7 @@
         "createdAt": "2026-12-15T11:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-15 17:00:00--3717.3454",
@@ -3928,7 +3905,7 @@
         "createdAt": "2026-12-15T13:00:00.000Z"
       },
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-16 01:00:00--3687.5606",
@@ -3955,7 +3932,7 @@
         "createdAt": "2026-12-15T22:00:00.000Z"
       },
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-internal-2026-12-16 08:00:00--3666.2452",
@@ -3982,7 +3959,7 @@
         "createdAt": "2026-12-16T02:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-internal-2026-12-16 15:00:00--3620.2052",
@@ -4009,7 +3986,7 @@
         "createdAt": "2026-12-16T13:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-17 12:00:00--3688.9092",
@@ -4036,7 +4013,7 @@
         "createdAt": "2026-12-17T10:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-17 14:00:00--3669.6292",
@@ -4063,7 +4040,7 @@
         "createdAt": "2026-12-17T11:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-17 17:00:00--3706.6616",
@@ -4090,7 +4067,7 @@
         "createdAt": "2026-12-17T13:00:00.000Z"
       },
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-18 08:00:00--3665.8292",
@@ -4117,7 +4094,7 @@
         "createdAt": "2026-12-18T04:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-internal-2026-12-18 13:00:00--3638.5346",
@@ -4144,7 +4121,7 @@
         "createdAt": "2026-12-18T10:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-internal-2026-12-20 19:00:00--3654.0249",
@@ -4171,7 +4148,7 @@
         "createdAt": "2026-12-20T17:00:00.000Z"
       },
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-internal-2026-12-20 23:00:00--3672.8919",
@@ -4198,43 +4175,47 @@
         "createdAt": "2026-12-20T19:00:00.000Z"
       },
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "swingHigh-external-2026-12-14 07:00:00--3716.7813",
+      "id": "CHOCH-internal-2026-12-21 02:00:00--3651.0426",
+      "type": "CHOCH",
+      "label": null,
+      "price": 3651.04263,
+      "createdAt": "2026-12-21T02:00:00.000Z",
+      "timeframe": "H1",
+      "direction": "bearish",
+      "structureType": "internal",
+      "status": "confirmed",
+      "confidence": 12,
+      "reason": "Change of Character (bearish): Close 3651.04263 bei 2026-12-21 02:00:00 UTC unter vorherigem Swing Low 3653.71043 (interne Struktur)",
+      "sourceCandle": {
+        "datetime": "2026-12-21 02:00:00",
+        "open": 3670.92322,
+        "high": 3670.92322,
+        "low": 3645.24478,
+        "close": 3651.04263
+      },
+      "brokenLevel": {
+        "type": "swingLow",
+        "price": 3653.71043,
+        "createdAt": "2026-12-20T22:00:00.000Z"
+      },
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed"
+    },
+    {
+      "id": "swingHigh-external-2026-12-14 12:00:00--3717.3339",
       "type": "swingHigh",
       "label": null,
-      "price": 3716.78127,
-      "createdAt": "2026-12-14T07:00:00.000Z",
+      "price": 3717.33393,
+      "createdAt": "2026-12-14T12:00:00.000Z",
       "timeframe": "H1",
       "direction": null,
       "structureType": "external",
       "status": "active",
-      "confidence": 2,
-      "reason": "Erster erkannter Swing High bei 3716.78127 (2026-12-14 07:00:00 UTC, externe Struktur) — noch kein Vergleichspunkt",
-      "sourceCandle": {
-        "datetime": "2026-12-14 07:00:00",
-        "open": 3710.35402,
-        "high": 3716.78127,
-        "low": 3701.78426,
-        "close": 3702.38877
-      },
-      "brokenLevel": null,
-      "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
-    },
-    {
-      "id": "swingHigh-external-2026-12-14 12:00:00-HH-3717.3339",
-      "type": "swingHigh",
-      "label": "HH",
-      "price": 3717.33393,
-      "createdAt": "2026-12-14T12:00:00.000Z",
-      "timeframe": "H1",
-      "direction": "bullish",
-      "structureType": "external",
-      "status": "active",
       "confidence": 18,
-      "reason": "Higher High: Swing High bei 3717.33393 (2026-12-14 12:00:00 UTC, externe Struktur)",
+      "reason": "Erster erkannter Swing High bei 3717.33393 (2026-12-14 12:00:00 UTC, externe Struktur) — noch kein Vergleichspunkt",
       "sourceCandle": {
         "datetime": "2026-12-14 12:00:00",
         "open": 3691.22561,
@@ -4244,7 +4225,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-15 07:00:00-LH-3711.8425",
@@ -4267,7 +4248,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-15 13:00:00-HH-3712.2281",
@@ -4290,7 +4271,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-15 18:00:00-HH-3726.0839",
@@ -4313,7 +4294,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-17 02:00:00-LH-3683.9197",
@@ -4336,7 +4317,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-17 13:00:00-HH-3697.6779",
@@ -4359,7 +4340,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-17 18:00:00-HH-3719.8796",
@@ -4382,7 +4363,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-18 01:00:00-LH-3711.5392",
@@ -4405,7 +4386,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-18 18:00:00-LH-3663.2399",
@@ -4428,7 +4409,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-19 03:00:00-LH-3654.1521",
@@ -4451,7 +4432,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-19 07:00:00-HH-3654.6181",
@@ -4474,7 +4455,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingHigh-external-2026-12-20 19:00:00-HH-3657.6879",
@@ -4497,43 +4478,43 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "swingLow-external-2026-12-14 10:00:00--3676.4706",
-      "type": "swingLow",
-      "label": null,
-      "price": 3676.47059,
-      "createdAt": "2026-12-14T10:00:00.000Z",
+      "id": "swingHigh-external-2026-12-21 00:00:00-HH-3687.8596",
+      "type": "swingHigh",
+      "label": "HH",
+      "price": 3687.85957,
+      "createdAt": "2026-12-21T00:00:00.000Z",
       "timeframe": "H1",
-      "direction": null,
+      "direction": "bullish",
       "structureType": "external",
-      "status": "broken",
-      "confidence": 13,
-      "reason": "Erster erkannter Swing Low bei 3676.47059 (2026-12-14 10:00:00 UTC, externe Struktur) — noch kein Vergleichspunkt",
+      "status": "active",
+      "confidence": 1,
+      "reason": "Higher High: Swing High bei 3687.85957 (2026-12-21 00:00:00 UTC, externe Struktur)",
       "sourceCandle": {
-        "datetime": "2026-12-14 10:00:00",
-        "open": 3690.27262,
-        "high": 3695.08185,
-        "low": 3676.47059,
-        "close": 3680.78536
+        "datetime": "2026-12-21 00:00:00",
+        "open": 3672.52874,
+        "high": 3687.85957,
+        "low": 3667.84038,
+        "close": 3684.6355
       },
       "brokenLevel": null,
-      "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "swingLow-external-2026-12-14 17:00:00-LL-3654.1317",
+      "id": "swingLow-external-2026-12-14 17:00:00--3654.1317",
       "type": "swingLow",
-      "label": "LL",
+      "label": null,
       "price": 3654.13173,
       "createdAt": "2026-12-14T17:00:00.000Z",
       "timeframe": "H1",
-      "direction": "bearish",
+      "direction": null,
       "structureType": "external",
       "status": "active",
       "confidence": 28,
-      "reason": "Lower Low: Swing Low bei 3654.13173 (2026-12-14 17:00:00 UTC, externe Struktur)",
+      "reason": "Erster erkannter Swing Low bei 3654.13173 (2026-12-14 17:00:00 UTC, externe Struktur) — noch kein Vergleichspunkt",
       "sourceCandle": {
         "datetime": "2026-12-14 17:00:00",
         "open": 3662.06938,
@@ -4543,7 +4524,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-14 23:00:00-HL-3654.9708",
@@ -4566,7 +4547,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-15 14:00:00-HL-3673.2295",
@@ -4589,7 +4570,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-16 02:00:00-LL-3671.0720",
@@ -4612,7 +4593,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-16 09:00:00-LL-3646.9730",
@@ -4635,7 +4616,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-16 16:00:00-LL-3613.8918",
@@ -4658,7 +4639,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-17 08:00:00-HL-3670.6782",
@@ -4681,7 +4662,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-17 15:00:00-LL-3661.9306",
@@ -4704,7 +4685,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-18 15:00:00-LL-3628.5358",
@@ -4727,7 +4708,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-18 21:00:00-HL-3646.1586",
@@ -4750,7 +4731,7 @@
       },
       "brokenLevel": null,
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-19 07:00:00-HL-3652.5678",
@@ -4773,7 +4754,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "asia",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-20 14:00:00-HL-3653.6715",
@@ -4796,7 +4777,7 @@
       },
       "brokenLevel": null,
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "swingLow-external-2026-12-20 20:00:00-LL-3652.9680",
@@ -4807,7 +4788,7 @@
       "timeframe": "H1",
       "direction": "bearish",
       "structureType": "external",
-      "status": "active",
+      "status": "broken",
       "confidence": 42,
       "reason": "Lower Low: Swing Low bei 3652.96804 (2026-12-20 20:00:00 UTC, externe Struktur)",
       "sourceCandle": {
@@ -4819,38 +4800,34 @@
       },
       "brokenLevel": null,
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "BOS-external-2026-12-14 15:00:00--3669.4136",
-      "type": "BOS",
-      "label": null,
-      "price": 3669.41358,
-      "createdAt": "2026-12-14T15:00:00.000Z",
+      "id": "swingLow-external-2026-12-21 03:00:00-LL-3643.6994",
+      "type": "swingLow",
+      "label": "LL",
+      "price": 3643.69941,
+      "createdAt": "2026-12-21T03:00:00.000Z",
       "timeframe": "H1",
       "direction": "bearish",
       "structureType": "external",
-      "status": "confirmed",
-      "confidence": 29,
-      "reason": "Break of Structure (bearish): Close 3669.41358 bei 2026-12-14 15:00:00 UTC unter vorherigem Swing Low 3676.47059 (externe Struktur)",
+      "status": "active",
+      "confidence": 8,
+      "reason": "Lower Low: Swing Low bei 3643.69941 (2026-12-21 03:00:00 UTC, externe Struktur)",
       "sourceCandle": {
-        "datetime": "2026-12-14 15:00:00",
-        "open": 3683.73795,
-        "high": 3686.54881,
-        "low": 3665.15174,
-        "close": 3669.41358
+        "datetime": "2026-12-21 03:00:00",
+        "open": 3650.65044,
+        "high": 3657.70447,
+        "low": 3643.69941,
+        "close": 3657.28887
       },
-      "brokenLevel": {
-        "type": "swingLow",
-        "price": 3676.47059,
-        "createdAt": "2026-12-14T10:00:00.000Z"
-      },
-      "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "brokenLevel": null,
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed"
     },
     {
-      "id": "CHOCH-external-2026-12-15 17:00:00--3717.3454",
-      "type": "CHOCH",
+      "id": "BOS-external-2026-12-15 17:00:00--3717.3454",
+      "type": "BOS",
       "label": null,
       "price": 3717.34536,
       "createdAt": "2026-12-15T17:00:00.000Z",
@@ -4859,7 +4836,7 @@
       "structureType": "external",
       "status": "confirmed",
       "confidence": 26,
-      "reason": "Change of Character (bullish): Close 3717.34536 bei 2026-12-15 17:00:00 UTC über vorherigem Swing High 3712.22808 (externe Struktur)",
+      "reason": "Break of Structure (bullish): Close 3717.34536 bei 2026-12-15 17:00:00 UTC über vorherigem Swing High 3712.22808 (externe Struktur)",
       "sourceCandle": {
         "datetime": "2026-12-15 17:00:00",
         "open": 3699.56327,
@@ -4873,7 +4850,7 @@
         "createdAt": "2026-12-15T13:00:00.000Z"
       },
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-16 08:00:00--3666.2452",
@@ -4900,7 +4877,7 @@
         "createdAt": "2026-12-16T02:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-external-2026-12-16 13:00:00--3646.8574",
@@ -4927,7 +4904,7 @@
         "createdAt": "2026-12-16T09:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-17 12:00:00--3688.9092",
@@ -4954,7 +4931,7 @@
         "createdAt": "2026-12-17T02:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-17 14:00:00--3669.6292",
@@ -4981,7 +4958,7 @@
         "createdAt": "2026-12-17T08:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-17 17:00:00--3706.6616",
@@ -5008,7 +4985,7 @@
         "createdAt": "2026-12-17T13:00:00.000Z"
       },
       "relatedSession": "ny",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-18 09:00:00--3651.9006",
@@ -5035,7 +5012,7 @@
         "createdAt": "2026-12-17T15:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "CHOCH-external-2026-12-20 14:00:00--3656.1502",
@@ -5062,7 +5039,7 @@
         "createdAt": "2026-12-19T07:00:00.000Z"
       },
       "relatedSession": "london",
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
     },
     {
       "id": "BOS-external-2026-12-20 23:00:00--3672.8919",
@@ -5089,11 +5066,38 @@
         "createdAt": "2026-12-20T19:00:00.000Z"
       },
       "relatedSession": null,
-      "relatedHTFBias": "bullish"
+      "relatedHTFBias": "mixed"
+    },
+    {
+      "id": "CHOCH-external-2026-12-21 02:00:00--3651.0426",
+      "type": "CHOCH",
+      "label": null,
+      "price": 3651.04263,
+      "createdAt": "2026-12-21T02:00:00.000Z",
+      "timeframe": "H1",
+      "direction": "bearish",
+      "structureType": "external",
+      "status": "confirmed",
+      "confidence": 9,
+      "reason": "Change of Character (bearish): Close 3651.04263 bei 2026-12-21 02:00:00 UTC unter vorherigem Swing Low 3652.96804 (externe Struktur)",
+      "sourceCandle": {
+        "datetime": "2026-12-21 02:00:00",
+        "open": 3670.92322,
+        "high": 3670.92322,
+        "low": 3645.24478,
+        "close": 3651.04263
+      },
+      "brokenLevel": {
+        "type": "swingLow",
+        "price": 3652.96804,
+        "createdAt": "2026-12-20T20:00:00.000Z"
+      },
+      "relatedSession": "asia",
+      "relatedHTFBias": "mixed"
     }
   ],
   "dgConfidence": {
-    "confidence": 84,
+    "confidence": 75,
     "contributions": [
       {
         "id": "session",
@@ -5112,30 +5116,30 @@
       {
         "id": "premiumDiscount",
         "label": "Premium/Discount",
-        "score": 33,
-        "status": "negative",
-        "reason": "1/3 Timeframes zeigen eine klare Premium/Discount-Lage (nicht Equilibrium)."
+        "score": 100,
+        "status": "positive",
+        "reason": "3/3 Timeframes zeigen eine klare Premium/Discount-Lage (nicht Equilibrium)."
       },
       {
         "id": "htfBias",
         "label": "HTF Bias",
-        "score": 100,
-        "status": "positive",
-        "reason": "Bias BULLISH bei 100% Confidence."
+        "score": 67,
+        "status": "negative",
+        "reason": "Bias MIXED bei 67% Confidence."
       },
       {
         "id": "fvg",
         "label": "Fair Value Gap",
-        "score": 79,
-        "status": "positive",
-        "reason": "3/31 Fair Value Gap-Zonen noch frisch, Ø 79% Confidence."
+        "score": 0,
+        "status": "negative",
+        "reason": "0/30 Fair Value Gap-Zonen noch frisch."
       },
       {
         "id": "orderBlock",
         "label": "Order Block",
-        "score": 90,
+        "score": 80,
         "status": "positive",
-        "reason": "2/11 Order Block-Zonen noch frisch, Ø 90% Confidence."
+        "reason": "1/12 Order Block-Zonen noch frisch, Ø 80% Confidence."
       }
     ],
     "positiveFactors": [
@@ -5154,43 +5158,43 @@
         "reason": "12/12 Level valide, 2 davon touched/sweeped."
       },
       {
-        "id": "htfBias",
-        "label": "HTF Bias",
+        "id": "premiumDiscount",
+        "label": "Premium/Discount",
         "score": 100,
         "status": "positive",
-        "reason": "Bias BULLISH bei 100% Confidence."
-      },
-      {
-        "id": "fvg",
-        "label": "Fair Value Gap",
-        "score": 79,
-        "status": "positive",
-        "reason": "3/31 Fair Value Gap-Zonen noch frisch, Ø 79% Confidence."
+        "reason": "3/3 Timeframes zeigen eine klare Premium/Discount-Lage (nicht Equilibrium)."
       },
       {
         "id": "orderBlock",
         "label": "Order Block",
-        "score": 90,
+        "score": 80,
         "status": "positive",
-        "reason": "2/11 Order Block-Zonen noch frisch, Ø 90% Confidence."
+        "reason": "1/12 Order Block-Zonen noch frisch, Ø 80% Confidence."
       }
     ],
     "negativeFactors": [
       {
-        "id": "premiumDiscount",
-        "label": "Premium/Discount",
-        "score": 33,
+        "id": "htfBias",
+        "label": "HTF Bias",
+        "score": 67,
         "status": "negative",
-        "reason": "1/3 Timeframes zeigen eine klare Premium/Discount-Lage (nicht Equilibrium)."
+        "reason": "Bias MIXED bei 67% Confidence."
+      },
+      {
+        "id": "fvg",
+        "label": "Fair Value Gap",
+        "score": 0,
+        "status": "negative",
+        "reason": "0/30 Fair Value Gap-Zonen noch frisch."
       }
     ],
     "missingFactors": []
   },
   "decision": {
-    "id": "decision-1797815966989",
-    "timestamp": "2026-12-21T01:19:26.989Z",
+    "id": "decision-1797839080834",
+    "timestamp": "2026-12-21T07:44:40.834Z",
     "state": "WAIT",
-    "confidence": 84,
+    "confidence": 75,
     "reason": "DG-Regeln teilweise definiert, aber die Regelanwendung ist noch nicht implementiert (nächste Ausbaustufe der Decision Engine).",
     "supportingModules": [
       "htfBias",
@@ -5227,14 +5231,14 @@
       "htfBias": {
         "label": "HTF Bias",
         "available": true,
-        "direction": "bullish",
-        "summary": "Bias BULLISH (100% Confidence)."
+        "direction": null,
+        "summary": "Bias MIXED (67% Confidence)."
       },
       "structure": {
         "label": "Structure Engine",
         "available": true,
-        "direction": "bullish",
-        "summary": "Externe Struktur: BULLISH · Interne Struktur: BULLISH."
+        "direction": "bearish",
+        "summary": "Externe Struktur: BEARISH · Interne Struktur: BEARISH."
       },
       "liquidity": {
         "label": "Liquidity Engine",
@@ -5245,20 +5249,20 @@
       "pois": {
         "label": "POI Engine",
         "available": true,
-        "direction": "bullish",
-        "summary": "5/42 POIs frisch (3 bullish, 2 bearish)."
+        "direction": "bearish",
+        "summary": "1/42 POIs frisch (0 bullish, 1 bearish)."
       },
       "premiumDiscount": {
         "label": "Premium/Discount",
         "available": true,
         "direction": null,
-        "summary": "daily: equilibrium · weekly: equilibrium · monthly: discount"
+        "summary": "daily: discount · weekly: discount · monthly: discount"
       },
       "dgConfidence": {
         "label": "DG Confidence Engine",
         "available": true,
         "direction": null,
-        "summary": "84% Confidence · 5 positiv, 1 negativ, 0 fehlend."
+        "summary": "75% Confidence · 4 positiv, 2 negativ, 0 fehlend."
       }
     }
   },
@@ -5279,7 +5283,7 @@
         "type": "low",
         "timeframe": "Asia Session",
         "period": "2026-12-21",
-        "price": 3667.84038,
+        "price": 3643.69941,
         "status": "approaching"
       },
       {
@@ -5289,7 +5293,7 @@
         "timeframe": "London Session",
         "period": "2026-12-20",
         "price": 3656.44082,
-        "status": "sweeped"
+        "status": "approaching"
       },
       {
         "id": "londonLow",
@@ -5298,7 +5302,7 @@
         "timeframe": "London Session",
         "period": "2026-12-20",
         "price": 3653.67151,
-        "status": "active"
+        "status": "sweeped"
       },
       {
         "id": "nyHigh",
@@ -5307,7 +5311,7 @@
         "timeframe": "New York Session",
         "period": "2026-12-20",
         "price": 3657.68793,
-        "status": "sweeped"
+        "status": "approaching"
       },
       {
         "id": "nyLow",
@@ -5316,7 +5320,7 @@
         "timeframe": "New York Session",
         "period": "2026-12-20",
         "price": 3652.96804,
-        "status": "active"
+        "status": "sweeped"
       },
       {
         "id": "dailyHigh",
@@ -5333,8 +5337,8 @@
         "type": "low",
         "timeframe": "Daily",
         "period": "2026-12-21",
-        "price": 3652.96804,
-        "status": "active"
+        "price": 3643.69941,
+        "status": "approaching"
       },
       {
         "id": "weeklyHigh",
@@ -5351,153 +5355,15 @@
         "type": "low",
         "timeframe": "Weekly",
         "period": "2026-12-21",
-        "price": 3652.96804,
-        "status": "active"
+        "price": 3643.69941,
+        "status": "approaching"
       }
     ],
     "structureBias": {
-      "internal": "bullish",
-      "external": "bullish"
+      "internal": "bearish",
+      "external": "bearish"
     },
     "openZones": [
-      {
-        "id": "orderBlock-H1-2026-12-21 00:00:00-3667.8404-3687.8596",
-        "type": "orderBlock",
-        "direction": "bearish",
-        "priceHigh": 3687.85957,
-        "priceLow": 3667.84038,
-        "timeframe": "H1",
-        "createdAt": "2026-12-21T00:00:00.000Z",
-        "status": "fresh",
-        "strength": null,
-        "confidence": 100,
-        "reason": "Bearischer Order Block: Kerze 2026-12-21 00:00:00 UTC (bullish) vor Displacement-Kerze 2026-12-21 01:00:00 UTC (3.7x Ø-Range, Close bei 99% der Kerze)",
-        "sourceCandle": {
-          "datetime": "2026-12-21 00:00:00",
-          "open": 3672.52874,
-          "high": 3687.85957,
-          "low": 3667.84038,
-          "close": 3684.6355
-        },
-        "formedThroughCandle": {
-          "datetime": "2026-12-21 01:00:00",
-          "open": 3684.0444,
-          "high": 3687.72357,
-          "low": 3670.12882,
-          "close": 3670.26696
-        },
-        "impulseSize": 17.73075000000017,
-        "displacement": {
-          "candle": {
-            "datetime": "2026-12-21 01:00:00",
-            "open": 3684.0444,
-            "high": 3687.72357,
-            "low": 3670.12882,
-            "close": 3670.26696
-          },
-          "range": 17.594750000000204,
-          "avgRange": 4.787815333333401,
-          "ratio": 3.6749015521762582
-        },
-        "structureReference": null,
-        "mitigationDetail": null,
-        "relatedLiquidity": [
-          "dailyHigh",
-          "weeklyHigh",
-          "asiaHigh",
-          "asiaLow"
-        ],
-        "relatedSession": "asia",
-        "relatedHTFBias": "bullish",
-        "premiumDiscountZone": "premium",
-        "reaction": null,
-        "distanceToPrice": 7.58
-      },
-      {
-        "id": "fvg-H1-2026-12-20 22:00:00-3654.7036-3657.4596",
-        "type": "fvg",
-        "direction": "bullish",
-        "priceHigh": 3657.45965,
-        "priceLow": 3654.7036,
-        "timeframe": "H1",
-        "createdAt": "2026-12-20T22:00:00.000Z",
-        "status": "fresh",
-        "strength": null,
-        "confidence": 100,
-        "reason": "Bullische Preislücke: Low der Kerze 2026-12-20 23:00:00 UTC liegt über dem High der Kerze 2026-12-20 21:00:00 UTC",
-        "sourceCandle": {
-          "datetime": "2026-12-20 22:00:00",
-          "open": 3653.98289,
-          "high": 3657.64738,
-          "low": 3653.71043,
-          "close": 3657.47254
-        },
-        "formedThroughCandle": {
-          "datetime": "2026-12-20 23:00:00",
-          "open": 3657.48394,
-          "high": 3675.95249,
-          "low": 3657.45965,
-          "close": 3672.89193
-        },
-        "impulseSize": null,
-        "displacement": null,
-        "structureReference": null,
-        "mitigationDetail": null,
-        "relatedLiquidity": [
-          "dailyLow",
-          "weeklyLow",
-          "londonHigh",
-          "londonLow",
-          "nyHigh",
-          "nyLow"
-        ],
-        "relatedSession": null,
-        "relatedHTFBias": "bullish",
-        "premiumDiscountZone": "discount",
-        "reaction": null,
-        "distanceToPrice": 14.19
-      },
-      {
-        "id": "fvg-H1-2026-12-20 23:00:00-3657.6474-3667.8404",
-        "type": "fvg",
-        "direction": "bullish",
-        "priceHigh": 3667.84038,
-        "priceLow": 3657.64738,
-        "timeframe": "H1",
-        "createdAt": "2026-12-20T23:00:00.000Z",
-        "status": "fresh",
-        "strength": null,
-        "confidence": 100,
-        "reason": "Bullische Preislücke: Low der Kerze 2026-12-21 00:00:00 UTC liegt über dem High der Kerze 2026-12-20 22:00:00 UTC",
-        "sourceCandle": {
-          "datetime": "2026-12-20 23:00:00",
-          "open": 3657.48394,
-          "high": 3675.95249,
-          "low": 3657.45965,
-          "close": 3672.89193
-        },
-        "formedThroughCandle": {
-          "datetime": "2026-12-21 00:00:00",
-          "open": 3672.52874,
-          "high": 3687.85957,
-          "low": 3667.84038,
-          "close": 3684.6355
-        },
-        "impulseSize": null,
-        "displacement": null,
-        "structureReference": null,
-        "mitigationDetail": null,
-        "relatedLiquidity": [
-          "asiaLow",
-          "londonHigh",
-          "nyHigh"
-        ],
-        "relatedSession": null,
-        "relatedHTFBias": "bullish",
-        "premiumDiscountZone": "discount",
-        "reaction": null,
-        "distanceToPrice": 7.52
-      },
       {
         "id": "orderBlock-H1-2026-12-18 01:00:00-3693.1713-3711.5392",
         "type": "orderBlock",
@@ -5541,13 +5407,43 @@
         "mitigationDetail": null,
         "relatedLiquidity": [],
         "relatedSession": "asia",
-        "relatedHTFBias": "bullish",
+        "relatedHTFBias": "mixed",
         "premiumDiscountZone": "premium",
         "reaction": null,
-        "distanceToPrice": 32.09
+        "distanceToPrice": 51.31
       }
     ],
     "events": [
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T07:00:00.000Z",
+        "text": "Order Block bearish (H1, 3656.88–3657.10) — Preis hat die Zone getestet und mit Kerze 2026-12-21 07:00:00 UTC wieder außerhalb geschlossen"
+      },
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T07:00:00.000Z",
+        "text": "Fair Value Gap bearish (H1, 3657.70–3668.38) — Preis hat die Zone getestet und mit Kerze 2026-12-21 07:00:00 UTC wieder außerhalb geschlossen"
+      },
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T04:00:00.000Z",
+        "text": "Fair Value Gap bullish (H1, 3639.94–3644.37) — Preis hat die Zone getestet und mit Kerze 2026-12-21 04:00:00 UTC wieder außerhalb geschlossen"
+      },
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T03:00:00.000Z",
+        "text": "Order Block bearish (H1, 3667.84–3687.86) — Preis hat die Zone getestet und mit Kerze 2026-12-21 03:00:00 UTC wieder außerhalb geschlossen"
+      },
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T03:00:00.000Z",
+        "text": "Fair Value Gap bearish (H1, 3667.10–3667.13) — Preis hat die Zone getestet und mit Kerze 2026-12-21 03:00:00 UTC wieder außerhalb geschlossen"
+      },
+      {
+        "kind": "reaction",
+        "at": "2026-12-21T02:00:00.000Z",
+        "text": "Fair Value Gap bearish (H1, 3681.07–3693.17) — Preis hat die Zone getestet und mit Kerze 2026-12-21 02:00:00 UTC wieder außerhalb geschlossen"
+      },
       {
         "kind": "reaction",
         "at": "2026-12-20T23:00:00.000Z",
@@ -5567,42 +5463,11 @@
         "kind": "reaction",
         "at": "2026-12-20T18:00:00.000Z",
         "text": "Fair Value Gap bullish (H1, 3654.15–3656.03) — Preis hat die Zone getestet und mit Kerze 2026-12-20 18:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-20T15:00:00.000Z",
-        "text": "Fair Value Gap bullish (H1, 3652.16–3654.57) — Preis hat die Zone getestet und mit Kerze 2026-12-20 15:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-18T17:00:00.000Z",
-        "text": "Fair Value Gap bullish (H1, 3638.35–3642.84) — Preis hat die Zone getestet und mit Kerze 2026-12-18 17:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-18T16:00:00.000Z",
-        "text": "Fair Value Gap bullish (H1, 3629.50–3632.27) — Preis hat die Zone getestet und mit Kerze 2026-12-18 16:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-18T14:00:00.000Z",
-        "text": "Fair Value Gap bearish (H1, 3649.64–3653.77) — Preis hat die Zone getestet und mit Kerze 2026-12-18 14:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-18T14:00:00.000Z",
-        "text": "Fair Value Gap bearish (H1, 3654.46–3665.51) — Preis hat die Zone getestet und mit Kerze 2026-12-18 14:00:00 UTC wieder außerhalb geschlossen"
-      },
-      {
-        "kind": "reaction",
-        "at": "2026-12-18T07:00:00.000Z",
-        "text": "Order Block bearish (H1, 3675.93–3689.76) — Preis hat die Zone getestet und mit Kerze 2026-12-18 07:00:00 UTC wieder außerhalb geschlossen"
       }
     ]
   },
   "patternIds": [
     "displacement-2026-12-14 12:00:00",
-    "displacement-2026-12-14 14:00:00",
     "displacement-2026-12-15 00:00:00",
     "displacement-2026-12-15 13:00:00",
     "displacement-2026-12-15 14:00:00",
@@ -5621,7 +5486,10 @@
     "displacement-2026-12-20 23:00:00",
     "displacement-2026-12-21 00:00:00",
     "displacement-2026-12-21 01:00:00",
-    "engulfing-2026-12-14 07:00:00",
+    "displacement-2026-12-21 02:00:00",
+    "displacement-2026-12-21 03:00:00",
+    "displacement-2026-12-21 04:00:00",
+    "displacement-2026-12-21 05:00:00",
     "engulfing-2026-12-14 19:00:00",
     "engulfing-2026-12-15 12:00:00",
     "engulfing-2026-12-15 13:00:00",

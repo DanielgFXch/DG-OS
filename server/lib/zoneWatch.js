@@ -36,7 +36,7 @@ function describe(brain) {
       !p.timeframe || !p.type || !p.id || (d.direction && d.direction !== p.direction)) return null;
   const side = p.direction === 'bullish' ? 'BUY' : 'SELL';
   const sweeps = MB.liquiditySweepSupport(p.direction,brain.liquidity)
-    .filter(l => Number.isFinite(l.price)).sort((a,b) => Number(!!session[b.id])-Number(!!session[a.id]))
+    .filter(l => !['prevDayHigh','prevDayLow'].includes(l.id) && Number.isFinite(l.price)).sort((a,b) => Number(!!session[b.id])-Number(!!session[a.id]))
     .slice(0,3).map(l => (session[l.id] || l.label || l.id)+' '+MB.fmtPrice(l.price));
   const zone = ({fvg:'FVG',ifvg:'iFVG',orderBlock:'Order Block',breaker:'Breaker'})[p.type] || p.type;
   const status = d.status.startsWith('WATCH_') ? 'Reaktion abwarten' :
@@ -45,7 +45,7 @@ function describe(brain) {
   return [
     'XAUUSD · '+side+'-Zone · '+status,
     p.timeframe+' '+zone+' · '+MB.fmtPrice(p.priceLow)+' – '+MB.fmtPrice(p.priceHigh),
-    sweeps.length ? 'Sweeps: '+sweeps.join(' · ') : 'Kein passender Sweep bestätigt',
+    sweeps.length ? 'Sweeps: '+sweeps.join(' · ') : 'Kein weiterer Sweep ausgewiesen',
     'M5 (Hinweis): '+(labels[d.confirmation5m?.status] || 'unbekannt'),
     'M15 (massgeblich): '+(labels[d.confirmation?.status] || 'unbekannt'),
     d.reasons?.[0]

@@ -27,6 +27,7 @@
 //      throttled.
 // ---------------------------------------------------------------------------
 
+const zoneWatch = require('./lib/zoneWatch.js');
 const MB = require('../marketBrain.js');
 const { classifyMarketEvents, classifyTradingBrainEvents, buildActiveSetup } = require('../events.js');
 const rest = require('./lib/twelveDataRest.js');
@@ -271,10 +272,12 @@ class MarketState {
     // recompute's memory feeds back in so a sweep already observed doesn't
     // get reported as brand-new again ("nicht immer wieder als neu melden").
     const priorLiquidityMemory = this._prevTradingBrainState && this._prevTradingBrainState.liquidityMemory;
-    this.tradingBrain = MB.computeTradingBrainV1(this.candlesByTimeframe, this.brain.liquidity, this._currentPrice(), priorSetupContext, priorLiquidityMemory, this.newsEvents);
+    const frames = zoneWatch.closedConfirmations(this.candlesByTimeframe);
+    this.tradingBrain = MB.computeTradingBrainV1(frames, this.brain.liquidity, this._currentPrice(), priorSetupContext, priorLiquidityMemory, this.newsEvents);
     const decision = this.tradingBrain.decision;
     const { events: tbEvents, statusEventEmitted, approachEventEmitted, liquidityApproachEventEmitted } = classifyTradingBrainEvents(this._prevTradingBrainState, this.tradingBrain, this._currentPrice());
     if (tbEvents.length) {
+      zoneWatch.prepare(tbEvents, this.tradingBrain, frames, this.getFreshness());
       this._pendingEvents.push(...tbEvents);
       this._notifyEvents(tbEvents);
     }

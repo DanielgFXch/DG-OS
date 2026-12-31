@@ -27,6 +27,7 @@
 //      throttled.
 // ---------------------------------------------------------------------------
 
+const dailyWatch = require('./lib/dailyWatch.js');
 const zoneWatch = require('./lib/zoneWatch.js');
 const MB = require('../marketBrain.js');
 const { classifyMarketEvents, classifyTradingBrainEvents, buildActiveSetup } = require('../events.js');
@@ -276,6 +277,8 @@ class MarketState {
     this.tradingBrain = MB.computeTradingBrainV1(frames, this.brain.liquidity, this._currentPrice(), priorSetupContext, priorLiquidityMemory, this.newsEvents);
     const decision = this.tradingBrain.decision;
     const { events: tbEvents, statusEventEmitted, approachEventEmitted, liquidityApproachEventEmitted } = classifyTradingBrainEvents(this._prevTradingBrainState, this.tradingBrain, this._currentPrice());
+    const dailyAlerts = dailyWatch.update(tbEvents, this.tradingBrain, frames, this._currentPrice(),
+      this.getFreshness(), this._prevTradingBrainState?.dailyAlerts);
     if (tbEvents.length) {
       zoneWatch.prepare(tbEvents, this.tradingBrain, frames, this.getFreshness());
       this._pendingEvents.push(...tbEvents);
@@ -287,6 +290,7 @@ class MarketState {
     // STATUS_EVENT_COOLDOWN_MS comment for why this exists.
     const prevTb = this._prevTradingBrainState;
     this._prevTradingBrainState = {
+      dailyAlerts,
       entryStatus: decision.status,
       activeSetup: this.activeSetup,
       liquidityMemory: this.tradingBrain.liquidityMemory,

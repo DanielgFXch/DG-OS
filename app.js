@@ -1333,7 +1333,7 @@ async function sendTelegramMessage(token,chatId,text){
 const ALERT_CATEGORY_TYPES={
   alertReady:['BUY_READY','SELL_READY'],
   alertLiquidity:['LIQUIDITY_APPROACHING','LIQUIDITY_SWEPT','LIQUIDITY_REACTED','IMPORTANT_POI_APPROACHING','PRIMARY_TARGET_REACHED'],
-  alertConfirmation:['REACTION_DETECTED','CONFIRMATION_DEVELOPING','ENGULFING_CONFIRMED','STRUCTURE_CONFIRMED'],
+  alertConfirmation:['5M_REACTION_DETECTED','5M_CONFIRMATION_DEVELOPING','5M_ENGULFING_CONFIRMED','5M_STRUCTURE_CONFIRMED','REACTION_DETECTED','CONFIRMATION_DEVELOPING','ENGULFING_CONFIRMED','STRUCTURE_CONFIRMED'],
   alertWatch:['WATCH_BUY','WATCH_SELL','BUY_CONFIRMATION','SELL_CONFIRMATION'],
   alertSystem:['DATA_NOT_READY','SYSTEM_RECOVERED','SETUP_INVALIDATED','MISSED']
 };
@@ -1364,6 +1364,7 @@ function saveSeenAlertKeys(set){
 }
 
 function alertText(event){
+  if(event.zoneWatch) return 'JARVIS · '+event.zoneWatch;
   const icon=ALERT_TYPE_ICON[event.type]||'🧠';
   const lines=[`${icon} DG OS: ${event.type}`];
   if(event.explanation) lines.push(event.explanation);
@@ -1393,7 +1394,8 @@ async function pollAndSendEventAlerts(){
     const res=await fetch(`${base}/api/events/XAUUSD?limit=25`,{cache:'no-store'});
     if(!res.ok) return;
     const{events}=await res.json();
-    const tradingEvents=(events||[]).filter(e=>e.source==='tradingBrainV1'&&enabledTypes.has(e.type));
+    const tradingEvents=(events||[]).filter(e=>e.source==='tradingBrainV1'&&!e.skipZonePush&&
+      (enabledTypes.has(e.type)||(e.zoneWatch&&Array.isArray(e.zoneTypes)&&e.zoneTypes.some(t=>enabledTypes.has(t)))));
     if(!tradingEvents.length) return;
 
     const seen=loadSeenAlertKeys();
@@ -1401,10 +1403,14 @@ async function pollAndSendEventAlerts(){
     if(!unseen.length) return;
 
     for(const event of unseen){
+      if(event.zoneWatch){
+        const age=Date.now()-Date.parse(event.at);
+        if(!Number.isFinite(age)||age< -5000||age>60000) continue;
+      }
       const text=alertText(event);
       assistantLogMessage('assistant',text);
       assistantSpeak(text);
-      if(tg.token&&tg.chatId){
+      if(tg.token&&tg.chatId&&!event.serverTelegram){
         try{
           await sendTelegramMessage(tg.token,tg.chatId,text);
         }catch(err){

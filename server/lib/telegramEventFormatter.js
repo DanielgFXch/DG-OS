@@ -60,6 +60,8 @@ function sessionLevelLabel(type) {
 // though EVENT_CATEGORY already marks it 'context' upstream.
 function formatEventForTelegram(event) {
   if (!event || event.category !== 'trading') return null;
+  if (event.skipZonePush) return null;
+  if (event.zoneWatch) return 'JARVIS · '+event.zoneWatch;
   const sessionLabel = sessionLevelLabel(event.type);
   const headline = sessionLabel || TYPE_LABEL[event.type] || event.type;
 

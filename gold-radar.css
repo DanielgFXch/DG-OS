@@ -22,3 +22,12 @@
 #tradingCommandCenter #grTools:not([open])>:not(summary){display:none!important}
 @media(max-width:950px){#goldRadar .grGrid{grid-template-columns:100%}}
 @media(max-width:560px){#goldRadar section{padding:10px}#goldRadar .grGroup{grid-template-columns:27px 1fr 1fr;font-size:11px;gap:3px}#goldRadar nav{gap:4px}#goldRadar button{font-size:11px;padding:9px 6px}#goldRadar #grLog>div{grid-template-columns:1fr auto;gap:3px}#grLog time{grid-column:1/-1}#goldRadar td,#goldRadar th{font-size:12px}}
+
+#grContext{padding:13px 16px;background:#0c2949;border-left:3px solid #5bc8ff;border-radius:10px;margin:0 0 14px;line-height:1.55}
+#grContext strong,#grTick{color:#84dbff}
+#grTick:not(:empty){padding-bottom:10px}
+#grZones details{font-size:12px;color:#c4d9ef;margin-bottom:6px}
+#grZones summary{cursor:pointer;color:#83cfff;padding:4px}
+body[data-dgos-route="trading"] #tradingWorkspace{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+body[data-dgos-route="trading"] #tradingCommandCenter :is(button,summary){scroll-margin-bottom:130px}
+body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0!important;margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important}

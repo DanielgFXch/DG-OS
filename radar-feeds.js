@@ -33,7 +33,8 @@
     return {symbol,price:live?quote.price:bar.close,barDate:day,weekBarDate:iso(week).slice(0,10),
       candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,provider:symbol==='BTCUSD'?'Kraken':'Twelve Data'};
   }
-  function bitcoin(){
+  function bitcoin(notify=()=>{}){
+    const errors={};
     const frames={},lastTry={},control=new AbortController();
     let socket,quote,stopped=false,next=0,lastMessage=0,backoff=2000;
     function connect(){
@@ -49,7 +50,7 @@
           for(const x of msg.data){
             const t=Date.parse(x.timestamp);
             if(x.symbol!=='BTC/USD'||!Number.isFinite(t)||t>Date.now()+5000||t<=(quote?.time||0)||!Number.isFinite(x.price)||x.price<=0)continue;
-            quote={symbol:'BTCUSD',price:x.price,at:iso(t),time:t};backoff=2000;
+            quote={symbol:'BTCUSD',price:x.price,at:iso(t),time:t};backoff=2000;if(!frames["5min"])notify();
           }
         }catch{}
       };
@@ -61,10 +62,17 @@
       if((last&&stamp(last)+duration===end)||now-(lastTry[id]||0)<30000)return;
       lastTry[id]=now;
       const url='https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval='+min;
-      const r=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.any([control.signal,AbortSignal.timeout(12000)])});
-      if(!r.ok)throw Error();
-      const body=await r.json(),rows=body.result?.XXBTZUSD||body.result?.XBTUSD;
-      if(body.error?.length||!Array.isArray(rows))throw Error();
+      const request=new AbortController(),cancel=()=>request.abort();
+      control.signal.addEventListener('abort',cancel,{once:true});
+      const timer=setTimeout(cancel,12000);
+      let body;
+      try{
+        const r=await fetch(url,{cache:'no-store',credentials:'omit',signal:request.signal});
+        if(!r.ok)throw Error('HTTP '+r.status);
+        body=await r.json();
+      }finally{clearTimeout(timer);control.signal.removeEventListener('abort',cancel)}
+      const rows=body.result?.XXBTZUSD||body.result?.XBTUSD;
+      if(body.error?.length||!Array.isArray(rows))throw Error('API-Antwort ungültig');
       const series=[];
       for(const [sec,o,h,l,c] of rows){
         const t=Number(sec)*1000;
@@ -73,15 +81,30 @@
         if(![open,high,low,close].every(x=>Number.isFinite(x)&&x>0)||low>Math.min(open,close)||high<Math.max(open,close))continue;
         series.push({datetime:iso(t).slice(0,id==='daily'?10:19).replace('T',' '),open,high,low,close});
       }
-      if(!stopped&&series.length>=3&&(!last||stamp(series.at(-1))>=stamp(last)))frames[id]={series:series.slice(id==='5min'?-600:-200)};
+      if(series.length<3)throw Error("Kerzen fehlen");
+      delete errors[id];
+      if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last)))frames[id]={series:series.slice(id==='5min'?-600:-200)};
     }
-    let pending=false;
+    const running=new Set();
+    function update(id,min,now){
+      const last=frames[id]?.series.at(-1),dur=min*60000;
+      if(running.has(id)||(last&&stamp(last)+dur===Math.floor(now/dur)*dur)||now-(lastTry[id]||0)<30000)return;
+      running.add(id);
+      load(id,min,now).catch(e=>{
+        errors[id]=e.name==='AbortError'?'Zeitlimit':e.name==='TypeError'?'Netzwerkfehler':e.message;
+      }).finally(()=>{running.delete(id);if(!stopped)notify()});
+    }
     return {
+      retry(){for(const id in errors)lastTry[id]=0},
+      status(now){
+        const live=quote&&now-quote.time<20000&&now-quote.time>=-5000;
+        return {quote:live?quote:null,count:Object.keys(frames).length,error:errors['5min']};
+      },
       poll(now){
         if(stopped)return null;
         if(socket&&now-lastMessage>25000)socket.close();
         if(!socket&&now>=next)try{connect()}catch{next=now+30000}
-        if(!pending){pending=true;Promise.allSettled(Object.entries(periods).map(([id,min])=>load(id,min,now))).finally(()=>pending=false)}
+        for(const [id,min] of Object.entries(periods))update(id,min,now);
         return pack('BTCUSD',frames,quote,now);
       },
       stop(){stopped=true;control.abort();socket?.close();socket=null;quote=null}

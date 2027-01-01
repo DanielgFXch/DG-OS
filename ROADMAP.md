@@ -1,5 +1,10 @@
 # DG OS Roadmap
 
+## 0.71.0 · Märkte und Muster
+
+- [x] Überwachung pro Markt, fünf getrennte Musteroptionen und lokaler Speicher.
+- [ ] Verfügbarkeit der Zusatzabfragen im eigenen Twelve-Data-Tarif prüfen.
+
 ## 0.70.0 · Engulfing-Range
 
 - [x] M5-Rücklauf von unten, obere Dochte und Schlusskurse unterscheiden.

@@ -207,3 +207,15 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
  #goldRadar #grScan small{font-size:10px}
 }
 #grBrief :is(.grFlips,.grWicks) summary{padding:10px 0;color:#a8ddff;cursor:pointer;font-weight:600;line-height:1.5}#grBrief :is(.grFlips,.grWicks) small{display:block;margin:8px 0;color:#b4cadd}
+#grOptions .grPickHead{display:flex;align-items:center;gap:6px;color:#e3f4ff}
+#grOptions .grPickHead b{margin-right:auto}
+#goldRadar #grOptions :is(button,select){padding:6px 10px;min-height:38px;border:1px solid #345978;background:#102e50;color:#b9e7ff;border-radius:9px;font-size:13px}
+#goldRadar #grOptions select{font-size:16px}
+#grMarkets,#grPatterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:5px;padding:7px 0 12px}
+#grPatterns{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#goldRadar #grOptions :is(#grMarkets,#grPatterns) label{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:42px;background:#06182e;border:1px solid #29435d;border-radius:9px;color:#a4b6cd;cursor:pointer;font:600 12px system-ui}
+#goldRadar #grOptions label:has(input:checked){background:#10365a;border-color:#4589ae;color:#e1f5ff}
+#goldRadar #grOptions input{width:18px;height:18px;flex:none;margin:0;accent-color:#54d9ff}
+#goldRadar #grOptions output{color:#8cdaff;font-size:12px}
+#grScan .grPatternsText{font-size:12px;color:#b9e7ff;overflow-wrap:anywhere}
+#goldRadar #grOptions .grPaid{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 5px;border-top:1px solid #28496a;font-size:12px}

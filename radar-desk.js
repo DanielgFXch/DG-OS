@@ -29,44 +29,135 @@
       (market===symbol?'Sweep':market+' holte')+' '+item.name+(item.upper?' High':' Low')+(conflict?' · Konflikt':'');
     return {symbol,text,source,rank:stale?2:item?0:1,key:!stale&&key};
   }
+  const prefs=s=>globalThis.DGRadarOptions?.get(s)??{watch:true,m5:true,m15:true,flip:true,wick:true,range:true};
+  const snapshots=new Map();
+  const five=300000;
+  let revision=0;
+  function patternText(symbol,frames,now){
+    const p=prefs(symbol),engine=globalThis.DGRadarPlan;
+    if(!engine)return 'Musterprüfung nicht geladen';
+    const hits=[],missing=[],checked=[];
+    for(const [id,label,span] of [['5min','M5',five],['15min','M15',quarter]]){
+      if(!p.wick&&!p.flip&&!(span===five?p.m5||p.range:p.m15))continue;
+      const end=Math.floor(now/span)*span;
+      const count=p.flip?3:2;
+      const bars=frames?.[id]?.series?.filter(b=>typeof b.datetime==='string'&&
+        Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'))+span<=end)||[];
+      if(bars.length<count||!bars.slice(-count).every((b,i)=>
+        Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'))===end-(count-i)*span&&
+        [b.open,b.high,b.low,b.close].every(Number.isFinite)&&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close))){
+        missing.push(label);continue;
+      }
+      checked.push(label);
+      const side=bull=>bull?' ↑':' ↓';
+      if(span===five&&p.m5){
+        const e=engine.m5Body(bars,end);
+        if(e?.confirmed)hits.push('M5 Engulfing'+side(e.direction==='bullish'));
+      }
+      if(span===quarter&&p.m15){
+        const e=globalThis.detectEngulfingCandles(bars.slice(-2).map(b=>({...b,datetime:b.datetime.replace(/Z$/,'')})))[0];
+        if(e)hits.push('M15 Engulfing'+side(e.direction==='bullish'));
+      }
+      if(p.flip){
+        const f=engine.flip(bars,span,end);
+        if(f?.found)hits.push(label+' Flip'+side(f.bull));
+      }
+      if(p.wick){
+        const w=engine.upperWick(bars,span,end);
+        if(w?.found)hits.push(label+(w.star?' Shooting Star':' oberer Docht'));
+      }
+      if(span===five&&p.range){
+        const r=engine.bearishRanges(bars,end).filter(r=>!r.broken&&r.retest).at(-1);
+        if(r)hits.push('M5 Rücklauf'+(r.wicks.length?' mit Docht':''));
+      }
+    }
+    if(!checked.length&&!missing.length)return 'Muster aus';
+    if(!hits.length&&checked.length)hits.push(checked.join('/')+' · kein Treffer');
+    if(missing.length)hits.push(missing.join('/')+' ungeprüft');
+    return hits.join(' · ');
+  }
+  root.addEventListener('radar-bars',e=>{
+    const d=e.detail;
+    if(!d?.frames||!d.symbol)return;
+    snapshots.set(d.symbol,d);
+    const existing=el('grScan').querySelector('[data-market="'+d.symbol+'"] .grPatternsText');
+    if(existing&&prefs(d.symbol).watch&&Date.now()-d.at<five&&d.at<=Date.now())
+      existing.textContent=patternText(d.symbol,d.frames,Date.now());
+  });
+  el('grExtra').onchange=()=>root.dispatchEvent(new CustomEvent('radar-options',{detail:null}));
+  root.addEventListener('radar-options',()=>{
+    revision++;due=0;prior.clear();alert.hidden=true;
+    el('grScan').replaceChildren();
+    monitor();
+  });
   async function scan(){
     if(!visible()||pending||Date.now()<due)return;
+    const version=revision,watched=buttons.map(b=>b.dataset.symbol).filter(s=>prefs(s).watch);
+    if(!watched.length){el('grScanStatus').textContent='Überwachung pausiert';due=Infinity;return}
     pending=true;
     const start=Date.now(),end=Math.floor(start/quarter)*quarter;
-    due=end+quarter+10000;
+    const frames={},boundary=Math.floor(start/five)*five;
+    due=boundary+five+10000;
     el('grScanStatus').textContent='Prüfe gemeinsame Kerzenschlüsse …';
     try{
       const groups=[['BTCUSD','ETHUSD'],['EURUSD','GBPUSD']];
-      const daily=fetch('./data/radar-reference.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+      const daily=watched.some(s=>['XAUUSD','XAGUSD','NAS100','SP500'].includes(s))&&fetch('./data/radar-reference.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
         .then(r=>r.ok?r.json():null).catch(()=>null);
+      const gold=watched.includes('XAUUSD')&&fetch('./data/market.json',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null);
       const results=[];
       for(const group of groups){
-        if(!visible()){due=0;return}
+        if(!group.some(s=>watched.includes(s)))continue;
+        if(!visible()||revision!==version){due=0;return}
         const bars=await Promise.all(group.map(s=>DGRadarFeeds.quarters(s,start).catch(()=>[])));
         for(let i=0;i<2;i++){
+          const symbol=group[i],p=prefs(symbol);
+          if(!p.watch)continue;
+          frames[symbol]={'15min':{series:bars[i]}};
+          if(p.m5||p.wick||p.flip||p.range)frames[symbol]['5min']={series:await DGRadarFeeds.quarters(symbol,start,5).catch(()=>[])};
           const report=session.sessionPairs(bars[i],bars[1-i],start);
           results.push(describe(group[i],report,'Kraken · M15 '+fmt(end)));
         }
       }
-      const data=await daily;
+      const data=await daily,snap=await gold;
+      if(['XAUUSD','XAU/USD'].includes(snap?.symbol)&&Date.parse(snap.updatedAt)<=start)frames.XAUUSD=snap.candlesByTimeframe;
+      const sources={};
+      await Promise.all(watched.map(async s=>{
+        if(!['XAUUSD','XAGUSD','NAS100','SP500'].includes(s))return;
+        const d=snapshots.get(s);
+        if(d&&(!frames[s]||d.at>=Date.parse(snap?.updatedAt)))frames[s]=d.frames;
+        const p=prefs(s);
+        if(!el('grExtra').checked||revision!==version||!visible()||!(p.m5||p.m15||p.flip||p.wick||p.range))return;
+        const detail={symbol:s,now:start};
+        root.dispatchEvent(new CustomEvent('radar-intraday',{detail}));
+        if(!detail.request){sources[s]='Twelve Data · Zugang fehlt';return}
+        const data=await detail.request.catch(()=>null);
+        if(data?.['5min']?.series?.length){frames[s]=data;sources[s]='Twelve Data'}
+        else sources[s]='Twelve Data · Abruf fehlgeschlagen';
+      }));
       for(const symbol of ['NAS100','SP500']){
+        if(!watched.includes(symbol))continue;
         const report=session.indexPairs(symbol,data,start);
         results.push(describe(symbol,report,report?'US-Schluss · '+report.prior+' → '+new Date(report.end).toISOString().slice(0,10):'Tagesdaten fehlen',true));
       }
       const metals=data?.metals;
       for(const symbol of ['XAUUSD','XAGUSD']){
+        if(!watched.includes(symbol))continue;
         const report=metals?.end<=start&&Math.floor(metals.end/86400000)===Math.floor(start/86400000)?metals:null;
         const ordered=symbol==='XAGUSD'&&report?{levels:report.levels.map(l=>({...l,own:l.peer,peer:l.own,solo:l.solo==='peer'?'own':l.solo==='own'?'peer':null}))}:report;
         const row=describe(symbol,ordered,report?'Snapshot · '+fmt(report.end):'M15-Snapshot fehlt',true);
         results.push({...row,symbol});
       }
-      if(!visible()||Date.now()>=end+quarter){due=0;return}
+      if(revision!==version||!visible()||Date.now()>=boundary+five){due=0;return}
       const grid=el('grScan');grid.replaceChildren();
       const events=[];
       for(const row of results.sort((a,b)=>a.rank-b.rank)){
         const button=make('button','');button.type='button';
         button.dataset.rank=String(row.rank);
         button.append(make('b',row.symbol),make('span',row.text),make('small',row.source));
+        button.dataset.market=row.symbol;
+        const info=make('span',patternText(row.symbol,frames[row.symbol],start));
+        if(sources[row.symbol])button.append(make('small',sources[row.symbol]));
+        info.className='grPatternsText';button.append(info);
         button.onclick=()=>{
           buttons.find(b=>b.dataset.symbol===row.symbol)?.click();
           desk.open=false;
@@ -74,7 +165,7 @@
           el('grBrief').scrollIntoView({block:'nearest'});
         };
         grid.append(button);
-        if(row.rank===0&&prior.has(row.symbol)&&prior.get(row.symbol)!==row.key&&['BTCUSD','EURUSD'].includes(row.symbol))
+        if(row.rank===0&&prior.has(row.symbol)&&prior.get(row.symbol)!==row.key&&(['BTCUSD','EURUSD'].includes(row.symbol)||!watched.includes(session.partner(row.symbol))))
           events.push(row.symbol+' / '+session.partner(row.symbol)+' · '+row.text);
         if(row.rank<2)prior.set(row.symbol,row.key);
       }
@@ -87,15 +178,15 @@
       if(results.some(r=>r.rank===3&&['BTCUSD','ETHUSD','EURUSD','GBPUSD'].includes(r.symbol)))due=Math.min(due,Date.now()+60000);
       const unavailable=results.filter(r=>r.rank===3).map(r=>r.symbol);
       const labels=[['BTCUSD','BTC/ETH'],['EURUSD','EUR/GBP'],['NAS100','NAS/S&P'],['XAUUSD','Gold/Silber']]
-        .filter(([symbol])=>unavailable.includes(symbol)).map(([,label])=>label);
+        .filter(([symbol])=>unavailable.includes(symbol)||unavailable.includes(session.partner(symbol))).map(([,label])=>label);
       const dailyCount=results.filter(r=>r.rank===2&&['NAS100','SP500'].includes(r.symbol)).length;
-      el('grScanStatus').textContent=(8-gaps)+'/8 Märkte · '+(dailyCount?dailyCount+' mit Tagesdaten · ':'')+fmt(start)+' CH'+
+      el('grScanStatus').textContent=(results.length-gaps)+'/'+results.length+' Paarvergleiche · '+(dailyCount?dailyCount+' mit Tagesdaten · ':'')+fmt(start)+' CH'+
         (labels.length?' · Offen: '+labels.join(', '):'');
     }catch{
       due=Date.now()+60000;
       el('grScan').replaceChildren();
       el('grScanStatus').textContent='Vergleich fehlgeschlagen · Neuversuch in einer Minute';
-    }finally{pending=false}
+    }finally{pending=false;if(revision!==version){due=0;monitor()}}
   }
   function monitor(){
     if(!visible())return;

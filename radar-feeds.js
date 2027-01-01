@@ -38,7 +38,7 @@
       candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:['BTCUSD','ETHUSD'].includes(symbol)?'Kraken':'Twelve Data'};
   }
   // Switching from a market to its partner reuses the same closed M15 bars.
-  const quarterCache=new Map();
+  const quarterCache=new Map(),fiveCache=new Map();
     const symbols={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],EURUSD:['EURUSD','ZEURZUSD'],GBPUSD:['GBPUSD','ZGBPZUSD']};
   function parseKraken(body,source,id,min,now){
       const duration=min*60000;
@@ -55,16 +55,17 @@
       if(series.length<3||series.some((b,i)=>i&&stamp(b)<=stamp(series[i-1])))throw Error("Kerzen fehlen");
       return series;
   }
-  async function quarters(symbol,now){
-    const source=symbols[symbol],key=source[0],end=Math.floor(now/900000)*900000;
-    const cached=quarterCache.get(key);
-    if(cached&&stamp(cached.series.at(-1))+900000===end)return cached.series;
-    const r=await fetch('https://api.kraken.com/0/public/OHLC?pair='+key+'&interval=15',
+  async function quarters(symbol,now,min=15){
+    const cache=min===5?fiveCache:quarterCache,dur=min*60000;
+    const source=symbols[symbol],key=source[0],end=Math.floor(now/dur)*dur;
+    const cached=cache.get(key);
+    if(cached&&stamp(cached.series.at(-1))+dur===end)return cached.series;
+    const r=await fetch('https://api.kraken.com/0/public/OHLC?pair='+key+'&interval='+min,
       {cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
-    if(!r.ok)throw Error('Kraken M15');
-    const series=parseKraken(await r.json(),source,'15min',15,now).slice(-200);
-    if(stamp(series.at(-1))+900000!==end)throw Error('M15 verzögert');
-    quarterCache.set(key,{series});
+    if(!r.ok)throw Error('Kraken M'+min);
+    const series=parseKraken(await r.json(),source,min+'min',min,now).slice(min===5?-600:-200);
+    if(stamp(series.at(-1))+dur!==end)throw Error('M'+min+' verzögert');
+    cache.set(key,{series});
     return series;
   }
   function kraken(notify=()=>{},symbol='BTCUSD'){
@@ -132,13 +133,14 @@
       delete errors[id];
       if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last))){
         frames[id]={series:series.slice(id==='5min'?-600:-200)};
+        if(min===5)fiveCache.set(source[0],frames[id]);
         if(min===15)quarterCache.set(source[0],frames[id]);
       }
     }
     const running=new Set();
     function update(id,min,now){
-      const cached=min===15&&quarterCache.get((id==='peer'?peer:keys)[0]);
-      if(cached&&stamp(cached.series.at(-1))+900000===Math.floor(now/900000)*900000)frames[id]=cached;
+      const cached=min===5?fiveCache.get(keys[0]):min===15&&quarterCache.get((id==='peer'?peer:keys)[0]);
+      if(cached&&stamp(cached.series.at(-1))+min*60000===Math.floor(now/(min*60000))*min*60000)frames[id]=cached;
       const last=frames[id]?.series.at(-1),dur=min*60000;
       if(running.has(id)||(last&&stamp(last)+dur===Math.floor(now/dur)*dur)||now-(lastTry[id]||0)<30000)return;
       running.add(id);
@@ -183,7 +185,7 @@
     return {series:bars.slice(-200)};
   }
   function twelve(notify,symbol,key){
-    const id={XAGUSD:'XAG/USD',EURUSD:'EUR/USD',GBPUSD:'GBP/USD',NAS100:'NDX',SP500:'SPX'}[symbol];
+    const id={XAUUSD:'XAU/USD',XAGUSD:'XAG/USD',EURUSD:'EUR/USD',GBPUSD:'GBP/USD',NAS100:'NDX',SP500:'SPX'}[symbol];
     if(!id||!key)throw Error('Zugang fehlt');
     const frames={},errors={},next={},pending=new Map();
     let stopped=false;
@@ -212,6 +214,7 @@
       finally{clearTimeout(timer);pending.delete(tf);if(!stopped)notify()}
     }
     return {
+      async intraday(now){await load('5min',now);return frames},
       poll(now){if(stopped)return null;load('5min',now);load('daily',now);return pack(symbol,frames,null,now)},
       status(){return {count:Object.keys(periods).filter(k=>frames[k]).length,error:Object.keys(periods).map(k=>errors[k]).find(Boolean)}},
       retry(){next.daily=next['5min']=0},

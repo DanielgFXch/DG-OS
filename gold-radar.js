@@ -7,13 +7,21 @@
   const valid=b=>Number.isFinite(b?.high)&&Number.isFinite(b.low)&&Number.isFinite(b.close)&&b.low<=b.close&&b.close<=b.high;
   const node=(tag,str,cls='')=>Object.assign(document.createElement(tag),{textContent:str,className:cls});
   let data, busy=false, loaded=0, marketFeed=null, active='XAUUSD', previous='', retry=0;
+  const prefs=()=>globalThis.DGRadarOptions?.get(active)??{m5:true,m15:true,wick:true,range:true,flip:true};
+  root.addEventListener('radar-options',e=>{
+    if(e.detail!==active)return;
+    previous='';tick();
+  });
   let structureOpen=false;
   function render(d){
     const at=Date.parse(d.updatedAt), day=d.barDate, price=d.price;
     if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||d.symbol?.replace('/','')!==active)throw Error();
     const seq=id=>(d.candlesByTimeframe[id]?.series||[]).filter(valid).sort((a,b)=>time(a)-time(b));
     const m=seq('5min').filter(b=>time(b)+300000<=at), events=[];
-    root.dispatchEvent(new CustomEvent('radar-bars',{detail:{bars:m,at}}));
+    root.dispatchEvent(new CustomEvent('radar-bars',{detail:{bars:m,at,symbol:active,frames:{
+      '5min':{series:d.missing?.includes('5min')?[]:m},
+      '15min':{series:d.missing?.includes('15min')?[]:seq('15min').filter(b=>time(b)+900000<=at)}
+    }}}));
     const stamp=clock(at,true);
     el('grPrice').textContent=fmt(price);
     const source=d.polled?'Letzter Trade · Kraken REST':d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
@@ -146,7 +154,7 @@
     const title=!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
     context.append(node('strong','JARVIS · '+title),node('small',' · H1 / H4'));
     let confirmed='',m15Checked=false;
-    const m5=d.missing?.includes('5min')?null:globalThis.DGRadarPlan?.m5Body?.(m,at);
+    const m5=!prefs().m5||d.missing?.includes('5min')?null:globalThis.DGRadarPlan?.m5Body?.(m,at);
     const panels=node('div','','grChecks');
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
@@ -154,6 +162,7 @@
     card('Nächste Zone',closest?closest.label+(closest.bull?' bullish':' bearish')+' · '+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine Zone',closest?position(closest)+(closest.overlap?' · OB-Überlappung':''):'Kein Vergleich möglich');
     card('Letzter belegter Sweep',last?last.label:m.length?'Keiner belegt':'M5 fehlt',last?clock(last.at,true)+' CH':'Im verfügbaren M5-Verlauf');
     for(const [id,label,min] of [['5min','M5 · Engulfing',5],['15min','M15 · Bestätigung',15]]){
+      if(!(min===5?prefs().m5:prefs().m15)){card(label,'Aus','Unter Märkte & Muster aktivieren');continue}
       const span=min*60000;
       const pair=seq(id).filter(b=>time(b)+span<=at).slice(-2);
       const [a,b]=pair;
@@ -238,6 +247,21 @@
   const isCrypto=()=>['BTCUSD','ETHUSD'].includes(active);
   let submittedKey='';
   const getKey=()=>submittedKey||el('tdKey')?.value?.trim()||'';
+  const extraCache=new Map();
+  root.addEventListener('radar-intraday',e=>{
+    const {symbol,now}=e.detail;
+    if(!el('grExtra')?.checked||!['XAUUSD','XAGUSD','NAS100','SP500'].includes(symbol))return;
+    const key=getKey();
+    if(!key)return;
+    const slot=Math.floor(now/300000);
+    let saved=extraCache.get(symbol);
+    if(!saved||saved.slot!==slot||saved.key!==key){
+      const feed=globalThis.DGRadarFeeds.twelve(()=>{},symbol,key);
+      saved={slot,key,request:feed.intraday(now).finally(()=>feed.stop())};
+      extraCache.set(symbol,saved);
+    }
+    e.detail.request=saved.request;
+  });
   const usesKraken=()=>isCrypto()||(['EURUSD','GBPUSD'].includes(active)&&!getKey());
   for(const icon of root.querySelectorAll?.('#grWatch i')||[]){
     const images=Array.from(icon.querySelectorAll('img'));
@@ -425,7 +449,7 @@
     panel.open=wickOpen;
     panel.ontoggle=()=>{if(panel.isConnected)wickOpen=panel.open};
     panel.append(summary);
-    for(const [id,label,span] of [['5min','M5',300000],['15min','M15',900000]]){
+    if(prefs().wick)for(const [id,label,span] of [['5min','M5',300000],['15min','M15',900000]]){
       const end=Math.floor(at/span)*span;
       const bars=seq(id).filter(b=>time(b)+span<=end);
       const current=!d.missing?.includes(id)&&(historical||end===Math.floor(Date.now()/span)*span);
@@ -445,7 +469,7 @@
       panel.append(row);
     }
     const end=Math.floor(at/300000)*300000;
-    const ranges=!d.missing?.includes('5min')&&DGRadarPlan.bearishRanges?.(seq('5min'),end);
+    const ranges=prefs().range&&!d.missing?.includes('5min')&&DGRadarPlan.bearishRanges?.(seq('5min'),end);
     const range=ranges&&(ranges.filter(r=>!r.broken&&r.wicks.length).at(-1)||
       ranges.filter(r=>!r.broken&&r.retest).at(-1)||ranges.filter(r=>!r.broken).at(-1)||ranges.at(-1));
     let zoneTitle='';
@@ -466,7 +490,7 @@
       row.append(node('small','Letzte 3 Stunden · Range inklusive Dochten · Kerzenbeginn CH, Schlüsse separat.'));
       panel.append(row);
     }
-    const history=!d.missing?.includes('5min')&&DGRadarPlan.wickHistory(seq('5min'),end).at(-1);
+    const history=prefs().range&&!d.missing?.includes('5min')&&DGRadarPlan.wickHistory(seq('5min'),end).at(-1);
     if(history&&!(range?.end===history.end&&range.wicks.length)){
       const row=node('div','','grInsight');
       row.append(node('b','M5-Rückblick · letzte 3 Stunden · Kerzenbeginn CH'),
@@ -478,7 +502,7 @@
       row.append(node('small','Zeitliche Abfolge bei höherem Hoch als die Vorkerze. Diese zeitliche Abfolge allein belegt keinen Zonentest.'));
       panel.append(row);
     }
-    summary.textContent=(historical?'Rückblick · ':'')+titles.join(' · ')+(zoneTitle?' · '+zoneTitle:history?' · M5-Verlauf anzeigen':'');
+    summary.textContent=(historical?'Rückblick · ':'')+(titles.join(' · ')||'M5-Rücklauf')+(zoneTitle?' · '+zoneTitle:history?' · M5-Verlauf anzeigen':!prefs().wick?(d.missing?.includes('5min')?' · ungeprüft':' · kein Treffer'):'');
     panel.append(node('small','Letzte geschlossene Kerze je Zeitraum. Oberer Docht ab 30 % der Spanne und länger als der untere. Shooting Star als Zusatzhinweis, keine Entry-Freigabe.'));
     el('grBrief').querySelector('.grSetup').before(panel);
   }
@@ -506,7 +530,7 @@
         continue;
       }
       row.append(node('span',(f.bull?'2 Sell → Buy · Rückgang ':'2 Buy → Sell · Anstieg ')+fmt(f.move)+
-        ' USD bis '+fmt(f.extreme)+(f.engulfing?' · mit Engulfing':' · ohne Engulfing')));
+        ' USD bis '+fmt(f.extreme)+((id==='5min'?prefs().m5:prefs().m15)?(f.engulfing?' · mit Engulfing':' · ohne Engulfing'):'')));
       const range=!d.missing?.includes('5min')&&DGRadarPlan.sessionRange(seq('5min'),end-3*span);
       if(range){
         const pos=f.extreme<range.low?'unter dem Tief':f.extreme>range.high?'über dem Hoch':
@@ -557,7 +581,7 @@
     else if(!aligned)next=direction>0?'Auf einen Sweep unter einem relevanten Tief mit Rückkehr darüber achten.':'Auf einen Sweep über einem relevanten Hoch mit Rückkehr darunter achten.';
     else if(pattern)next=(confirmed==='M5'?'M5-Engulfing genügt als Bestätigung. Kein Warten auf M15.':'M15-Engulfing erkannt.')+' Makrokontext, Ziel, Risiko und News prüfen.';
     else next='Nach dem Sweep auf eine '+side+' Reaktion an einer passenden Zone achten. '+
-      'Ein passendes M5-Engulfing reicht als Bestätigung.';
+      (prefs().m5?'Ein passendes M5-Engulfing reicht als Bestätigung.':prefs().m15?'M15-Reaktion prüfen.':'Engulfing-Prüfung ausgeschaltet.');
     sweepPair=d.provider==='Kraken'?engine.sessionPairs(seq('15min'),seq('peer'),at):null;
     const comparison=usesKraken()?sweepPair:directPair;
     const pairChecked=comparison?.end===Math.floor(Date.now()/900000)*900000&&comparison.levels.length>0;
@@ -568,6 +592,7 @@
       return;
     }
     const plan=DGRadarPlan.plan({at,price:d.price,direction,levels,near,sweep,missing,historical,conflict,pattern,m5Confirmed:confirmed==='M5',m15Checked,pairChecked,divergences});
+    if(!prefs().m15&&!confirmed)plan.tests[4]=['Engulfing',prefs().m5?'M5 · kein bestätigtes Setup':'Ausgeschaltet'];
     if(!historical&&direction&&!conflict){
       if(plan.mixed||plan.against)next='Die Sweeps im Paar widersprechen der Idee. Erst die Reaktion am eigenen POI prüfen.';
       else if(plan.aligned&&!plan.intact)next='Die Rückkehr ist nicht mehr lückenlos bestätigt. Keinen alten Sweep als Einstieg verwenden.';
@@ -597,9 +622,9 @@
       bodyBox.append(node('span',clock(m5.end)+' CH · Körper '+m5.body.toLocaleString('de-CH',{maximumSignificantDigits:4})+' USD · '+ratio+' × Vorkörper. '+close+'.'));
       if(!historical&&m5.confirmed)bodyBox.append(node('span',pattern&&confirmed==='M5'&&plan.intact?'Sweep und FVG passen zum M5-Engulfing.':'Nur Muster · Setup nicht bestätigt.'));
     }
-    el('grBrief').querySelector('.grSetup').before(bodyBox);
-    if(DGRadarPlan.upperWick)drawWicks(d,seq,at,notes,near,historical);
-    if(DGRadarPlan.flip&&DGRadarPlan.sessionRange)drawFlips(d,seq,at,notes,near,historical);
+    if(prefs().m5)el('grBrief').querySelector('.grSetup').before(bodyBox);
+    if((prefs().wick||prefs().range)&&DGRadarPlan.upperWick)drawWicks(d,seq,at,notes,near,historical);
+    if(prefs().flip&&DGRadarPlan.flip&&DGRadarPlan.sessionRange)drawFlips(d,seq,at,notes,near,historical);
     sessionContext(d,seq,at,direction,historical);
   }
   function sessionContext(d,seq,at,direction,historical){
@@ -623,7 +648,7 @@
       else{
         detail+='Mögliches Gegenziel: Asia '+to+' '+fmt(s.target)+'. ';
         if(direction===(s.sell?1:-1))detail+='Gegen die übergeordnete Struktur. ';
-        detail+='Erst '+(s.sell?'bärische':'bullische')+' Reaktion am POI und M5-Engulfing oder M15-Reaktion prüfen.';
+        detail+='Erst '+(s.sell?'bärische':'bullische')+' Reaktion am POI und gewählte Kerzenmuster prüfen.';
       }
       add(idea,detail);
     }
@@ -673,7 +698,7 @@
       'Spotkurs verfügbar. Tagesvergleich noch offen.',
       day&&week?day.date+': '+fmt(day.usd)+' · '+week.date+': '+fmt(week.usd)+'. Keine Session-Extrema.':
       'Im Chart das Hoch und Tief der letzten Sitzung markieren.',
-      'Erst einen Sweep und die Rückkehr am Level prüfen, dann ein M5-Engulfing oder eine M15-Reaktion an der Zone. Für die automatische Prüfung fehlen Kerzen.');
+      'Erst einen Sweep und die Rückkehr am Level prüfen, dann die gewählten Kerzenmuster an der Zone. Für die automatische Prüfung fehlen Kerzen.');
   }
   function reference(now){
     const symbol=active,metal=symbol==='XAGUSD',code=indexes[symbol];
@@ -710,7 +735,7 @@
         const pct=100*(r.close/r.previous-1);
         brief('D1 am '+r.datetime.slice(8)+'.'+r.datetime.slice(5,7)+'. · '+trend(r.direction),'Letzte erfasste Sitzung '+(pct>=0?'+':'')+pct.toFixed(2)+' %. H4 und Live-Richtung ungeprüft.',
           'Hoch '+fmt(r.high)+' · Tief '+fmt(r.low)+'.',
-          'Im aktuellen Chart prüfen, ob eines der Levels überschritten und zurückerobert wird. Erst danach Reaktion an einer Zone und M5-Engulfing oder M15-Reaktion prüfen.');
+          'Im aktuellen Chart prüfen, ob eines der Levels überschritten und zurückerobert wird. Erst danach Reaktion an einer Zone und gewählte Kerzenmuster prüfen.');
         const box=el('grVisual'),canvas=document.createElement('canvas');
         canvas.width=640;canvas.height=126;
         const ctx=canvas.getContext('2d'),min=Math.min(...r.closes),max=Math.max(...r.closes);

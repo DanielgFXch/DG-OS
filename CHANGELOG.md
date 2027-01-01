@@ -1,3 +1,16 @@
+# v0.71.0 — Märkte und Muster individuell auswählen
+
+Überwachte Märkte und fünf Musteroptionen je Symbol werden lokal gespeichert.
+Der Marktüberblick prüft bei sichtbarer Trading-Ansicht geschlossene M5- und
+M15-Kerzen. Optionale Zusatzabrufe für Metalle und US-Indizes sind aus.
+Getestet in Chromium bei 320, 390 und 1440 px mit gespeicherten Kraken-Kerzen,
+fehlenden Daten und ohne Twelve-Data-Zugang. Tarifabdeckung und physisches
+iPhone bleiben ungeprüft.
+
+Geändert wurden radar-options.js, radar-desk.js, radar-feeds.js, gold-radar.js,
+gold-radar.css, index.html, sw.js, package.json, scripts/test-radar-options.js,
+PROJECT_CONTEXT.md, ROADMAP.md, AGENTS.md und CHANGELOG.md.
+
 # v0.70.0 — Rücklauf in die M5-Engulfing-Range
 
 JARVIS zeigt die Grenzen des bärischen Engulfings, Verlassen der Range,

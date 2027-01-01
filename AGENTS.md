@@ -8,3 +8,4 @@
 - npm run test:jarvis-actions sowie node scripts/test-browser-trading-brain.js, node scripts/test-london-liquidity-radar.js und node scripts/test-trading-evidence-gate.js ausführen. Für den öffentlichen Netztest mit Node 22+ node scripts/test-radar-kraken.js verwenden.
 - Für Releases package.json, CHANGELOG.md, ROADMAP.md, Asset-Parameter in index.html und Cache in sw.js abgleichen. Konkrete Testgrenzen dokumentieren.
 - Für Sessionplan und Paarvergleich node scripts/test-radar-plan.js und node scripts/test-radar-pairs.js ausführen. Journal, JSON-Export und fehlende Partnerdaten im Browser prüfen.
+- Nach Änderungen der Marktauswahl node scripts/test-radar-options.js ausführen und Gold/BTC getrennt nach Reload testen.

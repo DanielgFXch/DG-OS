@@ -182,3 +182,19 @@ Obere Dochte müssen die Range schneiden. Ein Schluss über dem Hoch beendet
 die Beobachtung. Überlappende Zonen bleiben unabhängig. Anzeige bevorzugt
 die jüngste offene Zone mit Docht, dann Rücklauf, dann offene Range.
 Drei Stunden Rückblick, maximal drei Dochte sichtbar. Keine Entry-Regel.
+
+## 0.71.0 · Märkte und Muster
+
+radar-options.js initialisiert alle acht Märkte mit allen fünf Optionen.
+dgos.radar.options.v1 enthält nur boolesche Einstellungen pro Symbol.
+watch gilt für den Überblick. Manuell geöffnete Märkte bleiben analysierbar.
+m5 und m15 steuern Engulfings im Radar, flip und wick die beiden Zeitrahmen.
+range prüft den bärischen M5-Rücklauf als eigenes Muster einschliesslich der
+dafür nötigen Engulfings und Dochte. Watchlist und Tagesreset bleiben separat.
+Der sichtbare Überblick prüft geschlossene Kerzen alle fünf Minuten. Er darf
+für einen Vergleich den M15-Partner nachladen. Muster sind Beobachtungen,
+automatische Hinweise bleiben auf die bestehenden M15-Divergenzen begrenzt.
+Kraken für BTC/ETH/EUR/GBP, Gold-Snapshot und vorhandene Einzelansichten.
+Optional pro Seitenaufruf Twelve Data für Metalle und Indizes, je ausgewähltem
+Symbol mit aktiven Mustern bis zu ein zusätzlicher M5-Abruf pro Zeitfenster.
+M15 wird daraus aggregiert. Datenlücken oder abgelaufene Kerzen bleiben ungeprüft.

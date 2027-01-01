@@ -1,3 +1,14 @@
+# v0.69.0 — M5-Engulfing im Radar
+
+Körpergrösse, Verhältnis zur Vorkerze und Schluss relativ zum vorigen
+Extrem werden separat angezeigt. Passendes M5-Engulfing kann die Musterprüfung
+ohne separates M15-Muster erfüllen. Keine automatische Entry-Freigabe.
+Historischer Gold-Test in Chromium bei 320, 390 und 1440 px.
+Keine originalen OHLC-Werte der markierten BTC-Kerze verifiziert.
+
+Geändert wurden gold-radar.js, radar-plan.js, scripts/test-radar-plan.js,
+index.html, sw.js, package.json, PROJECT_CONTEXT.md, ROADMAP.md und CHANGELOG.md.
+
 # v0.68.0 — Flip Candle
 
 M15 und M5 im Briefing mit Richtung, Bewegung, Sessionlage, passendem

@@ -35,3 +35,22 @@ if(process.argv[2]){
   assert.ok(!replay(gap,Date.parse('2027-01-01T14:35Z')).some(r=>r.date==='2027-01-01'));
 }
 console.log('PASS: targets, structural conflicts, expired sweeps, session replay');
+
+Object.assign(globalThis,require('../marketBrain'));
+const {m5Body}=DGRadarPlan;
+// Isolated geometry fixtures only. A close on the wick is not beyond it.
+const first={datetime:'2025-01-01 00:00:00',open:10,close:12,low:9,high:13};
+const end=Date.parse('2025-01-01T00:10Z');
+const second={datetime:'2025-01-01 00:05:00',open:12,close:6,low:5,high:12};
+const measure=(patch={})=>m5Body([first,{...second,...patch}],end);
+assert.equal(measure().ratio,3);
+assert.equal(measure().confirmed,true);
+assert.equal(measure({close:9}).confirmed,false);
+assert.equal(measure({open:11}).confirmed,false);
+assert.equal(measure({open:6}).found,false);
+assert.equal(measure({datetime:first.datetime}),null);
+assert.equal(m5Body([first,second],end-1),null);
+assert.equal(m5Body([{...first,open:12,close:10},{...second,open:10,close:16,high:16}],end).confirmed,true);
+assert.equal(plan({...inputs,pattern:true,m5Confirmed:true,m15Checked:false}).review,true);
+assert.equal(plan({...inputs,pattern:true,m5Confirmed:true,historical:true}).review,false);
+console.log('PASS M5 body strength and independent confirmation');

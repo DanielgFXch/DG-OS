@@ -145,14 +145,15 @@
     const conflict=inside.some(z=>z.bull!==closest.bull);
     const title=!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
     context.append(node('strong','JARVIS · '+title),node('small',' · H1 / H4'));
-    let confirmed=false,m15Checked=false;
+    let confirmed='',m15Checked=false;
+    const m5=d.missing?.includes('5min')?null:globalThis.DGRadarPlan?.m5Body?.(m,at);
     const panels=node('div','','grChecks');
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
     }
     card('Nächste Zone',closest?closest.label+(closest.bull?' bullish':' bearish')+' · '+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine Zone',closest?position(closest)+(closest.overlap?' · OB-Überlappung':''):'Kein Vergleich möglich');
     card('Letzter belegter Sweep',last?last.label:m.length?'Keiner belegt':'M5 fehlt',last?clock(last.at,true)+' CH':'Im verfügbaren M5-Verlauf');
-    for(const [id,label,min] of [['5min','M5 · Früher Hinweis',5],['15min','M15 · Bestätigung',15]]){
+    for(const [id,label,min] of [['5min','M5 · Engulfing',5],['15min','M15 · Bestätigung',15]]){
       const span=min*60000;
       const pair=seq(id).filter(b=>time(b)+span<=at).slice(-2);
       const [a,b]=pair;
@@ -160,18 +161,18 @@
         card(label,'Ungeprüft','Kerzen oder Prüfung fehlen');continue;
       }
       if(min===15)m15Checked=true;
-      const pattern=globalThis.detectEngulfingCandles(pair)[0];
+      const pattern=min===5?(m5?.confirmed?m5:null):globalThis.detectEngulfingCandles(pair)[0];
       const touch=closest&&time(b)>=closest.formed&&b.high>=closest.lo&&b.low<=closest.hi;
       const aligned=pattern&&closest&&pattern.direction===(closest.bull?'bullish':'bearish');
-      const result=pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
+      const result=min===5&&m5?.full&&!m5.beyond?'Körper umschlossen · Dochtschluss fehlt':pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
       const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
       const sweep=!d.missing?.includes("5min")&&last&&last.covered&&!last.lost&&last.bull===closest?.bull&&last.at<=time(b);
       const matches=aligned&&touch&&!conflict&&sweep;
-      if(min===15&&matches)confirmed=true;
+      if(matches&&!confirmed)confirmed='M'+min;
       card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
-    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes);
+    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes,m5);
     root.dataset.loaded="yes";
     context.append(panels);
     if(evidence.length){
@@ -196,7 +197,7 @@
     if(globalThis.DGRadarPlan||Date.now()<planRetry)return;
     planRetry=Date.now()+60000;
     const script=document.createElement('script');
-    script.src='./radar-plan.js?v=2&retry='+planRetry;
+    script.src='./radar-plan.js?v=3&retry='+planRetry;
     script.onload=()=>{script.remove();previous='';tick()};
     script.onerror=()=>script.remove();
     document.head.append(script);
@@ -460,7 +461,7 @@
   }
   let setupOpen=false,flipOpen=false;
   const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
-  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes){
+  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes,m5){
     const vote=(id,span)=>{
       if(d.missing?.includes(id))return 0;
       const bars=seq(id).filter(b=>time(b)+span<=at);
@@ -492,9 +493,9 @@
     else if(!direction)next='Auf eine klare H4-Struktur und die Reaktion an einem relevanten Level achten.';
     else if(missing.includes('5min'))next='M5-Verlauf für den Sweep nachladen. M15 separat beurteilen.';
     else if(!aligned)next=direction>0?'Auf einen Sweep unter einem relevanten Tief mit Rückkehr darüber achten.':'Auf einen Sweep über einem relevanten Hoch mit Rückkehr darunter achten.';
-    else if(pattern)next='M15-Muster erkannt. Makrokontext, Ziel, Risiko und News bleiben zu prüfen.';
+    else if(pattern)next=(confirmed==='M5'?'M5-Engulfing genügt als Bestätigung. Kein Warten auf M15.':'M15-Engulfing erkannt.')+' Makrokontext, Ziel, Risiko und News prüfen.';
     else next='Nach dem Sweep auf eine '+side+' Reaktion an einer passenden Zone achten. '+
-      (m15Checked?'Ein passendes M15-Engulfing ist noch offen.':'M15 ist noch ungeprüft.');
+      'Ein passendes M5-Engulfing reicht als Bestätigung.';
     sweepPair=d.provider==='Kraken'?engine.sessionPairs(seq('15min'),seq('peer'),at):null;
     const comparison=usesKraken()?sweepPair:directPair;
     const pairChecked=comparison?.end===Math.floor(Date.now()/900000)*900000&&comparison.levels.length>0;
@@ -504,13 +505,13 @@
         historical?'HISTORISCH':'TEILANSICHT','Keine Freigabe · Setup ungeprüft');
       return;
     }
-    const plan=DGRadarPlan.plan({at,price:d.price,direction,levels,near,sweep,missing,historical,conflict,pattern,m15Checked,pairChecked,divergences});
+    const plan=DGRadarPlan.plan({at,price:d.price,direction,levels,near,sweep,missing,historical,conflict,pattern,m5Confirmed:confirmed==='M5',m15Checked,pairChecked,divergences});
     if(!historical&&direction&&!conflict){
       if(plan.mixed||plan.against)next='Die Sweeps im Paar widersprechen der Idee. Erst die Reaktion am eigenen POI prüfen.';
       else if(plan.aligned&&!plan.intact)next='Die Rückkehr ist nicht mehr lückenlos bestätigt. Keinen alten Sweep als Einstieg verwenden.';
       else if(pattern&&!plan.target)next='Muster vorhanden, aber kein offenes Gegenziel belegt. Keinen Trade daraus ableiten.';
     }
-    const status=historical?'HISTORISCH':plan.mixed||plan.against?'KONFLIKT':plan.review?'PRÜFEN':opposed||conflict?'GEMISCHT':pattern&&plan.intact?'M15-MUSTER':plan.intact?'SWEEP':direction?'STRUKTUR':'OFFEN';
+    const status=historical?'HISTORISCH':plan.mixed||plan.against?'KONFLIKT':plan.review?'PRÜFEN':opposed||conflict?'GEMISCHT':pattern&&plan.intact?confirmed+'-MUSTER':plan.intact?'SWEEP':direction?'STRUKTUR':'OFFEN';
     const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
       plan.review?'Keine Freigabe · Risiko und News prüfen':'Keine Freigabe · Setup offen';
     pairedBars=d.provider==='Kraken'?engine.intraday(seq('15min'),seq('peer'),at):null;
@@ -523,6 +524,18 @@
       'M5-Schluss '+(sweep.bull?'bei oder unter ':'bei oder über ')+fmt(sweep.level)+' hebt die Sweep-Rückkehr auf. Kein Stop-Loss.':
       plan.aligned?'Rückkehr verloren oder Verlauf unvollständig.':'Ohne passenden Sweep kein belastbares Level.';
     brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests});
+    const bodyBox=node('div','','grInsight grM5Body');
+    const fresh=historical||Math.floor(at/300000)===Math.floor(Date.now()/300000);
+    const found=fresh&&m5?.found;
+    const caption=!fresh||!m5?'ungeprüft':!found?'kein Engulfing':(m5.direction==='bullish'?'bullisch':'bärisch');
+    bodyBox.append(node('b','M5 · '+(found&&m5.full?'Engulfing · ':'')+(historical?'Rückblick · ':'')+caption));
+    if(found){
+      const ratio=m5.ratio.toLocaleString('de-CH',{maximumSignificantDigits:3});
+      const close=m5.beyond?(m5.full?'Körper umschlossen · ':'Nur teilweise überdeckt · ')+(m5.direction==='bullish'?'Schluss über Vorhoch':'Schluss unter Vortief'):'Nur Körper umschlossen · Dochtschluss fehlt';
+      bodyBox.append(node('span',clock(m5.end)+' CH · Körper '+m5.body.toLocaleString('de-CH',{maximumSignificantDigits:4})+' USD · '+ratio+' × Vorkörper. '+close+'.'));
+      if(!historical&&m5.confirmed)bodyBox.append(node('span',pattern&&confirmed==='M5'&&plan.intact?'Sweep und FVG passen zum M5-Engulfing.':'Nur Muster · Setup nicht bestätigt.'));
+    }
+    el('grBrief').querySelector('.grSetup').before(bodyBox);
     if(DGRadarPlan.flip&&DGRadarPlan.sessionRange)drawFlips(d,seq,at,notes,near,historical);
     sessionContext(d,seq,at,direction,historical);
   }
@@ -547,7 +560,7 @@
       else{
         detail+='Mögliches Gegenziel: Asia '+to+' '+fmt(s.target)+'. ';
         if(direction===(s.sell?1:-1))detail+='Gegen die übergeordnete Struktur. ';
-        detail+='Erst '+(s.sell?'bärische':'bullische')+' Reaktion am POI und M15-Bestätigung prüfen.';
+        detail+='Erst '+(s.sell?'bärische':'bullische')+' Reaktion am POI und M5-Engulfing oder M15-Reaktion prüfen.';
       }
       add(idea,detail);
     }
@@ -597,7 +610,7 @@
       'Spotkurs verfügbar. Tagesvergleich noch offen.',
       day&&week?day.date+': '+fmt(day.usd)+' · '+week.date+': '+fmt(week.usd)+'. Keine Session-Extrema.':
       'Im Chart das Hoch und Tief der letzten Sitzung markieren.',
-      'Erst einen Sweep und die Rückkehr am Level prüfen, dann eine M15-Reaktion an der Zone. Für die automatische Prüfung fehlen Kerzen.');
+      'Erst einen Sweep und die Rückkehr am Level prüfen, dann ein M5-Engulfing oder eine M15-Reaktion an der Zone. Für die automatische Prüfung fehlen Kerzen.');
   }
   function reference(now){
     const symbol=active,metal=symbol==='XAGUSD',code=indexes[symbol];
@@ -634,7 +647,7 @@
         const pct=100*(r.close/r.previous-1);
         brief('D1 am '+r.datetime.slice(8)+'.'+r.datetime.slice(5,7)+'. · '+trend(r.direction),'Letzte erfasste Sitzung '+(pct>=0?'+':'')+pct.toFixed(2)+' %. H4 und Live-Richtung ungeprüft.',
           'Hoch '+fmt(r.high)+' · Tief '+fmt(r.low)+'.',
-          'Im aktuellen Chart prüfen, ob eines der Levels überschritten und zurückerobert wird. Erst danach Reaktion an einer Zone und M15-Bestätigung prüfen.');
+          'Im aktuellen Chart prüfen, ob eines der Levels überschritten und zurückerobert wird. Erst danach Reaktion an einer Zone und M5-Engulfing oder M15-Reaktion prüfen.');
         const box=el('grVisual'),canvas=document.createElement('canvas');
         canvas.width=640;canvas.height=126;
         const ctx=canvas.getContext('2d'),min=Math.min(...r.closes),max=Math.max(...r.closes);

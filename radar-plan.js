@@ -29,7 +29,23 @@
     const high=Math.max(...slice.map(b=>b.high)),low=Math.min(...slice.map(b=>b.low));
     return high>low?{high,low,name}:null;
   }
-  function plan({price,direction,levels,near,sweep,missing,historical,conflict,pattern,m15Checked,pairChecked,divergences=[]}){
+  function m5Body(bars,at){
+    const span=300000,end=Math.floor(at/span)*span;
+    const pair=bars.slice(-2);
+    if(pair.length!==2||!pair.every((b,i)=>stamp(b)===end-(2-i)*span&&
+      [b.open,b.high,b.low,b.close].every(Number.isFinite)&&
+      b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close)))return null;
+    const [a,b]=pair,dir=globalThis.candleDirection;
+    const direction=dir(b),bull=direction==='bullish';
+    if(!direction||!dir(a)||dir(a)===direction)return {found:false};
+    const full=globalThis.detectEngulfingCandles(pair.map(k=>({...k,datetime:k.datetime.replace(/Z$/,'')}))).length>0;
+    const beyond=bull?b.close>a.high:b.close<a.low;
+    const overlap=bull?b.open<a.open:b.open>a.open;
+    if(!full&&!(beyond&&overlap))return {found:false};
+    const body=Math.abs(b.close-b.open);
+    return {found:true,direction,beyond,full,confirmed:full&&beyond,body,ratio:body/Math.abs(a.close-a.open),end};
+  }
+  function plan({price,direction,levels,near,sweep,missing,historical,conflict,pattern,m5Confirmed=false,m15Checked,pairChecked,divergences=[]}){
     const mixed=divergences.some(l=>l.upper)&&divergences.some(l=>!l.upper);
     const against=divergences.some(l=>direction&&(l.upper?1:-1)===direction);
     const live=!historical&&!missing.includes('5min');
@@ -48,12 +64,12 @@
       ['M5-Sweep',!live?'Ungeprüft':intact?'Rückkehr hält':aligned?'Rückkehr prüfen':'Passender Sweep fehlt'],
       ['Paarvergleich',!pairChecked?'M15-Vergleich ungeprüft':mixed?'Gegenläufig':against?'Gegenargument':divergences.length?'Einseitiger Sweep':'Keine bestätigte Divergenz'],
       ['H1 / H4',candidate?candidate.label+'-FVG · Relevanz prüfen':'Keine passende FVG belegt'],
-      ['M15',!live||!m15Checked?'Ungeprüft':pattern&&intact?'Engulfing am POI':'Muster offen'],
+      [m5Confirmed?'M5':'M15',!live||(!m5Confirmed&&!m15Checked)?'Ungeprüft':pattern&&intact?'Engulfing am POI':'Muster offen'],
       ['Ziel',target?target.label:'Kein offenes Ziel belegt'],
       ['Risiko / News','Manuell prüfen']
     ];
     return {target,bounds,obstacle,intact,mixed,against,aligned,tests,
-      review:!!(live&&pairChecked&&m15Checked&&intact&&pattern&&target&&!missing.length&&!conflict&&!mixed&&!against)};
+      review:!!(live&&pairChecked&&(m5Confirmed||m15Checked)&&intact&&pattern&&target&&!missing.length&&!conflict&&!mixed&&!against)};
   }
   // Replay at the NY boundary first. Only then reveal subsequent M5 bars.
   function replay(bars,now){
@@ -73,5 +89,5 @@
     }
     return results;
   }
-  globalThis.DGRadarPlan={plan,replay,flip,sessionRange};
+  globalThis.DGRadarPlan={plan,replay,flip,sessionRange,m5Body};
 })();

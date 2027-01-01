@@ -146,3 +146,15 @@ zählt als passender Sweep. Erneuter Verlust wird angezeigt. FVG-Kontakt bezieht
 sich nur auf die ausgewählten offenen H1/H4-Zonen, die vor dem Muster bestanden.
 Keine Inducement-Automatik, kein CRT, keine Änderung der Entry-Regeln.
 Test mit node scripts/test-radar-flip.js.
+
+## 0.69.0 · M5 im Radar
+
+Daniel akzeptiert ein M5-Engulfing als eigenständige Bestätigung bei passendem
+Setup. Grössere Körper zählen für ihn stärker. Anzeige des absoluten Körpers
+und des Faktors relativ zum Vorkörper ohne Mindestfaktor oder Erfolgsprognose.
+Vorläufig strenge Auslegung für die Radar-Prüfung anhand des BTC-Beispiels
+um 19:10 Uhr. Vollständige Körperüberdeckung und Schluss jenseits des
+vorherigen Hochs bzw. Tiefs. Beide Merkmale getrennt anzeigen. Genaue
+Grenzfälle bleiben offen. Die bestehende Sweep-, FVG- und Kontextprüfung bleibt.
+M15-Kerzen bleiben Datenquelle des Paarvergleichs. Kein eigenes M15-Muster
+erforderlich. Keine Änderung an READY, Backend oder rules/strategy.md.

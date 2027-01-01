@@ -1,5 +1,10 @@
 # DG OS Roadmap
 
+## 0.69.0 · M5-Engulfing
+
+- [x] Körper und Vorkörper vergleichen, M5 im Radar eigenständig berücksichtigen.
+- [ ] Genaue Grenzfälle der Dochtregel mit Daniel klären.
+
 ## 0.68.0 · Flip Candle
 
 - [x] Flip und Kontext getrennt für M5 und M15 anzeigen.

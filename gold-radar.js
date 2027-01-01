@@ -138,6 +138,7 @@
     const conflict=inside.some(z=>z.bull!==closest.bull);
     const title=d.missing?.length?'Teilansicht · Bestätigung ausstehend':!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
     context.append(node('strong','JARVIS · '+title),node('small',' · H1 / H4'));
+    let confirmed=false;
     const panels=node('div','','grChecks');
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
@@ -158,9 +159,12 @@
       const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
       const sweep=last&&last.bull===closest?.bull&&last.at<=time(b);
       const matches=aligned&&touch&&!conflict&&sweep;
+      if(min===15&&matches)confirmed=true;
       card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
+    briefing(d,seq,at,near,last,conflict,confirmed);
+    root.dataset.loaded="yes";
     context.append(panels);
     if(evidence.length){
       const more=node('details','');
@@ -185,7 +189,8 @@
     render(d);previous=key;
   }
   function clear(message){
-    previous='';
+    previous='';root.dataset.loaded='no';
+    brief('Richtung offen',message,'Kurs und Kerzen müssen zum gewählten Markt gehören.','Ich prüfe den letzten abgeschlossenen Zeitraum.');
     for(const id of ['grRows','grLog','grZones','grContext'])el(id).replaceChildren();
     el('grPrice').textContent='—';el('grTime').textContent=message;el('grTick').textContent='';
     el('grContext').textContent='JARVIS · Keine geprüften Marktdaten';
@@ -262,6 +267,130 @@
     box.replaceChildren(node('p','TradingView · '+symbol+' · Chart zur Ansicht. JARVIS benötigt für die Auswertung eigene Kerzen.'),chart);
     box.dataset.market=active;box.hidden=false;
   }
+  function brief(title,reason,level,wait){
+    const box=el('grBrief');
+    const heading=node('div','','grHeadline');
+    heading.append(node('small','JARVIS · '+pair()),node('span','WARTEN'));
+    box.replaceChildren(heading,node('strong',title),node('p',reason));
+    for(const [label,value] of [['Beachten',level],['Abwarten',wait]]){
+      const row=node('div','','grStep');
+      row.append(node('b',label),node('span',value));
+      box.append(row);
+    }
+  }
+  const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
+  function briefing(d,seq,at,near,last,conflict,confirmed){
+    const vote=(id,span)=>{
+      const bars=seq(id).filter(b=>time(b)+span<=at);
+      if(!bars.length)return 0;
+      return biasVoteFromStructure(computeTimeframeBrain(bars,id));
+    };
+    const day=vote('daily',86400000),h4=vote('4h',14400000);
+    const direction=day===h4?day:0;
+    const stale=Date.now()-at>=300000||at>Date.now()+5000||!d.live&&!d.polled;
+    const missing=d.missing?.length;
+    const opposed=day&&h4&&day!==h4;
+    const heading=stale?'Historischer Kontext':missing?'Daten noch unvollständig':opposed||conflict?'Widersprüchliche Struktur':
+      direction?'D1 und H4 zeigen '+trend(direction):'Richtung offen';
+    const reason='Struktur am Datenstand: D1 '+trend(day)+', H4 '+trend(h4)+'. '+(last?'Letzter Sweep: '+last.label+'.':'Kein Sweep im geprüften Verlauf.');
+    const zone=near.find(z=>direction&&z.bull===(direction>0))||near[0];
+    const level=zone?zone.label+' '+(zone.bull?'bullische':'bärische')+' FVG bei '+fmt(zone.lo)+' – '+fmt(zone.hi)+'.':
+      'Hoch und Tief der letzten abgeschlossenen Session im Radar prüfen.';
+    let wait;
+    if(stale)wait='Aktuellen Kurs und frische M5-Kerzen abgleichen. Aus diesem Stand folgt keine Live-Richtung.';
+    else if(missing)wait='Kerzenschluss für '+d.missing.map(tf).join(', ')+'. Ich prüfe automatisch erneut.';
+    else if(!direction||conflict)wait='Erst klären, welche Seite nach dem Sweep an einer H1/H4-Zone reagiert.';
+    else if(!zone||zone.bull!==(direction>0))wait='Passende H1/H4-Zone suchen. Die nächste Zone stützt die Struktur bisher nicht.';
+    else if(!last||last.bull!==zone.bull)wait=zone.bull?'Auf Sweep unter einem relevanten Tief und Rückkehr darüber warten.':'Auf Sweep über einem relevanten Hoch und Rückkehr darunter warten.';
+    else if(zone.dist)wait='Reaktion beim Rücklauf in diese Zone prüfen. Dem Kurs nicht nachlaufen.';
+    else if(confirmed&&zone===near[0])wait='M15-Muster erkannt. Vor einem Einstieg noch Makrokontext, Ziel, Risiko und News prüfen.';
+    else wait='Auf ein '+(zone.bull?'bullisches':'bärisches')+' M15-Engulfing an der Zone warten. M5 ist nur ein Hinweis.';
+    brief(heading,reason,level,wait);
+  }
+  const indexes={NAS100:'NDX',SP500:'GSPC'};
+  let referenceDue=0,requestId=0,spot;
+  const silverRates=new Map();
+  async function silverComparison(days,now){
+    const date=new Date(now-days*86400000).toISOString().slice(0,10);
+    if(silverRates.has(date))return silverRates.get(date);
+    try{
+      const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+date+'/v1/currencies/xag.json',
+        {credentials:'omit',signal:AbortSignal.timeout(5000)});
+      const body=await r.json(),usd=body.xag?.usd;
+      if(r.ok&&body.date===date&&Number.isFinite(usd)&&usd>0){
+        const rate={date,usd};
+        silverRates.set(date,rate);
+        return rate;
+      }
+    }catch{/* The independent spot quote remains usable. */}
+  }
+  function silverBrief(price,day,week){
+    const relative=rate=>{
+      const pct=100*(price/rate.usd-1);
+      return (pct>=0?'+':'')+pct.toFixed(2)+' %';
+    };
+    const same=day&&week&&Math.sign(price-day.usd)===Math.sign(price-week.usd);
+    const title=!day||!week?'Silber · Richtung offen':!same?'Tag und Woche uneinig':
+      price>day.usd?'Über beiden Vergleichswerten':price<day.usd?'Unter beiden Vergleichswerten':'Unverändert';
+    brief(title,day&&week?'Spot gegenüber den XAG/USD-Referenzen von Currency API: 1 Tag '+relative(day)+', 7 Tage '+relative(week)+'.':
+      'Spotkurs verfügbar. Tagesvergleich noch offen.',
+      day&&week?day.date+': '+fmt(day.usd)+' · '+week.date+': '+fmt(week.usd)+'. Keine Session-Extrema.':
+      'Im Chart das Hoch und Tief der letzten Sitzung markieren.',
+      'Erst einen Sweep und die Rückkehr am Level prüfen, dann eine M15-Reaktion an der Zone. Für die automatische Prüfung fehlen Kerzen.');
+  }
+  function reference(now){
+    const symbol=active,metal=symbol==='XAGUSD',code=indexes[symbol];
+    if(spot&&now-spot.at>=90000){
+      spot=null;el('grPrice').textContent='—';el('grTime').textContent='Spotkurs veraltet';
+      brief('Silberkurs veraltet','Die letzte Abfrage ist zu alt.','Chartzeit und Quelle prüfen.','Frischen Spotkurs abwarten.');
+    }
+    if(now<referenceDue)return;
+    referenceDue=now+(metal?30000:300000);
+    const token=++requestId;
+    const url=metal?'https://api.gold-api.com/price/XAG':'./data/radar-reference.json';
+    fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+      .then(r=>{if(!r.ok)throw Error();return r.json()}).then(body=>{
+        if(token!==requestId||symbol!==active)return;
+        if(metal){
+          const at=Date.parse(body.updatedAt),age=Date.now()-at;
+          if(body.symbol!=='XAG'||body.currency!=='USD'||!Number.isFinite(body.price)||body.price<=0||!(age>=-5000&&age<90000))throw Error();
+          if(spot&&at<spot.at)return;
+          const price=body.price;
+          spot={at};
+          el('grPrice').textContent=fmt(price);
+          el('grTime').textContent='Gold API · Spot · '+clock(at,true)+' CH';
+          silverBrief(price);
+          Promise.all([1,7].map(n=>silverComparison(n,at))).then(([day,week])=>{
+            if(token===requestId&&spot?.at===at)silverBrief(price,day,week);
+          });
+          return;
+        }
+        const r=body[symbol];
+        if(r?.code!==code||!Array.isArray(r.closes)||r.closes.length!==20||![r.high,r.low,r.previous,...r.closes].every(v=>Number.isFinite(v)&&v>0)||
+          r.close!==r.closes.at(-1)||r.close<r.low||r.close>r.high||!(Date.parse(r.datetime+'T21:00:00Z')<=Date.now()))throw Error();
+        el('grPrice').textContent=fmt(r.close);
+        el('grTime').textContent='Yahoo Finance · '+code+' · Schluss '+r.datetime+' · kein Livekurs';
+        const pct=100*(r.close/r.previous-1);
+        brief('D1 am '+r.datetime.slice(8)+'.'+r.datetime.slice(5,7)+'. · '+trend(r.direction),'Letzte erfasste Sitzung '+(pct>=0?'+':'')+pct.toFixed(2)+' %. H4 und Live-Richtung ungeprüft.',
+          'Hoch '+fmt(r.high)+' · Tief '+fmt(r.low)+'.',
+          'Im aktuellen Chart prüfen, ob eines der Levels überschritten und zurückerobert wird. Erst danach Reaktion an einer Zone und M15-Bestätigung prüfen.');
+        const box=el('grVisual'),canvas=document.createElement('canvas');
+        canvas.width=640;canvas.height=126;
+        const ctx=canvas.getContext('2d'),min=Math.min(...r.closes),max=Math.max(...r.closes);
+        ctx.strokeStyle='#63d5fa';ctx.lineWidth=4;ctx.lineJoin='round';
+        r.closes.forEach((v,i)=>ctx.lineTo(6+i*628/19,115-104*(v-min)/(max-min||1)));
+        ctx.stroke();
+        box.replaceChildren(node('p','20 Tagesschlüsse · '+fmt(r.closes[0])+' → '+fmt(r.close)),canvas);
+        box.hidden=false;
+      }).catch(()=>{
+        if(token!==requestId||spot)return;
+        referenceDue=Date.now()+30000;
+        if(el('grPrice').textContent==='—'){
+          el('grTime').textContent='Keine verifizierten Kurse';
+          brief('Richtung offen','Die Datenquelle antwortet nicht mit gültigen Werten.','TradingView extern öffnen oder Twelve Data verbinden.','Ich versuche es in 30 Sekunden erneut.');
+        }
+      });
+  }
   function tick(){
     const now=Date.now(), feeds=globalThis.DGRadarFeeds;
     if(!ws.open||document.hidden||document.body.dataset.dgosRoute&&document.body.dataset.dgosRoute!=='trading'){
@@ -271,9 +400,9 @@
       const kraken=usesKraken(),provider=kraken?'Kraken':'Twelve Data';
       if(!marketFeed){
         if(!kraken&&!getKey()){
-          visual(true);clear('Chartansicht · keine JARVIS-Kerzen');
+          if(active==='XAGUSD')visual(true);
           el('grKeyBox').hidden=false;
-          el('grContext').textContent='Für '+pair()+' den Key eingeben oder den Chart in TradingView öffnen.';
+          reference(now);
           return;
         }
         clear(provider+' · Verbinde '+pair()+' …');
@@ -282,14 +411,22 @@
       if(!kraken)el('grKeyBox').hidden=!marketFeed.status(now).error;
       const d=marketFeed.poll(now);
       if(d){
-        if(!el('grVisual').hidden)visual(false);
+        if(!el('grVisual').hidden||referenceDue){visual(false);requestId++;referenceDue=0;spot=null}
         show(d);
         const {error}=marketFeed.status(now);
         if(d.missing.length)el('grTick').textContent=(5-d.missing.length)+'/5 aktuell · Ausstehend: '+d.missing.map(tf).join(', ')+(error?' · '+error:'')+' · automatischer Neuversuch';
       }
       else{
         const {quote,count,error}=marketFeed.status(now);
-        if(error&&!isCrypto()){visual(true);el('grKeyBox').hidden=false}
+        if(error&&!isCrypto()){
+          el('grKeyBox').hidden=false;
+          if(indexes[active]||active==='XAGUSD'){
+            if(active==='XAGUSD')visual(true);
+            el('grTick').textContent='Twelve Data nicht verfügbar · alternative Quelle';
+            reference(now);return;
+          }
+          visual(true);
+        }
         el('grPrice').textContent=quote?fmt(quote.price):'—';
         el('grTime').textContent=quote?(quote.polled?'Letzter Trade · Kraken REST · ':'Livekurs · Kraken · ')+clock(quote.time,true)+' CH':provider+' · '+pair()+' · Kerzenabruf';
         el('grTick').textContent=count+'/5 Zeiträume geladen · '+(error?error+' · automatischer Neuversuch':now>=retry?'M5 ausstehend · automatischer Neuversuch':'Kerzen werden geladen …');
@@ -311,7 +448,7 @@
   }
   function select(symbol='XAUUSD'){
     marketFeed?.stop();marketFeed=null;retry=0;
-    active=symbol;structureOpen=false;
+    active=symbol;structureOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     centerTab();
@@ -320,7 +457,7 @@
     el('grKeyBox').hidden=true;
     el('grChart').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(buttons.find(b=>b.dataset.symbol===active).dataset.chart);
     el('grConnect').hidden=el('grAsk').hidden=active!=='XAUUSD';
-    clear((usesKraken()?'Kraken':'Twelve Data')+' · '+pair()+' wird geladen …');
+    clear(pair()+' wird geladen …');
     tick();
   }
   for(const b of buttons)b.onclick=()=>{if(active!==b.dataset.symbol)select(b.dataset.symbol)};
@@ -397,7 +534,7 @@
   }
   if(el('grTotals')?.querySelector)setupChecklist();
   el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD'){submittedKey=el('grKey').value.trim();select(active)}};
-  el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();tick()}else{baseline();tick()}};
+  el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();referenceDue=0;tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
   el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};
   ws.addEventListener('toggle',tick);document.addEventListener('visibilitychange',tick);

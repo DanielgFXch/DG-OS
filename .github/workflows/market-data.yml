@@ -23,6 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Refresh closed index sessions independently of intraday quotes
+        run: node scripts/build-radar-reference.js
+
       - name: Fetch XAUUSD Market Brain data from TwelveData
         env:
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
@@ -234,7 +237,7 @@ jobs:
           # (on a code push) removed it, leaving the public Trading UI empty.
           # Publish ONLY sanitized market.json + read-only snapshot; never
           # raw API responses, credentials or miscellaneous data/* files.
-          git add state/ data/market.json data/trading-brain.json
+          git add state/ data/market.json data/trading-brain.json data/radar-reference.json
           git diff --cached --quiet || git commit -m "DG OS market evidence: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push
 

@@ -1,5 +1,13 @@
 # DG OS Roadmap
 
+## 0.63.0 · JARVIS-Briefing
+
+- [x] Beim Marktwechsel Struktur, Beobachtungslevel und nächsten Prüfschritt anzeigen.
+- [x] Für Silber unabhängigen Spotkurs und datierte Vergleiche ergänzen.
+- [x] Originalindizes über abgeschlossene Tagesdaten statt blockierter Embeds anzeigen.
+- [ ] Automatische Aktualisierung nach der nächsten US-Sitzung kontrollieren.
+- [ ] Intraday-Berechtigungen für XAG/USD, NDX und SPX sowie Wiederverbindung im iPhone-Standalonemodus prüfen.
+
 ## 0.62.0 · Zur Veröffentlichung vorbereitet
 
 - [x] Mobiles Wählrad, separate Watchlist, sichtbare Session-Zähler und kompakte Analyse.

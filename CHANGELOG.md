@@ -1,3 +1,20 @@
+# v0.63.0 — JARVIS direkt beim Marktwechsel
+
+## Neu
+Das Briefing zeigt Struktur, relevante Preise und den nächsten Prüfschritt.
+Silber zeigt den letzten geprüften Spotkurs und datierte Tagesvergleiche.
+NAS100 und SP500 zeigen die letzten 20 Tagesschlüsse, Hoch, Tief und D1-Struktur.
+
+## Verbessert und korrigiert
+Die bisherigen gesperrten Index-Embeds entfallen. Externe TradingView-Links und
+Twelve Data bleiben verfügbar. Leere Detailtabellen bleiben beim Laden verborgen.
+Die Anzeige gibt keine Orders oder Entry-Freigaben aus.
+
+## Geänderte Dateien
+gold-radar.js, gold-radar.css, index.html, sw.js, package.json,
+scripts/build-radar-reference.js, data/radar-reference.json, .gitignore,
+.github/workflows/market-data.yml, PROJECT_CONTEXT.md, ROADMAP.md und CHANGELOG.md.
+
 # v0.62.0 — Mobiler Marktwähler und Kraken-Absicherung
 
 ## Neu

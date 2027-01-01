@@ -34,3 +34,22 @@ in rules/strategy.md bestimmen die Interpretation. Der Radar zeigt interne
 Strukturbrüche, OB-Kandidaten, FVG-Überlappungen und die beobachtete Reihenfolge
 von Sweep und Engulfing. Er prüft keine vollständige HTF-Freigabe. Ein fehlender
 Treffer schliesst andere DG-Setups nicht aus. Browser-Entries bleiben WAIT.
+
+## Änderungen ab 0.63.0
+
+Das Briefing in gold-radar.js steht vor den Details. Es verwendet die Struktur
+von computeTimeframeBrain und trennt sie von der vollständigen DG-Bias- und
+Entry-Prüfung. Die Checklisten werden weiterhin ausschliesslich manuell gesetzt.
+
+Ohne Twelve-Data-Kerzen gelten für drei Märkte zusätzliche Quellen, die die
+Tabelle oben ergänzen. Für XAGUSD liefert Gold API einen Spotpreis (Abruf alle
+30 Sekunden bei sichtbarem Markt, Ablauf nach 90 Sekunden). Currency API über
+jsDelivr liefert XAG/USD-Vergleichswerte für die UTC-Daten einen und sieben Tage
+zuvor. Diese sind weder Hoch/Tief noch Kerzen und lösen keine Signale aus.
+
+Für NAS100 und SP500 erzeugt node scripts/build-radar-reference.js aus Yahoo
+Finance ^NDX und ^GSPC eine datierte Tagesübersicht. market-data.yml schreibt
+data/radar-reference.json bei erfolgreichen Läufen mit dem Gold-Snapshot fort.
+Bei Fehlern bleibt das Datum der letzten verifizierten Sitzung erhalten.
+Die öffentliche Quelle kann Anfragen begrenzen. Keine Garantie für Intraday-Daten.
+Der externe TradingView-Link bleibt separat verfügbar.

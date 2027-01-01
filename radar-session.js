@@ -31,21 +31,80 @@
     return {sell,level,target,at:time(up||down)+300000,hit:hit&&time(hit)+300000,
       invalid:sell?lost>=level:lost<=level,phase:end<ny?'Vor NY':end<base+21*hour?'New York':'Rückblick'};
   }
-  function compare(btc,eth,at){
-    const end=Math.floor(at/quarter)*quarter,base=Math.floor(end/(24*hour))*24*hour;
-    const returns=bars=>{
-      const rows=windowOf(bars,end-97*quarter,end,quarter);
-      if(!rows)return null;
-      const r=rows.slice(1).map((b,i)=>Math.log(b.close/rows[i].close));
-      const avg=r.reduce((a,b)=>a+b,0)/r.length;
+  const pairs=[['BTCUSD','ETHUSD'],['EURUSD','GBPUSD'],['XAUUSD','XAGUSD'],['NAS100','SP500']];
+  const partner=symbol=>pairs.find(p=>p.includes(symbol))?.find(s=>s!==symbol);
+  function metrics(a,b){
+    if(a.length!==b.length||a.length<3||![...a,...b].every(v=>Number.isFinite(v)&&v>0))return null;
+    const centered=values=>{
+      const r=values.slice(1).map((v,i)=>Math.log(v/values[i]));
+      const avg=r.reduce((sum,n)=>sum+n,0)/r.length;
       return r.map(v=>v-avg);
     };
-    const x=returns(btc),y=returns(eth);
-    if(!x||!y)return null;
-    const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+    const x=centered(a),y=centered(b);
+    const dot=(u,v)=>u.reduce((sum,n,i)=>sum+n*v[i],0);
     const scale=Math.sqrt(dot(x,x)*dot(y,y));
     if(!scale)return null;
-    const result={r:dot(x,y)/scale};
+    const change=values=>100*(values.at(-1)/values.at(-2)-1);
+    const r=Math.max(-1,Math.min(1,dot(x,y)/scale));
+    return {r,own:change(a),peer:change(b),count:a.length-1};
+  }
+  function daily(symbol,data,now){
+    const other=partner(symbol);
+    if(!other||!data)return null;
+    const index=['NAS100','SP500'].includes(symbol);
+    let dates,a,b;
+    if(index){
+      const left=data[symbol],right=data[other];
+      const codes={NAS100:'NDX',SP500:'GSPC'};
+      if(left?.code!==codes[symbol]||right?.code!==codes[other])return null;
+      dates=left.dates;a=left.closes;b=right.closes;
+      if(!Array.isArray(dates)||dates.length!==20||dates.at(-1)!==left.datetime||left.datetime!==right.datetime||
+        dates.some((d,i)=>right.dates?.[i]!==d)||a?.length!==20||b?.length!==20)return null;
+    }else{
+      if(!['XAUUSD','XAGUSD','EURUSD','GBPUSD'].includes(symbol)||!Array.isArray(data.usdRates))return null;
+      const rows=data.usdRates.slice(-21);
+      if(rows.length!==21)return null;
+      dates=rows.map(row=>row.date);a=rows.map(row=>row[symbol]);b=rows.map(row=>row[other]);
+    }
+    const times=dates.map(d=>Date.parse(d+'T00:00:00Z'));
+    if(times.some((v,i)=>!Number.isFinite(v)||v>now||i>0&&(v<=times[i-1]||!index&&v-times[i-1]!==86400000)))return null;
+    const stats=metrics(a,b);
+    return stats&&{...stats,date:dates.at(-1),index};
+  }
+  function intraday(own,peer,at){
+    const end=Math.floor(at/quarter)*quarter;
+    const align=bars=>windowOf(bars,end-97*quarter,end,quarter);
+    const left=align(own),right=align(peer);
+    if(!left||!right)return null;
+    const stats=metrics(left.map(b=>b.close),right.map(b=>b.close));
+    if(!stats)return null;
+    // Only describe a partner sweep if the entire Asia session and return are visible.
+    const base=Math.floor(end/(24*hour))*24*hour;
+    const today=windowOf(peer,base,end,quarter);
+    if(today&&today.length>32){
+      const asia=today.slice(0,32),later=today.slice(32);
+      const hi=high(asia),lo=low(asia);
+      const up=sweep(later,hi,true),down=sweep(later,lo,false);
+      const latest=later.at(-1).close;
+      if(down&&!up&&latest>lo)stats.reaction={side:1,level:lo,at:time(down)+quarter};
+      if(up&&!down&&latest<hi)stats.reaction={side:-1,level:hi,at:time(up)+quarter};
+    }
+    return {...stats,end};
+  }
+  function interpret(stats,direction){
+    if(!stats)return 'missing';
+    if(stats.r<=0)return 'inactive';
+    const side=Math.sign(stats.peer);
+    if(!side||!stats.own)return 'flat';
+    if(side!==Math.sign(stats.own))return 'divergence';
+    if(stats.reaction&&stats.reaction.side!==side)return 'mixed';
+    if(!direction||stats.date)return 'aligned';
+    return direction===side?'support':'opposition';
+  }
+  function compare(btc,eth,at){
+    const end=Math.floor(at/quarter)*quarter,base=Math.floor(end/(24*hour))*24*hour;
+    const result=intraday(btc,eth,at);
+    if(!result)return null;
     if(end<base+8*hour)return result;
     const rows=windowOf(eth,base-24*hour,base+8*hour,quarter);
     if(!rows)return result;
@@ -67,5 +126,5 @@
     const broken=rows.slice(76).find(c=>c.close<value(time(c)));
     return {a:a.low,b:b.low,broken:broken&&time(broken)+quarter,close:broken?.close};
   }
-  globalThis.DGRadarSession={session,compare,risingLine};
+  globalThis.DGRadarSession={session,compare,risingLine,partner,metrics,daily,intraday,interpret};
 })();

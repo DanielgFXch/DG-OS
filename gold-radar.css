@@ -173,3 +173,10 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #grBrief .grInsight{padding:9px 0 3px;border-top:1px solid #30506b}
 #grBrief .grInsight b{color:#8dd8fd;margin-bottom:3px}
 #grBrief .grInsight span{display:block;color:#d4e1ef}
+#grBrief #grPair{padding:9px 10px;margin:0 0 9px;border-radius:10px;background:#061b30;border:1px solid #2b506d;font-size:12px}
+#grPair .grPairTop{display:flex;justify-content:space-between;align-items:center;color:#94d8ff;margin-bottom:4px;gap:4px;flex-wrap:wrap}
+#grPair .grPairTop span{font-weight:700;font-variant-numeric:tabular-nums}
+#grPair[data-state=support] .grPairTop{color:#7de7be}
+#grPair:is([data-state=opposition],[data-state=divergence],[data-state=mixed]) .grPairTop{color:#ffcf85}
+#grPair>span{display:block}
+#goldRadar #grBrief #grPair small{display:block;font:11px/1.4 system-ui;letter-spacing:0;color:#abc4db;margin-top:3px}

@@ -1,3 +1,13 @@
+# v0.65.0 — Vier Korrelationspaare im JARVIS-Briefing
+
+Neu sind der direkte Partnermarktvergleich, die relative Bewegung im letzten
+Intervall und die Prüfung auf Divergenzen. JARVIS trennt Kraken-M15 und
+Tagesdaten. Die Entry-Logik bleibt unverändert.
+
+Geändert wurden radar-session.js, radar-feeds.js, gold-radar.js, gold-radar.css,
+scripts/build-radar-reference.js, data/radar-reference.json, scripts/test-radar-pairs.js,
+index.html, sw.js, package.json, PROJECT_CONTEXT.md, ROADMAP.md und CHANGELOG.md.
+
 # v0.64.0 — Bedingte NY-Szenarien und BTC/ETH
 
 Neu sind die London-Sweep-Auswertung vor NY, der Rückblick bei erreichtem Gegenziel, die M15-Referenzlinie und die 24h-Korrelation. Fehlendes D1 sperrt die Musterprüfung anderer Zeiträume nicht mehr. Keine automatische Entry-Freigabe.

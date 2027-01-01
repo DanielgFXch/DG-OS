@@ -190,7 +190,7 @@
     render(d);previous=key;
   }
   function clear(message){
-    previous='';root.dataset.loaded='no';
+    previous='';pairedBars=null;marketDirection=0;root.dataset.loaded='no';
     brief('Richtung offen',message,'Kurs und Kerzen müssen zum gewählten Markt gehören.','Ich prüfe den letzten abgeschlossenen Zeitraum.');
     for(const id of ['grRows','grLog','grZones','grContext'])el(id).replaceChildren();
     el('grPrice').textContent='—';el('grTime').textContent=message;el('grTick').textContent='';
@@ -268,11 +268,63 @@
     box.replaceChildren(node('p','TradingView · '+symbol+' · Chart zur Ansicht. JARVIS benötigt für die Auswertung eigene Kerzen.'),chart);
     box.dataset.market=active;box.hidden=false;
   }
+  const engine=globalThis.DGRadarSession;
+  let dailyData,dailyDue=0,pairedBars,marketDirection=0;
+  function refreshPairs(now){
+    if(isCrypto()||now<dailyDue)return;
+    dailyDue=now+300000;
+    fetch('./data/radar-reference.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+      .then(r=>{if(!r.ok)throw Error();return r.json()})
+      .then(data=>{dailyData=data;drawPair()})
+      .catch(()=>{dailyDue=Date.now()+60000;drawPair()});
+  }
+  function drawPair(){
+    const box=el('grPair');
+    if(!box||!engine)return;
+    const peer=engine.partner(active);
+    const format=n=>(n>0?'+':'')+n.toFixed(2).replace('.',',');
+    const pct=n=>Math.abs(n)<.005&&n!==0?(n>0?'+':'−')+'<0,005 %':format(n)+' %';
+    const current=pairedBars?.end===Math.floor(Date.now()/900000)*900000?pairedBars:null;
+    const stats=current||engine.daily(active,dailyData,Date.now());
+    const state=engine.interpret(stats,marketDirection);
+    box.dataset.state=state;
+    const row=node('div','','grPairTop');
+    row.append(node('b',active+' / '+peer),node('span',stats?'r '+format(stats.r):'Offen'));
+    box.replaceChildren(row);
+    if(!stats){
+      box.append(node('span','Noch keine vollständige gemeinsame Kursreihe. Keine Bestätigung durch '+peer+'.'));
+      return;
+    }
+    const move=stats.peer>0?'steigt':'fällt';
+    const period=current?'M15':'Tagesvergleich';
+    const message={
+      inactive:'Keine positive Korrelation. Der Partner bestätigt das Szenario nicht.',
+      flat:'Keine gemeinsame Bewegung im letzten Zeitraum.',
+      divergence:'Divergenz: '+peer+' '+move+', '+active+' bewegt sich dagegen. Eigene Reaktion abwarten.',
+      mixed:'Die letzte Bewegung von '+peer+' widerspricht der Reaktion nach dem Sweep.',
+      aligned:'Beide '+(stats.peer>0?'steigen':'fallen')+' im '+period+'. '+(current?'Die eigene Struktur bleibt entscheidend.':'Keine Intraday-Bestätigung.'),
+      support:peer+' stützt die '+(marketDirection>0?'bullische':'bärische')+' Struktur auf M15. Eigene Bestätigung bleibt nötig.',
+      opposition:'Beide bewegen sich auf M15 gegen die Struktur von '+active+'.'
+    }[state];
+    box.append(node('span',message));
+    if(stats.reaction){
+      const {side,level,at}=stats.reaction;
+      box.append(node('span',peer+' hat das Asia-'+(side>0?'Tief':'Hoch')+' bei '+fmt(level)+' gesweept. M15 zurück '+(side>0?'darüber':'darunter')+' um '+clock(at)+' CH.'));
+    }
+    const source=current?'Kraken · M15 bis '+clock(stats.end)+' CH · 24 h':
+      (stats.index?'Yahoo Finance · Tagesschlüsse':'Currency API · Tageswerte')+' bis '+stats.date;
+    box.append(node('small',active+' '+pct(stats.own)+' · '+peer+' '+pct(stats.peer)+' · letzter '+period),
+      node('small','Korrelation · '+source+' · '+stats.count+' Renditen'));
+  }
   function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe'){
     const box=el('grBrief');
     const heading=node('div','','grHeadline');
     heading.append(node('small','JARVIS · '+pair()),node('span',status));
     box.replaceChildren(heading,node('strong',title),node('p',reason));
+    const pairBox=node('div','');
+    pairBox.id='grPair';
+    box.append(pairBox);
+    drawPair();
     for(const [label,value] of [['Beachten',level],['Nächster Schritt',wait],['Entry',entry]]){
       const row=node('div','','grStep');
       row.append(node('b',label),node('span',value));
@@ -318,6 +370,8 @@
     const status=historical?'HISTORISCH':opposed||conflict?'GEMISCHT':pattern?'M15-MUSTER':aligned?'SWEEP':direction?'STRUKTUR':'OFFEN';
     const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
       pattern?'Risikoprüfung offen':'Keine Freigabe · Setup offen';
+    marketDirection=historical?0:direction;
+    pairedBars=d.provider==='Kraken'?engine.intraday(seq('15min'),seq('peer'),at):null;
     brief(heading,reason,level,next,status,entry);
     sessionContext(d,seq,at,direction,historical);
   }
@@ -350,15 +404,15 @@
     if(!isCrypto())return;
     const other=seq('peer');
     const c=active==='BTCUSD'?engine.compare(bars,other,at):engine.compare(other,bars,at);
-    if(!c){add('BTC / ETH · Vergleich offen','Für den Vergleich fehlen synchronisierte M15-Kerzen.');return}
-    let reason='Korrelation der M15-Renditen über 24 h: '+c.r.toFixed(2)+'. ';
+    if(!c?.back)return;
+    let reason='';
     if(c.back){
       reason+='Gestern holte ETH in NY das Asia-Tief '+fmt(c.prior)+' und schloss um '+clock(c.back)+' CH wieder darüber. ';
       reason+='Heutiges Asia-Tief '+fmt(c.today)+(c.today>c.ny?' über ':c.today<c.ny?' unter ':' gleich ')+
         'NY-Tief '+fmt(c.ny)+', '+(c.today>c.prior?'über':c.today<c.prior?'unter':'auf')+' dem vorherigen Asia-Tief. ';
-      if(c.today>c.ny)reason+='Eine Korrektur mit Fortsetzung nach oben ist möglich. ';
+      if(c.today>c.ny&&c.r>0&&(active==='ETHUSD'?bars:other).at(-1).close>c.today)reason+='Das höhere Tief gegenüber NY lässt eine Fortsetzung nach oben offen. ';
     }
-    add('BTC / ETH · Kraken',reason+'BTC braucht eine eigene Bestätigung.');
+    add('ETH · Sessionvergleich',reason);
   }
   const indexes={NAS100:'NDX',SP500:'GSPC'};
   let referenceDue=0,requestId=0,spot;
@@ -449,6 +503,7 @@
     if(!ws.open||document.hidden||document.body.dataset.dgosRoute&&document.body.dataset.dgosRoute!=='trading'){
       marketFeed?.stop();marketFeed=null;return;
     }
+    refreshPairs(now);
     if(active!=='XAUUSD'){
       const kraken=usesKraken(),provider=kraken?'Kraken':'Twelve Data';
       if(!marketFeed){
@@ -501,6 +556,7 @@
   }
   function select(symbol='XAUUSD'){
     marketFeed?.stop();marketFeed=null;retry=0;
+    pairedBars=null;marketDirection=0;
     active=symbol;structureOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));

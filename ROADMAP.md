@@ -1,5 +1,11 @@
 # DG OS Roadmap
 
+## 0.65.0 · Marktvergleich
+
+- [x] Vier positive Paare in beiden Richtungen, zeitgleiche Renditen und Divergenzen im Briefing.
+- [x] Partner-Sweep für Kraken-M15 getrennt vom eigenen Setup darstellen.
+- [ ] Für Metalle und Indizes gemeinsame autorisierte Intraday-Daten prüfen. Bis dahin nur Tagesvergleich.
+
 ## 0.64.0 · Session-Szenarien
 
 - [x] Zeiträume getrennt prüfen, London vor NY und erreichte Ziele unterscheiden.

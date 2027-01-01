@@ -68,3 +68,25 @@ BTC/ETH laden gegenseitig nur M15 nach. Pearson-Korrelation von 96 synchronen
 15-Minuten-Logrenditen als Statistik ohne Signalgrenze. Der ETH-Vergleich trennt
 voriges Asia- und NY-Tief. Replay mit originalen öffentlichen Kraken-OHLC-Dateien
 über node scripts/test-radar-session.js btc5.json btc15.json eth15.json.
+
+## 0.65.0 · Positive Korrelationspaare
+
+In radar-session.js definiert partner() ausschliesslich BTCUSD/ETHUSD,
+EURUSD/GBPUSD, XAUUSD/XAGUSD und NAS100/SP500. Für Kraken nutzt radar-feeds.js
+beide M15-Reihen und vergleicht 96 zeitgleiche geschlossene Logrenditen (24 h).
+Ein eindeutiger Asia-Sweep mit Rückkehr des Partners wird getrennt erwähnt.
+Fehlen M15-Werte, entfällt der Intraday-Vergleich.
+
+scripts/build-radar-reference.js prüft die 20 Schlussdaten der US-Indizes
+(19 Renditen) und sammelt täglich gemeinsame Currency-API-Referenzen aus der
+jeweiligen USD-Tabelle. Für XAU/XAG sowie den FX-Tagesvergleich werden die
+letzten 21 lückenlosen Tageswerte verwendet. Die Umkehrung der USD-Notierung
+ergibt USD pro Unze bzw. Währungseinheit. Das sind keine Intraday-Kerzen.
+
+Die Pearson-Korrelation beschreibt den gewählten Zeitraum. interpret() prüft
+getrennt die letzte Rendite beider Märkte, den Partner-Sweep und den Bezug zur
+vorhandenen Struktur. Keine positive Bestätigung bei r <= 0. Eine Divergenz
+bezeichnet hier die Gegenbewegung im letzten Intervall, kein SMT-Signal.
+Keine Mindeststärke ausgedacht, keine Entry-Freigabe. Test mit
+node scripts/test-radar-pairs.js. Live-Seite nach einem Wechsel auf alle acht
+Symbole prüfen, einschliesslich richtiger Zuordnung der Prozentangaben.

@@ -31,21 +31,29 @@ function observe(frames,price,now) {
   const hourly=frames['1h'];
   const cutoff=Math.min(now,new Date(hourly?.fetchedAt).getTime());
   const hours=(hourly?.series||[]).filter(b=>start(b)+H1<=cutoff);
-  const zones=[];
+  const zones=[],rejections=[];
+  const last15=frames['15min']?.series?.filter(b=>valid(b)&&start(b)+3*M5<=now).at(-1);
   if(hours.length>=3&&now-start(hours.at(-1))<=2*H1&&hours.every(valid)){
     for(const z of MB.detectFairValueGaps(hours,'H1')){
       const formed=start(z.formedThroughCandle)+H1;
-      if(price<z.priceLow||price>z.priceHigh||!levels.some(l=>l.returnedAt&&l.side===z.direction))continue;
+
       const i=hours.indexOf(z.formedThroughCandle);
       if(i<2||start(hours[i-2])+3*H1!==formed||start(hours[i-1])+2*H1!==formed)continue;
       const bull=z.direction==='bullish';
       const filled=b=>bull?b.low<=z.priceLow:b.high>=z.priceHigh;
       if(hours.slice(i+1).some(filled)||bars.some(b=>start(b)>=formed&&filled(b))||
         (bull?price<=z.priceLow:price>=z.priceHigh))continue;
+      // Describe only a completed return out of the gap, independent of PDH/PDL.
+      if(last15 && start(last15)>=formed && now-start(last15)<6*M5 &&
+         (bull ? last15.low<=z.priceHigh && last15.close>z.priceHigh && price>z.priceHigh
+               : last15.high>=z.priceLow && last15.close<z.priceLow && price<z.priceLow)){
+        rejections.push({id:'return-'+z.id+'-'+last15.datetime,side:z.direction,low:z.priceLow,high:z.priceHigh});
+      }
+      if(price<z.priceLow||price>z.priceHigh||!levels.some(l=>l.returnedAt&&l.side===z.direction))continue;
       zones.push({id:z.id,side:z.direction,low:z.priceLow,high:z.priceHigh});
     }
   }
-  return {day,levels,zones};
+  return {day,levels,zones,rejections};
 }
 function update(events,brain,frames,price,freshness,prior,now=Date.now()){
   // Generic classifier records the first break. Do not push it as a sweep.
@@ -65,19 +73,25 @@ function update(events,brain,frames,price,freshness,prior,now=Date.now()){
     if(now-l.returnedAt<M5) fresh.push(l);
   }
   const zones=obs.zones.filter(z=>!sent.has(z.id));
-  if(fresh.length||zones.length){
+  const returns=obs.rejections.filter(z=>!sent.has(z.id));
+  if(fresh.length||zones.length||returns.length){
     const lines=['XAUUSD · '+MB.zurichTimeString(new Date(now))+' Zürich'];
     for(const l of obs.levels.filter(l=>l.returnedAt).sort((a,b)=>a.returnedAt-b.returnedAt)){
       lines.push(labels[l.id]+' '+MB.fmtPrice(l.price)+' gesweept · M5 zurück um '+MB.zurichTimeString(new Date(l.returnedAt)));
     }
+    for(const z of returns){
+      sent.add(z.id);
+      lines.push('M15 schliesst '+(z.side==='bullish'?'über bullischem':'unter bärischem')+
+        ' H1-FVG '+MB.fmtPrice(z.low)+' – '+MB.fmtPrice(z.high));
+    }
     for(const z of zones){
       sent.add(z.id);
-      lines.push((z.side==='bullish'?'BUY':'SELL')+' beobachten · Kurs im H1-FVG '+MB.fmtPrice(z.low)+' – '+MB.fmtPrice(z.high));
+      lines.push('Kurs im '+(z.side==='bullish'?'bullischen':'bärischen')+' H1-FVG '+MB.fmtPrice(z.low)+' – '+MB.fmtPrice(z.high));
     }
     lines.push('Kurs '+MB.fmtPrice(price)+' · Kontextmeldung, keine Entry-Bestätigung');
     events.push({type:'DAILY_WATCH',symbol:'XAUUSD',category:'trading',source:'tradingBrainV1',
       at:new Date(now).toISOString(),price,zoneWatch:lines.join('\n'),zoneTypes:['LIQUIDITY_SWEPT'],
-      dedupeKey:['DAILY_WATCH',obs.day,...fresh.map(l=>l.id),...zones.map(z=>z.id)].join('|')});
+      dedupeKey:['DAILY_WATCH',obs.day,...fresh.map(l=>l.id),...zones.map(z=>z.id),...returns.map(z=>z.id)].join('|')});
   }
   return {day:obs.day,sent:[...sent]};
 }

@@ -18,7 +18,7 @@ function session(code,now){
     b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close))||i&&b.datetime<=bars[i-1].datetime))throw Error('invalid bars');
   const {datetime,high,low,close}=bars.at(-1);
   const direction=biasVoteFromStructure(computeTimeframeBrain(bars,'Daily'));
-  return {code,datetime,high,low,close,direction,previous:bars.at(-2).close,dates:bars.slice(-20).map(b=>b.datetime),closes:bars.slice(-20).map(b=>b.close)};
+  return {code,datetime,high,low,close,direction,prior:bars.at(-2),previous:bars.at(-2).close,dates:bars.slice(-20).map(b=>b.datetime),closes:bars.slice(-20).map(b=>b.close)};
 }
 for(const [symbol,code] of [['NAS100','NDX'],['SP500','GSPC']]){
   try{

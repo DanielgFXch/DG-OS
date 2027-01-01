@@ -1,3 +1,16 @@
+# v0.66.0 — Einseitige Sweeps im Marktvergleich
+
+JARVIS zeigt zuerst, welcher Markt ein Level geholt hat und ob der Partner
+das eigene Level hält. Zeitgleiche M15-Fenster für Krypto, FX und bei
+verfügbaren Kerzen Metalle. Für die US-Kassaindizes gilt der Vergleich mit dem
+vorherigen Handelstag. Prozentänderungen und Korrelation bleiben aufklappbar.
+
+Geändert wurden gold-radar.js und .css, radar-session.js, radar-feeds.js,
+index.html, sw.js, package.json, scripts/build-radar-reference.js,
+scripts/build-metal-sweeps.js, scripts/test-radar-pairs.js, scripts/test-radar-session.js,
+data/radar-reference.json, .github/workflows/market-data.yml, PROJECT_CONTEXT.md,
+ROADMAP.md und CHANGELOG.md.
+
 # v0.65.0 — Vier Korrelationspaare im JARVIS-Briefing
 
 Neu sind der direkte Partnermarktvergleich, die relative Bewegung im letzten

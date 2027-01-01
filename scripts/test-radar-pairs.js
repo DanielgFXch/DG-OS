@@ -32,3 +32,18 @@ for(const side of [1,-1]){
   for(const r of [0,-1])assert.equal(interpret({...both,r},side),'inactive');
 }
 console.log('PASS: four symmetric market pairs, matched dates, gaps, polarity and divergence');
+
+const {levelState,indexPairs}=DGRadarSession;
+const at=Date.parse(data.NAS100.datetime+'T21:00:00Z');
+const report=indexPairs('NAS100',data,at);
+assert.equal(report.levels.length,2);
+assert.deepEqual(report.levels.map(l=>l.own),indexPairs('SP500',data,at).levels.map(l=>l.peer));
+assert.equal(indexPairs('SP500',data,at-1),null);
+assert.equal(indexPairs('SP500',{...data,NAS100:{...data.NAS100,prior:null}},at),null);
+// Boundaries using actual market bars, including equality and no return.
+for(const upper of [true,false]){
+  const bar=data.NAS100,edge=upper?bar.high:bar.low;
+  assert.equal(levelState(edge,[bar],upper).state,'touch');
+  assert.equal(levelState(bar.close,[bar],upper).state,'broken');
+}
+console.log('PASS: prior US session and exact touches');

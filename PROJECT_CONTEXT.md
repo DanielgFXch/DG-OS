@@ -90,3 +90,28 @@ bezeichnet hier die Gegenbewegung im letzten Intervall, kein SMT-Signal.
 Keine Mindeststärke ausgedacht, keine Entry-Freigabe. Test mit
 node scripts/test-radar-pairs.js. Live-Seite nach einem Wechsel auf alle acht
 Symbole prüfen, einschliesslich richtiger Zuordnung der Prozentangaben.
+
+## 0.66.0 · Paarvergleich nach Liquidity Sweeps
+
+Die Hauptaussage im Briefing stammt aus sessionPairs bzw. indexPairs in
+radar-session.js. Die statistische Korrelation ist als Detail erhalten.
+Für jedes Symbol eigene Hochs und Tiefs bilden. Referenzfenster sind Asia
+00–08 UTC, London 08–16 UTC und NY des Vortags 13–21 UTC. Die Prüfung beginnt
+nach dem jeweiligen Fenster. Beide M15-Reihen müssen vom Beginn des Fensters
+bis zum letzten geprüften Schluss lückenlos sein. Der separate M5-Radar kann
+deshalb einen anderen Zeitpunkt melden.
+
+Nur Überschreiten und Schluss zurück zählt als Sweep. Gleichheit ist eine
+Berührung. Ein erneuter Schluss jenseits des Levels hebt die aktuelle Rückkehr
+auf. Einseitiger Sweep setzt beim Partner ein gehaltenes oder nur berührtes
+Level voraus. Gegensätzliche Divergenzen werden gemeinsam genannt. Kein Entry.
+
+Kraken liefert M15 für Krypto und FX. Twelve Data liefert mit vorhandenem
+Browser-Key optional zwei M15-Reihen für Metalle oder FX. Ohne lokalen Key
+kann der Gold-Workflow zusätzlich Silber lesen. scripts/build-metal-sweeps.js
+nutzt frühestens nach 61 Sekunden die vorhandenen Zugangsdaten, maximal einen
+Versuch pro gespeichertem Stundenstand von 08 bis 21 UTC ausser Samstag.
+Nur abgeleitete Daten in radar-reference.json speichern. Vergleiche eines
+anderen UTC-Tages verwerfen. Tarif, Quoten und erfolgreiche Gold-Läufe sind
+Voraussetzungen. Für NDX/SPX die letzten zwei identischen US-Handelstage
+anhand von Tageshoch, Tagestief und Schluss vergleichen. Kein Asia-Ersatz.

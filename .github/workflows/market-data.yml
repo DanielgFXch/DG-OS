@@ -217,6 +217,11 @@ jobs:
             }' > data/market.json
           cat data/market.json
 
+      - name: Optional XAG comparison against the existing gold candles
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+        run: node scripts/build-metal-sweeps.js
+
       - name: Ingest — compute Market Brain, detect events, persist state
         run: node scripts/ingest.js
 

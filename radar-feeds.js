@@ -37,6 +37,8 @@
     return {symbol,price:live?quote.price:bar.close,barDate:day,weekBarDate:iso(week).slice(0,10),
       candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:['BTCUSD','ETHUSD'].includes(symbol)?'Kraken':'Twelve Data'};
   }
+  // Switching from a market to its partner reuses the same closed M15 bars.
+  const quarterCache=new Map();
   function kraken(notify=()=>{},symbol='BTCUSD'){
     const symbols={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],EURUSD:['EURUSD','ZEURZUSD'],GBPUSD:['GBPUSD','ZGBPZUSD']};
     const keys=symbols[symbol];
@@ -111,10 +113,15 @@
       }
       if(series.length<3||series.some((b,i)=>i&&stamp(b)<=stamp(series[i-1])))throw Error("Kerzen fehlen");
       delete errors[id];
-      if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last)))frames[id]={series:series.slice(id==='5min'?-600:-200)};
+      if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last))){
+        frames[id]={series:series.slice(id==='5min'?-600:-200)};
+        if(min===15)quarterCache.set(source[0],frames[id]);
+      }
     }
     const running=new Set();
     function update(id,min,now){
+      const cached=min===15&&quarterCache.get((id==='peer'?peer:keys)[0]);
+      if(cached&&stamp(cached.series.at(-1))+900000===Math.floor(now/900000)*900000)frames[id]=cached;
       const last=frames[id]?.series.at(-1),dur=min*60000;
       if(running.has(id)||(last&&stamp(last)+dur===Math.floor(now/dur)*dur)||now-(lastTry[id]||0)<30000)return;
       running.add(id);

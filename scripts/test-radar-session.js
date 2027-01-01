@@ -25,3 +25,23 @@ if(new Date(at).toISOString().startsWith('2027-01-01')&&at>=Date.parse('2027-01-
   assert.ok(c.back&&c.today>c.ny&&c.today<c.prior);
 }
 console.log('Session replay passed',c);
+
+// Compare the same side on two independent ranges, including reversed selection.
+const {sessionPairs}=DGRadarSession;
+const report=sessionPairs(btc,eth,at),reverse=sessionPairs(eth,btc,at);
+assert.deepEqual(report.levels.map(l=>l.own),reverse.levels.map(l=>l.peer));
+assert.deepEqual(sessionPairs(btc,eth.slice(0,-2),at).levels,[]);
+if(at===Date.parse('2027-01-01T17:30Z')){
+  const asia=report.levels.find(l=>l.name==='Asia'&&!l.upper);
+  assert.equal(asia.solo,'own');
+  assert.equal(asia.own.state,'swept');
+  assert.equal(asia.peer.state,'held');
+  assert.equal(reverse.levels[0].solo,'peer');
+  const london=report.levels.find(l=>l.name==='London'&&l.upper);
+  assert.equal(london.solo,'peer');
+  assert.equal(sessionPairs(btc,eth,Date.parse('2027-01-01T08:00Z')).levels.some(l=>l.name==='Asia'),false);
+  assert.ok(sessionPairs(btc,btc,at).levels.every(l=>!l.solo));
+  const hole=eth.filter(b=>b.datetime!=='2027-01-01T02:00:00');
+  assert.ok(!sessionPairs(btc,hole,at).levels.some(l=>l.name==='Asia'));
+}
+console.log('Paired sweep replay passed');

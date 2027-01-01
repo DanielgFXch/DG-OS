@@ -31,6 +31,58 @@
     return {sell,level,target,at:time(up||down)+300000,hit:hit&&time(hit)+300000,
       invalid:sell?lost>=level:lost<=level,phase:end<ny?'Vor NY':end<base+21*hour?'New York':'Rückblick'};
   }
+  // Each market has its own level, but both must cover identical observation windows.
+  function levelState(level,rows,upper){
+    let state='held',returned=null;
+    const sign=upper?1:-1;
+    for(const b of rows){
+      const probe=sign*((upper?b.high:b.low)-level);
+      if(probe===0&&state==='held')state='touch';
+      if(probe>0&&state!=='swept')state='broken';
+      if(state==='broken'&&sign*(b.close-level)<0){
+        state='swept';
+        returned=b.datetime?.length>10?time(b)+quarter:null;
+      }
+      if(state==='swept'&&sign*(b.close-level)>=0)state='lost';
+      if(state==='lost'&&sign*(b.close-level)<0){
+        state='swept';
+        returned=time(b)+quarter;
+      }
+    }
+    return {level,state,returned};
+  }
+  function compareLevels(name,a,b,left,right){
+    return [false,true].map(upper=>{
+      const extreme=upper?high:low;
+      const own=levelState(extreme(a),left,upper),peer=levelState(extreme(b),right,upper);
+      const holds=s=>s==='held'||s==='touch';
+      const solo=own.state==='swept'&&holds(peer.state)?'own':peer.state==='swept'&&holds(own.state)?'peer':null;
+      return {name,upper,own,peer,solo};
+    });
+  }
+  const rangeOK=b=>[b?.low,b?.high,b?.close].every(v=>Number.isFinite(v)&&v>0)&&b.low<=b.close&&b.close<=b.high;
+  function sessionPairs(left,right,at){
+    const end=Math.floor(at/quarter)*quarter,base=Math.floor(end/(24*hour))*24*hour;
+    const levels=[];
+    for(const [name,start,stop] of [['Asia',0,8],['London',8,16],['NY gestern',-11,-3]]){
+      const from=base+start*hour,until=base+stop*hour;
+      if(end<=until)continue;
+      const a=windowOf(left,from,end,quarter),b=windowOf(right,from,end,quarter);
+      if(!a||!b||!a.every(rangeOK)||!b.every(rangeOK))continue;
+      const n=(until-from)/quarter;
+      levels.push(...compareLevels(name,a.slice(0,n),b.slice(0,n),a.slice(n),b.slice(n)));
+    }
+    return {end,levels};
+  }
+  function indexPairs(symbol,data,now){
+    const codes={NAS100:'NDX',SP500:'GSPC'},other=partner(symbol);
+    const a=data?.[symbol],b=data?.[other];
+    if(!codes[symbol]||a?.code!==codes[symbol]||b?.code!==codes[other])return null;
+    if(![a,b,a.prior,b.prior].every(rangeOK)||a.datetime!==b.datetime||a.prior.datetime!==b.prior.datetime)return null;
+    const end=Date.parse(a.datetime+'T21:00:00Z');
+    if(!(Date.parse(a.prior.datetime+'T21:00:00Z')<end&&end<=now))return null;
+    return {end,prior:a.prior.datetime,levels:compareLevels('Vortag',[a.prior],[b.prior],[a],[b])};
+  }
   const pairs=[['BTCUSD','ETHUSD'],['EURUSD','GBPUSD'],['XAUUSD','XAGUSD'],['NAS100','SP500']];
   const partner=symbol=>pairs.find(p=>p.includes(symbol))?.find(s=>s!==symbol);
   function metrics(a,b){
@@ -126,5 +178,5 @@
     const broken=rows.slice(76).find(c=>c.close<value(time(c)));
     return {a:a.low,b:b.low,broken:broken&&time(broken)+quarter,close:broken?.close};
   }
-  globalThis.DGRadarSession={session,compare,risingLine,partner,metrics,daily,intraday,interpret};
+  globalThis.DGRadarSession={session,compare,risingLine,levelState,sessionPairs,indexPairs,partner,metrics,daily,intraday,interpret};
 })();

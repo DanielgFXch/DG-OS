@@ -1,5 +1,11 @@
 # DG OS Roadmap
 
+## 0.66.0 · Sweep-Divergenzen
+
+- [x] Eigene Sessionlevels beider Partner vergleichen, Durchbruch und Rückkehr trennen.
+- [x] US-Kassa-Vortagesvergleich und datierten Metallvergleich integrieren.
+- [ ] Prüfen, ob der bestehende Twelve-Data-Tarif XAG/USD M15 im Gold-Lauf tatsächlich liefert.
+
 ## 0.65.0 · Marktvergleich
 
 - [x] Vier positive Paare in beiden Richtungen, zeitgleiche Renditen und Divergenzen im Briefing.

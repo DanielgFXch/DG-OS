@@ -190,7 +190,7 @@
     render(d);previous=key;
   }
   function clear(message){
-    previous='';pairedBars=null;marketDirection=0;root.dataset.loaded='no';
+    previous='';pairedBars=null;sweepPair=null;root.dataset.loaded='no';
     brief('Richtung offen',message,'Kurs und Kerzen müssen zum gewählten Markt gehören.','Ich prüfe den letzten abgeschlossenen Zeitraum.');
     for(const id of ['grRows','grLog','grZones','grContext'])el(id).replaceChildren();
     el('grPrice').textContent='—';el('grTime').textContent=message;el('grTick').textContent='';
@@ -269,8 +269,33 @@
     box.dataset.market=active;box.hidden=false;
   }
   const engine=globalThis.DGRadarSession;
-  let dailyData,dailyDue=0,pairedBars,marketDirection=0;
+  let dailyData,dailyDue=0,pairedBars,sweepPair,detailsOpen=false;
+  let directKey='',directDue=0,directRequest=0,directPair;
+  // Optional Twelve Data comparison uses two verified series, never a spot sample.
+  async function refreshDirect(now){
+    const key=getKey(),symbol=active;
+    if(!key||usesKraken()||indexes[symbol]||now<directDue&&key===directKey)return;
+    const token=++directRequest;
+    directKey=key;
+    directDue=now+60000;
+    try{
+      const [a,b]=await Promise.all([symbol,engine.partner(symbol)].map(async id=>{
+        const instrument=id.slice(0,3)+'/USD';
+        const params=new URLSearchParams({symbol:instrument,interval:'15min',timezone:'UTC',outputsize:'160',apikey:key});
+        const r=await fetch('https://api.twelvedata.com/time_series?'+params,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+        if(!r.ok)throw Error();
+        const {meta,values}=await r.json();
+        if(meta?.symbol!==instrument||meta.interval!=='15min'||!Array.isArray(values))throw Error();
+        return values.map(b=>({datetime:b.datetime,high:+b.high,low:+b.low,close:+b.close})).sort((a,b)=>time(a)-time(b));
+      }));
+      if(token!==directRequest||symbol!==active)return;
+      directPair=engine.sessionPairs(a,b,now);
+      directDue=directPair.levels.length?directPair.end+908000:now+300000;
+      drawPair();
+    }catch{if(token===directRequest)directDue=now+300000}
+  }
   function refreshPairs(now){
+    refreshDirect(now);
     if(isCrypto()||now<dailyDue)return;
     dailyDue=now+300000;
     fetch('./data/radar-reference.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
@@ -281,40 +306,62 @@
   function drawPair(){
     const box=el('grPair');
     if(!box||!engine)return;
-    const peer=engine.partner(active);
-    const format=n=>(n>0?'+':'')+n.toFixed(2).replace('.',',');
-    const pct=n=>Math.abs(n)<.005&&n!==0?(n>0?'+':'−')+'<0,005 %':format(n)+' %';
-    const current=pairedBars?.end===Math.floor(Date.now()/900000)*900000?pairedBars:null;
-    const stats=current||engine.daily(active,dailyData,Date.now());
-    const state=engine.interpret(stats,marketDirection);
-    box.dataset.state=state;
+    const peer=engine.partner(active),now=Date.now(),end=Math.floor(now/900000)*900000;
+    const index=!!indexes[active];
+    const comparison=index?engine.indexPairs(active,dailyData,now):usesKraken()?sweepPair:directPair;
+    box.dataset.period=String(Math.floor(now/900000));
+    let levels=comparison&&(index||comparison.end===end)?comparison.levels:[];
+    const saved=dailyData?.metals;
+    const snapshot=['XAUUSD','XAGUSD'].includes(active)&&!levels.length&&Array.isArray(saved?.levels)&&
+      saved.end<=end&&Math.floor(saved.end/86400000)===Math.floor(end/86400000);
+    if(snapshot)levels=active==='XAUUSD'?saved.levels:saved.levels.map(l=>({...l,own:l.peer,peer:l.own,
+      solo:l.solo==='own'?'peer':l.solo==='peer'?'own':null}));
+    const solo=levels.filter(l=>l.solo);
+    const focus=solo.find(l=>l.name==='Asia')||solo[0]||levels.find(l=>l.name==='Asia')||levels[0];
     const row=node('div','','grPairTop');
-    row.append(node('b',active+' / '+peer),node('span',stats?'r '+format(stats.r):'Offen'));
+    row.append(node('b',active+' / '+peer),node('span',solo.length?'Sweep-Divergenz':levels.length?'Levelvergleich':'Ungeprüft'));
+    box.dataset.state=solo.length?'divergence':'neutral';
     box.replaceChildren(row);
-    if(!stats){
-      box.append(node('span','Noch keine vollständige gemeinsame Kursreihe. Keine Bestätigung durch '+peer+'.'));
-      return;
+    const title=l=>l.name==='Vortag'?(l.upper?'Vortageshoch':'Vortagestief'):l.name+(l.upper?'-Hoch':'-Tief');
+    const states={held:'gehalten',touch:'nur berührt',broken:'durchbrochen',swept:'gesweept',lost:'erneut gebrochen'};
+    function describe(l){
+      const first=l.solo==='peer'?peer:active,second=first===active?peer:active;
+      const a=first===active?l.own:l.peer,b=first===active?l.peer:l.own;
+      const status=x=>states[x.state]+(x.state==='swept'&&x.returned?' · M15 zurück um '+clock(x.returned)+' CH':'');
+      return title(l)+' · '+first+' '+fmt(a.level)+' '+status(a)+', '+second+' '+fmt(b.level)+' '+status(b)+'.';
     }
-    const move=stats.peer>0?'steigt':'fällt';
-    const period=current?'M15':'Tagesvergleich';
-    const message={
-      inactive:'Keine positive Korrelation. Der Partner bestätigt das Szenario nicht.',
-      flat:'Keine gemeinsame Bewegung im letzten Zeitraum.',
-      divergence:'Divergenz: '+peer+' '+move+', '+active+' bewegt sich dagegen. Eigene Reaktion abwarten.',
-      mixed:'Die letzte Bewegung von '+peer+' widerspricht der Reaktion nach dem Sweep.',
-      aligned:'Beide '+(stats.peer>0?'steigen':'fallen')+' im '+period+'. '+(current?'Die eigene Struktur bleibt entscheidend.':'Keine Intraday-Bestätigung.'),
-      support:peer+' stützt die '+(marketDirection>0?'bullische':'bärische')+' Struktur auf M15. Eigene Bestätigung bleibt nötig.',
-      opposition:'Beide bewegen sich auf M15 gegen die Struktur von '+active+'.'
-    }[state];
-    box.append(node('span',message));
-    if(stats.reaction){
-      const {side,level,at}=stats.reaction;
-      box.append(node('span',peer+' hat das Asia-'+(side>0?'Tief':'Hoch')+' bei '+fmt(level)+' gesweept. M15 zurück '+(side>0?'darüber':'darunter')+' um '+clock(at)+' CH.'));
+    if(focus){
+      box.append(node('span',describe(focus)));
+      if(!focus.solo){
+        const other=levels.find(l=>l.name===focus.name&&l.upper!==focus.upper);
+        if(other)box.append(node('span',describe(other)));
+      }else{
+        const opposing=solo.find(l=>l.upper!==focus.upper);
+        if(opposing)box.append(node('span',describe(opposing)),node('span','Gegenläufige Sweeps. Keine eindeutige Richtung.'));
+        else box.append(node('span',snapshot?'Zeitversetzter Vergleich, keine Live-Bestätigung.':index?'Tageskontext, kein Intraday-Signal.':
+          'Auf '+(focus.upper?'bärische':'bullische')+' Reaktion bei '+active+' am POI und eigene M15-Bestätigung achten.'));
+      }
+      box.append(node('small',index?'US-Kassa · '+comparison.prior+' → '+new Date(comparison.end).toISOString().slice(0,10)+' · Tagesschluss, keine Asia-Kerzen':
+        snapshot?'Twelve Data · M15-Snapshot bis '+clock(saved.end,true)+' CH':(usesKraken()?'Kraken':'Twelve Data')+' · M15 bis '+clock(comparison.end)+' CH · Rückkehr per Schlusskurs'));
+    }else{
+      box.append(node('span',index?'Gemeinsame US-Sitzungen fehlen.':!getKey()&&!usesKraken()?
+        'Für Gold und Silber fehlen gemeinsame M15-Kerzen. Spotpreise belegen keinen Sweep.':
+        'Noch kein lückenloser M15-Vergleich. Fehlende Kerzen zählen nicht als gehaltenes Level.'));
     }
-    const source=current?'Kraken · M15 bis '+clock(stats.end)+' CH · 24 h':
-      (stats.index?'Yahoo Finance · Tagesschlüsse':'Currency API · Tageswerte')+' bis '+stats.date;
-    box.append(node('small',active+' '+pct(stats.own)+' · '+peer+' '+pct(stats.peer)+' · letzter '+period),
-      node('small','Korrelation · '+source+' · '+stats.count+' Renditen'));
+    const stats=pairedBars?.end===end?pairedBars:engine.daily(active,dailyData,now);
+    if(!stats&&!levels.length)return;
+    const more=node('details','');
+    more.open=detailsOpen;
+    more.ontoggle=()=>{if(more.isConnected)detailsOpen=more.open};
+    more.append(node('summary',levels.length?'Alle Levels und Korrelation':'Korrelation der Renditen'));
+    for(const l of levels)more.append(node('p',describe(l)));
+    if(stats){
+      const format=n=>(n>0?'+':'')+n.toFixed(2).replace('.',',');
+      const period=stats.date?'Tageswerte bis '+stats.date:'M15 · 24 h';
+      more.append(node('small','Korrelation r '+format(stats.r)+' · '+period+' · '+stats.count+' Renditen'),
+        node('small','Letzte Änderung: '+active+' '+format(stats.own)+' % · '+peer+' '+format(stats.peer)+' %'));
+    }
+    box.append(more);
   }
   function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe'){
     const box=el('grBrief');
@@ -350,7 +397,7 @@
     const label=(id,n)=>missing.includes(id)?'ungeprüft':trend(n);
     const sweep=last&&!missing.includes('5min')?last:null;
     const reason='D1 '+label('daily',day)+' · H4 '+label('4h',h4)+'. '+
-      (sweep?'Sweep am '+sweep.label+' um '+clock(sweep.at)+' CH.':missing.includes('5min')?'Sweep ungeprüft.':'Kein Sweep im geprüften Verlauf.');
+      (sweep?'M5-Sweep am '+sweep.label+' um '+clock(sweep.at)+' CH.':missing.includes('5min')?'Sweep ungeprüft.':'Kein Sweep im geprüften Verlauf.');
     const zone=near[0];
     const role=zone&&!zone.bull&&zone.lo> d.price?'Möglicher Widerstand':zone?.bull&&zone.hi<d.price?'Mögliche Unterstützung':'Beobachtungszone';
     const level=zone?role+' · '+zone.label+' '+(zone.bull?'bullische':'bärische')+' FVG '+fmt(zone.lo)+' – '+fmt(zone.hi)+'.':
@@ -370,7 +417,7 @@
     const status=historical?'HISTORISCH':opposed||conflict?'GEMISCHT':pattern?'M15-MUSTER':aligned?'SWEEP':direction?'STRUKTUR':'OFFEN';
     const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
       pattern?'Risikoprüfung offen':'Keine Freigabe · Setup offen';
-    marketDirection=historical?0:direction;
+    sweepPair=d.provider==='Kraken'?engine.sessionPairs(seq('15min'),seq('peer'),at):null;
     pairedBars=d.provider==='Kraken'?engine.intraday(seq('15min'),seq('peer'),at):null;
     brief(heading,reason,level,next,status,entry);
     sessionContext(d,seq,at,direction,historical);
@@ -503,6 +550,7 @@
     if(!ws.open||document.hidden||document.body.dataset.dgosRoute&&document.body.dataset.dgosRoute!=='trading'){
       marketFeed?.stop();marketFeed=null;return;
     }
+    if(el('grPair')?.dataset.period!==String(Math.floor(now/900000)))drawPair();
     refreshPairs(now);
     if(active!=='XAUUSD'){
       const kraken=usesKraken(),provider=kraken?'Kraken':'Twelve Data';
@@ -556,7 +604,8 @@
   }
   function select(symbol='XAUUSD'){
     marketFeed?.stop();marketFeed=null;retry=0;
-    pairedBars=null;marketDirection=0;
+    pairedBars=null;sweepPair=null;
+    directPair=null;directRequest++;directKey='';directDue=0;detailsOpen=false;
     active=symbol;structureOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));

@@ -229,6 +229,77 @@
     tick();
   }
   for(const b of buttons)b.onclick=()=>{if(active!==b.dataset.symbol)select(b.dataset.symbol)};
+  // A tick belongs to a market, session and Zurich calendar day, independent of price updates.
+  function setupChecklist(){
+    const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'});
+    const sessions=[{id:'lon',name:'London',hour:8,end:16,total:el('grLon')},{id:'ny',name:'New York',hour:13,end:21,total:el('grNy')}];
+    const checks=[],prefix='dgos.radar.analysis.v1.';
+    let day='',memoryOnly=false;
+    function read(key){
+      try{return localStorage.getItem(prefix+key)===day}
+      catch{memoryOnly=true;return false}
+    }
+    function paint(now){
+      const h=now.getUTCHours(),weekend=[0,6].includes(now.getUTCDay());
+      const next=el('grNext'),msg=el('grReminder');
+      const due=[];
+      for(const s of sessions){
+        const remaining=checks.filter(c=>c.s===s&&!c.input.checked);
+        s.total.querySelector('b').textContent=(buttons.length-remaining.length)+'/'+buttons.length;
+        const current=!weekend&&h>=s.hour&&h<s.end;
+        s.total.dataset.state=!remaining.length?'done':current?'active':'';
+        if(remaining.length)due.push({s,current,count:remaining.length,first:remaining[0].button});
+      }
+      const item=due.filter(x=>x.current).at(-1)||due[0];
+      let text='Beide Analysen erledigt ✓';
+      next.hidden=!item;
+      if(item){
+        const {s,first,count,current}=item;
+        const start=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),s.hour);
+        text=weekend?'Wochenende · optional':current?s.name+' · '+count+' offen':h<s.hour?s.name+' ab '+clock(start)+' CH':s.name+' · '+count+' offen';
+        const label=first.dataset.symbol+' →';
+        if(next.textContent!==label)next.textContent=label;
+        next.title=s.name+' · Ersten offenen Markt anzeigen';
+        next.onclick=()=>{first.click();first.focus({preventScroll:true});first.scrollIntoView({block:'nearest',inline:'nearest'})};
+      }
+      if(memoryOnly)text+=' · Speichern blockiert';
+      if(msg.textContent!==text)msg.textContent=text;
+    }
+    function sync(force=false){
+      const now=new Date(),today=dateFmt.format(now);
+      if(force||today!==day){
+        day=today;
+        el('grDay').textContent=day.slice(8)+'.'+day.slice(5,7)+'. CH';
+        for(const c of checks)c.input.checked=read(c.key);
+      }
+      paint(now);
+    }
+    for(const button of buttons){
+      const row=node('div','','grMarket');
+      button.before(row);row.append(button);
+      for(const s of sessions){
+        const key=s.id+'.'+button.dataset.symbol;
+        const label=node('label',''),input=document.createElement('input');
+        label.title=button.dataset.symbol+' · '+s.name+' analysiert';
+        input.type='checkbox';input.autocomplete='off';input.setAttribute('aria-label',label.title);
+        input.onchange=()=>{
+          const value=input.checked;
+          if(dateFmt.format(new Date())!==day)sync();
+          input.checked=value;
+          try{if(value)localStorage.setItem(prefix+key,day);else localStorage.removeItem(prefix+key)}
+          catch{memoryOnly=true}
+          paint(new Date());
+        };
+        label.append(input,node('span',s.id==='lon'?'LDN':'NY'));row.append(label);
+        checks.push({input,key,s,button});
+      }
+    }
+    sync();
+    window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))sync(true)});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(!memoryOnly)});
+    setInterval(()=>sync(),15000);
+  }
+  if(el('grTotals')?.querySelector)setupChecklist();
   el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD')select(active)};
   el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};

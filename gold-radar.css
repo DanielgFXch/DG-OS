@@ -45,10 +45,10 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #tradingWorkspace[data-asset]:not([data-asset=XAUUSD]) :is(.trading-command-top,#grTools,#tradingAdvanced,#grAsk,#grConnect){display:none!important}
 #goldRadar #grTick{font-size:13px;margin:4px 0}
 
-#goldRadar .grDesk{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:start}
+#goldRadar .grDesk{display:grid;grid-template-columns:212px minmax(0,1fr);gap:10px;align-items:start}
 #goldRadar .grRail{min-width:0;background:#081a31;border:1px solid var(--edge);border-radius:15px;overflow:hidden}
 #goldRadar .grRail>strong{display:block;padding:12px 13px;color:#aedbff;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
-#grWatch{max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:#426490 transparent;overscroll-behavior:contain}
+#grWatch{max-height:360px;overflow:auto;scrollbar-width:thin;scrollbar-color:#426490 transparent;overscroll-behavior:contain}
 #goldRadar #grWatch button{display:flex;align-items:center;gap:7px;width:100%;background:transparent;border:0;border-top:1px solid #193351;border-radius:0;padding:7px 10px;text-align:left;white-space:nowrap;box-shadow:none}
 #goldRadar #grWatch button:hover{background:#142f50}
 #goldRadar #grWatch button[aria-pressed=true]{background:#123b69;color:white;box-shadow:inset 3px 0 #6acfff}
@@ -65,7 +65,7 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 }
 
 #goldRadar #grWatch button{font:600 12px system-ui!important;min-height:0!important;border-radius:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-#goldRadar #grWatch button:nth-child(2n+3){border-top:1px solid #304962!important}
+#goldRadar #grWatch .grMarket:nth-child(2n+3){border-top:1px solid #304962!important}
 #goldRadar #grWatch button:hover{background:#112f4c!important}
 #goldRadar #grWatch button[aria-pressed=true]{background:#14446c!important;box-shadow:inset 3px 0 #56d5ff!important}
 #grChart{color:#97d5ff;font-size:12px;text-decoration:none}
@@ -76,4 +76,31 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #goldRadar .grGrid{gap:10px}
 #goldRadar header strong{font-size:22px}
 #goldRadar .grGroup>div{min-width:0;overflow-wrap:anywhere}
-@media(max-width:1160px){#goldRadar #grWatch button:nth-child(2n+3){border-top:0!important;border-left:1px solid #365274!important}}
+@media(max-width:1160px){#goldRadar #grWatch .grMarket:nth-child(2n+3){border-top:0!important;border-left:1px solid #365274!important}}
+
+.grListTitle,#goldRadar .grDue{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px;font-size:12px;color:#bdd7ee}
+.grListTitle strong{text-transform:uppercase;letter-spacing:1px;font-size:11px}
+#grDay{color:#94b4d2;font-size:11px}
+#grTotals,#grWatch .grMarket{display:grid;grid-template-columns:minmax(0,1fr) 48px 42px;align-items:stretch}
+#grTotals{align-items:center;text-align:center;color:#9bb9da;font-size:11px;background:#061628;padding:5px 0}
+#grTotals span:first-child{text-align:left;padding-left:12px}
+#goldRadar #grTotals b{font-size:12px;color:#e0edff}
+#grTotals [data-state=active]{color:#70d9ff}
+#grTotals [data-state=done],#goldRadar #grTotals [data-state=done] b{color:#5ee5be}
+#grWatch .grMarket label{display:flex;gap:4px;align-items:center;justify-content:center;cursor:pointer;margin:0;padding:0;min-height:36px}
+#grWatch .grMarket label:hover{background:#193456}
+#grWatch .grMarket label span{display:none}
+#goldRadar #grWatch input[type=checkbox]{appearance:auto!important;accent-color:#53dfbb;width:16px!important;height:16px!important;min-height:0!important;cursor:pointer;margin:0;padding:0}
+#goldRadar .grDue{border-top:1px solid var(--edge);font-size:11px;flex-wrap:wrap}
+#goldRadar #grNext{font-size:11px;padding:5px 7px;border-radius:7px;min-height:0;color:#9adfff}
+#goldRadar #grNext[hidden]{display:none!important}
+@media(max-width:1160px){
+#grTotals{display:flex;gap:15px;justify-content:flex-end;padding:0 10px;background:none;margin-top:-27px;height:23px;margin-bottom:6px}
+#grTotals span:first-child,#grDay{display:none}
+#goldRadar #grTotals b{display:inline;margin-left:4px}
+#grWatch .grMarket{flex:none;grid-template-columns:1fr 1fr;scroll-snap-align:start}
+#goldRadar #grWatch .grMarket button{grid-column:1/-1;width:100%;justify-content:center;padding:6px 9px}
+#grWatch .grMarket label span{display:inline;font-size:10px;color:#b3cbe2}
+#grWatch .grMarket label{min-height:34px;padding:0 4px}
+#goldRadar .grDue{padding:5px 10px}
+}

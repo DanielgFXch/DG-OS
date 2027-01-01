@@ -1,5 +1,10 @@
 # DG OS Roadmap
 
+## 0.67.1 · Ladefehler
+
+- [x] Sessionplan erneut laden, fehlende Paare benennen und Gold-Struktur bei Modulausfall erhalten.
+- [ ] Verhalten bei instabiler Verbindung auf iOS prüfen.
+
 ## 0.67.0 · Sessionplan
 
 - [x] Ziel, Gegenzone, Verlust der Rückkehr und sieben Prüfpunkte anzeigen.

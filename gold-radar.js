@@ -191,10 +191,27 @@
   const buttons=Array.from(el('grWatch').children);
   const pair=()=>active.endsWith('USD')?active.slice(0,-3)+'/USD':active;
   const tf=id=>({'5min':'M5','15min':'M15','1h':'H1','4h':'H4',daily:'D1'})[id];
+  let planRetry=0;
+  function ensurePlan(){
+    if(globalThis.DGRadarPlan||Date.now()<planRetry)return;
+    planRetry=Date.now()+60000;
+    const script=document.createElement('script');
+    script.src='./radar-plan.js?v=1&retry='+planRetry;
+    script.onload=()=>{script.remove();previous='';tick()};
+    script.onerror=()=>script.remove();
+    document.head.append(script);
+  }
   function show(d){
+    ensurePlan();
     const key=[active,d.candlesByTimeframe.peer?.series.at(-1)?.datetime,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
     if(key===previous)return;
-    render(d);previous=key;
+    try{render(d);previous=key}
+    catch(error){
+      console.error('Radar',active,error);
+      clear('Analyse nicht verfügbar');
+      brief('Kerzenanalyse fehlgeschlagen','Die Daten konnten nicht vollständig ausgewertet werden.',
+        'Richtung und Setup ungeprüft.','Update antippen oder die App neu laden.','UNGEPRÜFT');
+    }
   }
   function clear(message){
     root.dispatchEvent(new CustomEvent('radar-bars'));
@@ -208,7 +225,7 @@
     if(busy)return;
     busy=true;retry=Date.now()+60000;
     try{
-      const r=await fetch('./data/market.json',{cache:'no-store'});
+      const r=await fetch('./data/market.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(!r.ok)throw Error();
       const next=await r.json();
       if(!(next.price>0)||Date.parse(next.updatedAt)>Date.now()+5000||!['XAUUSD','XAU/USD'].includes(next.symbol)||!Number.isFinite(next.price)||!next.candlesByTimeframe||!Number.isFinite(Date.parse(next.updatedAt)))throw Error();
@@ -443,6 +460,11 @@
     const comparison=usesKraken()?sweepPair:directPair;
     const pairChecked=comparison?.end===Math.floor(Date.now()/900000)*900000&&comparison.levels.length>0;
     const divergences=pairChecked?comparison.levels.filter(l=>l.solo):[];
+    if(!globalThis.DGRadarPlan){
+      brief(heading,reason,level,'Sessionplan fehlt. Automatischer Neuversuch in einer Minute.',
+        historical?'HISTORISCH':'TEILANSICHT','Keine Freigabe · Setup ungeprüft');
+      return;
+    }
     const plan=DGRadarPlan.plan({at,price:d.price,direction,levels,near,sweep,missing,historical,conflict,pattern,m15Checked,pairChecked,divergences});
     if(!historical&&direction&&!conflict){
       if(plan.mixed||plan.against)next='Die Sweeps im Paar widersprechen der Idee. Erst die Reaktion am eigenen POI prüfen.';
@@ -738,7 +760,7 @@
   }
   if(el('grTotals')?.querySelector)setupChecklist();
   el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD'){submittedKey=el('grKey').value.trim();select(active)}};
-  el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();referenceDue=0;tick()}else{baseline();tick()}};
+  el('grRefresh').onclick=()=>{planRetry=0;previous='';if(active!=='XAUUSD'){marketFeed?.retry();referenceDue=0;tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
   el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};
   ws.addEventListener('toggle',tick);document.addEventListener('visibilitychange',tick);

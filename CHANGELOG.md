@@ -1,3 +1,14 @@
+# v0.67.1 — Gold-Briefing bei Ladefehlern
+
+Bei fehlendem Sessionplan bleiben die verfügbaren Strukturdaten sichtbar.
+Das Modul lädt automatisch erneut. Update wiederholt auch den Marktvergleich.
+Der Überblick benennt fehlende Paare und zählt US-Tagesdaten separat.
+Chromium-Test mit blockiertem Skript und ausgefallener EURUSD-Abfrage.
+Die Ursache auf dem iPhone bleibt unbestätigt.
+
+Geändert wurden gold-radar.js, radar-desk.js, index.html, package.json,
+sw.js, ROADMAP.md und CHANGELOG.md.
+
 # v0.67.0 — Sessionplan und Journal
 
 Der Marktüberblick ordnet acht Märkte nach einseitigen Sweeps und Datenstand.

@@ -85,7 +85,16 @@
       }
       const gaps=results.filter(r=>r.rank===3).length;
       if(results.some(r=>r.rank===3&&['BTCUSD','ETHUSD','EURUSD','GBPUSD'].includes(r.symbol)))due=Math.min(due,Date.now()+60000);
-      el('grScanStatus').textContent='Stand '+fmt(start)+' CH · '+(8-gaps)+'/8 Vergleiche · Tagesdaten separat';
+      const unavailable=results.filter(r=>r.rank===3).map(r=>r.symbol);
+      const labels=[['BTCUSD','BTC/ETH'],['EURUSD','EUR/GBP'],['NAS100','NAS/S&P'],['XAUUSD','Gold/Silber']]
+        .filter(([symbol])=>unavailable.includes(symbol)).map(([,label])=>label);
+      const dailyCount=results.filter(r=>r.rank===2&&['NAS100','SP500'].includes(r.symbol)).length;
+      el('grScanStatus').textContent=(8-gaps)+'/8 Märkte · '+(dailyCount?dailyCount+' mit Tagesdaten · ':'')+fmt(start)+' CH'+
+        (labels.length?' · Offen: '+labels.join(', '):'');
+    }catch{
+      due=Date.now()+60000;
+      el('grScan').replaceChildren();
+      el('grScanStatus').textContent='Vergleich fehlgeschlagen · Neuversuch in einer Minute';
     }finally{pending=false}
   }
   function monitor(){
@@ -93,6 +102,7 @@
     if(Date.now()>=due&&due>0&&!pending)el('grScan').replaceChildren();
     scan();
   }
+  el('grRefresh').addEventListener('click',()=>{due=0;monitor()});
   setInterval(monitor,10000);
   window.addEventListener('hashchange',monitor);
   document.addEventListener('visibilitychange',monitor);
@@ -142,6 +152,7 @@
   const replay=el('grReplay');
   function review(){
     replay.replaceChildren();
+    if(!globalThis.DGRadarPlan){replay.append(make('p','Sessionplan fehlt. Bitte Update antippen.'));return}
     const cases=selectedBars?DGRadarPlan.replay(selectedBars.bars,selectedBars.at):[];
     if(!cases.length)replay.append(make('p','Keine vollständige, passende Sitzung im geladenen M5-Verlauf.'));
     for(const c of cases){

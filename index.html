@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=3">
+<link rel="stylesheet" href="./gold-radar.css?v=4">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -939,8 +939,8 @@
           </div>
         </div>
 
-        <section id="goldRadar" aria-label="Gold Marktübersicht">
-<header><div><small>XAUUSD · GOLD</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
+        <section id="goldRadar" aria-label="Marktübersicht">
+<header><div><select id="grAsset" aria-label="Markt auswählen"><option value="XAUUSD">XAU/USD · Gold</option><option value="BTCUSD">BTC/USD · Bitcoin</option></select><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
 <nav><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
 <div id="grTick"></div><aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
 <div class="grGrid">
@@ -1697,7 +1697,7 @@
     <button type="submit">E-Mail senden</button>
   </form></dialog>
   <script src="./marketBrain.js"></script>
-  <script src="./browser-trading-brain.js?v=1"></script>
+  <script src="./browser-trading-brain.js?v=2"></script>
   <script src="./trading-evidence-gate.js?v=1"></script>
   <script src="./app.js?v=0.59.7"></script>
   <script src="./jarvis-shopping-intent.js?v=2"></script>
@@ -1758,6 +1758,7 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
-<script src="./gold-radar.js?v=3"></script>
+<script src="./radar-feeds.js?v=1"></script>
+<script src="./gold-radar.js?v=4"></script>
 </body>
 </html>

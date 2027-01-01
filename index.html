@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=1">
+<link rel="stylesheet" href="./gold-radar.css?v=2">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -942,9 +942,10 @@
         <section id="goldRadar" aria-label="Gold Marktübersicht">
 <header><div><small>XAUUSD · GOLD</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
 <nav><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
+<div id="grTick"></div><aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
 <div class="grGrid">
 <section><h3>Liquidity Radar</h3><table><thead><tr><th>Zeitraum</th><th>High</th><th>Low</th></tr></thead><tbody id="grRows"></tbody></table>
-<small>Swept = Ausbruch und M5-Schluss zurück. Ungeprüft = Verlauf unvollständig.</small></section>
+<small>Letzte = vorherige Session mit Datum. Swept = Ausbruch und M5-Schluss zurück. Ungeprüft = Verlauf unvollständig.</small></section>
 <div><section><h3>Fair Value Gaps</h3><div class="grGroup"><span>TF</span><span class="mint">Bullish</span><span class="pink">Bearish</span></div><div id="grZones"></div>
 <small>Nächste offene Zone je Richtung, sonst gefüllte Zone. Nur abgeschlossene Kerzen für die Bildung.</small></section>
 <section><h3>Letzte Ereignisse · CH</h3><div id="grLog"></div></section></div>
@@ -1757,6 +1758,6 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
-<script src="./gold-radar.js?v=1"></script>
+<script src="./gold-radar.js?v=2"></script>
 </body>
 </html>

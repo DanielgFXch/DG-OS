@@ -15,21 +15,23 @@
     const stamp=clock(at,true);
     el('grPrice').textContent=fmt(price);
     el('grTime').textContent='Snapshot · '+stamp+' CH · kein Livekurs';
+    const notes=[],near=[];
     const rows=el('grRows');rows.replaceChildren();
     const previous=(id,date)=>seq(id).filter(b=>b.datetime.slice(0,10)<date).at(-1);
     const base=Date.parse(day+'T00:00:00Z');
     function level(v,high,from,title,forming){
       const cell=node('td','');
       cell.append(node('b',fmt(v)));
-      let status='Keine Daten',tone='';
+      let status=typeof forming==='string'?forming:'Keine Daten',tone='';
       if(Number.isFinite(v)){
         const bars=m.filter(b=>time(b)>=from);
         const touch=bars.find(b=>high?b.high>=v:b.low<=v);
         const crossed=bars.find(b=>high?b.high>v:b.low<v);
         const back=crossed&&bars.find(b=>time(b)>=time(crossed)&&(high?b.close<v:b.close>v));
         const covered=bars.length&&time(bars[0])===from&&at-time(bars.at(-1))<600000&&bars.every((b,i)=>!i||time(b)-time(bars[i-1])===300000);
-        status=forming?'Läuft':back?'Swept':crossed?'Gebrochen':touch?'Tapped':covered?'Offen':'Ungeprüft';
-        tone=back?'violet':touch?'amber':covered?'mint':'';
+        status=typeof forming==='string'?forming:forming?'Läuft':back?'Swept':crossed?'Gebrochen':touch?'Tapped':covered?'Offen':'Ungeprüft';
+        if(!forming&&back)notes.push({at:time(back)+300000,label:title+(high?' High':' Low')+' '+fmt(v)});
+        tone=forming?'':back?'violet':touch?'amber':covered?'mint':'';
         if(!forming&&touch)events.push([time(back||crossed||touch)+300000,title+(high?' High':' Low')+' · '+status,fmt(v)]);
       }
       cell.append(node('small',status,tone));return cell;
@@ -39,10 +41,27 @@
     }
     line('Vortag',previous('daily',day),base);
     line('Vorwoche',previous('weekly',d.weekBarDate),Date.parse(d.weekBarDate+'T00:00:00Z'));
-    line('Heute',seq('daily').find(b=>b.datetime===day),Infinity,true);
-    for(const [id,label,end] of [['asia','Asia',8],['london','London',16],['ny','New York',21]]){
-      const s=d.sessions?.[id],from=base+end*3600000;
-      line(label,s?.date===day?s:null,from,at<from);
+    const today=m.filter(b=>time(b)>=base);
+    const complete=today.length&&time(today[0])===base&&at-time(today.at(-1))<600000&&today.every((b,i)=>time(b)===base+i*300000);
+    line('Heute',complete?{high:Math.max(...today.map(b=>b.high)),low:Math.min(...today.map(b=>b.low))}:seq('daily').find(b=>b.datetime===day),Infinity,complete?'M5 · abgeschlossen':'Tageskerze');
+    const hour=3600000;
+    for(const [id,label,begin,end] of [['asia','Asia',0,8],['london','London',8,16],['ny','New York',13,21]]){
+      const start=base+begin*hour,finish=base+end*hour;
+      const session=d.sessions?.[id];
+      const range=bars=>({high:Math.max(...bars.map(b=>b.high)),low:Math.min(...bars.map(b=>b.low))});
+      if(at<start){
+        const prev=session?.date<day?session:null;
+        line(label,prev,finish,prev?'Letzte · '+prev.date.slice(8)+'.'+prev.date.slice(5,7)+'.':'Ab '+clock(start));
+        continue;
+      }
+      const until=Math.min(at,finish);
+      const slice=m.filter(b=>time(b)>=start&&time(b)<until);
+      const full=slice.length>0&&slice.length===Math.floor((until-start)/300000)&&slice.every((b,i)=>time(b)===start+i*300000);
+      const hourly=seq('1h').filter(b=>time(b)>=start&&time(b)+hour<=until);
+      const tail=m.filter(b=>time(b)>=start+hourly.length*hour&&time(b)<until);
+      const completeH=hourly.length&&hourly.every((b,i)=>time(b)===start+i*hour)&&tail.length===Math.floor((until-start-hourly.length*hour)/300000);
+      const source=full?range(slice):completeH?range(hourly.concat(tail)):session?.date===day?session:null;
+      line(label,source,finish,!source?'M5 ausstehend':at<finish?'Bis '+clock(Math.floor(until/300000)*300000):false);
     }
     const zones=el('grZones');zones.replaceChildren();
     for(const [id,label,hours] of [['1h','H1',1],['4h','H4',4],['15min','M15',.25]]){
@@ -58,18 +77,35 @@
         const state=depth>=hi-lo?'Filled':depth>0?'Partial':depth===0?'Tapped':'Fresh';
         gaps.push({bull,lo,hi,formed,state,dist:Math.max(lo-price,price-hi,0)});
       }
+      const extras=[];
       const group=node('div','','grGroup');group.append(node('strong',label));
       for(const bull of [true,false]){
         const all=gaps.filter(g=>g.bull===bull).sort((a,b)=>a.dist-b.dist||b.formed-a.formed);
         const z=all.find(g=>g.state!=='Filled')||all[0];
+        const open=all.filter(g=>g.state!=='Filled');
+        if(open.length&&label!=='M15')near.push({...open[0],label});
+        for(const g of open.slice(1,4))extras.push((bull?'Bullish':'Bearish')+' · '+fmt(g.lo)+' – '+fmt(g.hi)+' · '+g.state);
         const cell=node('div','');
         cell.append(node('b',z?fmt(z.lo)+' – '+fmt(z.hi):'—'),node('small',z?z.state+(z.dist===0&&z.state!=='Filled'?' · im Bereich':''):bars.length<3?'Keine Daten':'Keine Zone',z?.state==='Fresh'?'mint':z?.state==='Partial'?'amber':''));
         if(z)cell.title='Gebildet '+clock(z.formed,true)+' CH';
         group.append(cell);
       }
       zones.append(group);
+      if(extras.length){
+        const more=node('details','');
+        more.append(node('summary','Weitere '+label+'-Zonen ('+extras.length+')'));
+        extras.forEach(item=>more.append(node('div',item)));
+        zones.append(more);
+      }
       for(const g of gaps)events.push([g.formed,label+(g.bull?' bullish':' bearish')+' · FVG gebildet',fmt(g.lo)+' – '+fmt(g.hi)]);
     }
+    const last=notes.sort((a,b)=>b.at-a.at)[0];
+    const closest=near.sort((a,b)=>a.dist-b.dist)[0];
+    const context=el('grContext');context.replaceChildren();
+    context.append(node('strong','JARVIS · Marktlage zum Datenstand'),
+      node('div',last?'Letzter belegter Sweep um '+clock(last.at,true)+' CH · '+last.label:'Kein bestätigter Sweep im verfügbaren M5-Verlauf.'),
+      node('div',closest?(closest.dist===0?'Kurs im ':'Nächster Bereich · ')+closest.label+'-FVG '+(closest.bull?'bullish ':'bearish ')+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine offene H1- oder H4-Zone belegt.'),
+      node('small','Noch zu prüfen: Reaktion an der Zone und M15-Bestätigung. Kein Live-Signal.'));
     const log=el('grLog');log.replaceChildren();
     for(const [t,label,v] of events.sort((a,b)=>b[0]-a[0]).slice(0,5)){
       const row=node('div','');row.append(node('time',clock(t,true).replace(/\.\d{4}/,'')),node('span',label),node('b',v));log.append(row);
@@ -82,12 +118,18 @@
     try{
       const r=await fetch('./data/market.json',{cache:'no-store'});
       if(!r.ok)throw Error();
-      const next=await r.json();render(next);data=next;loaded=Date.now();
+      const next=await r.json();if(data&&Date.parse(next.updatedAt)<Date.parse(data.updatedAt))throw Error();render(next);data=next;loaded=Date.now();
     }catch{
       if(data)render(data);
       el('grTime').textContent=data?'Abruf fehlgeschlagen · '+clock(Date.parse(data.updatedAt),true)+' CH · kein Livekurs':'Snapshot nicht verfügbar · kein Livekurs';
     }finally{busy=false;el('grRefresh').disabled=false;}
   }
+  function quote(){
+    if(!ws.open||document.hidden)return;
+    const q=globalThis.DGOSBrowserGoldFeed?.getQuote?.();
+    el('grTick').textContent=q?.symbol==='XAUUSD'&&Number.isFinite(q.price)?'Livekurs '+fmt(q.price)+' · '+clock(Date.parse(q.at))+' CH · Tabellen bleiben zeitversetzt':'';
+  }
+  setInterval(quote,3000);ws.addEventListener('toggle',quote);
   const lazy=()=>{if(ws.open&&!document.hidden&&Date.now()-loaded>240000)refresh()};
   ws.addEventListener('toggle',lazy);document.addEventListener('visibilitychange',lazy);setInterval(lazy,300000);lazy();
   el('grRefresh').onclick=refresh;

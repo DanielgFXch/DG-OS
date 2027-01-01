@@ -1,5 +1,11 @@
 # DG OS Roadmap
 
+## 0.64.0 · Session-Szenarien
+
+- [x] Zeiträume getrennt prüfen, London vor NY und erreichte Ziele unterscheiden.
+- [x] M15-Referenzlinie und BTC/ETH-Vergleich mit echten Kraken-Kerzen prüfen.
+- [ ] Mit Daniel Sessiongrenzen, Trendlinienkontakte und Kriterien für Stärke präzisieren.
+
 ## 0.63.0 · JARVIS-Briefing
 
 - [x] Beim Marktwechsel Struktur, Beobachtungslevel und nächsten Prüfschritt anzeigen.

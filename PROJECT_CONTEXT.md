@@ -53,3 +53,18 @@ data/radar-reference.json bei erfolgreichen Läufen mit dem Gold-Snapshot fort.
 Bei Fehlern bleibt das Datum der letzten verifizierten Sitzung erhalten.
 Die öffentliche Quelle kann Anfragen begrenzen. Keine Garantie für Intraday-Daten.
 Der externe TradingView-Link bleibt separat verfügbar.
+
+## 0.64.0 · London, New York und BTC/ETH
+
+D1-Ausfall blockiert keine unabhängige M5/M15-Musterprüfung. Struktur und Entry
+bleiben getrennt. radar-session.js verlangt volle UTC-Fenster. Asia 00–08,
+London vor NY 08–13, NY 13–21. Ein M5-Schluss zurück vor NY belegt den Sweep.
+Ein bereits berührtes Gegenziel ist keine neue Idee. Die M15-Referenz aus Daniels
+Bild verbindet das erste Tief der vorherigen NY-Session mit dem höheren Asia-Tief
+und prüft ab 08 Uhr den ersten Schluss darunter. Keine Bewertung der Stärke.
+Die App-Zeiten können von TradingView abweichen.
+
+BTC/ETH laden gegenseitig nur M15 nach. Pearson-Korrelation von 96 synchronen
+15-Minuten-Logrenditen als Statistik ohne Signalgrenze. Der ETH-Vergleich trennt
+voriges Asia- und NY-Tief. Replay mit originalen öffentlichen Kraken-OHLC-Dateien
+über node scripts/test-radar-session.js btc5.json btc15.json eth15.json.

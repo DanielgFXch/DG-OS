@@ -3,7 +3,7 @@
   if(!root || !ws)return;
   const fmt=n=>Number.isFinite(n)?n.toFixed(['EURUSD','GBPUSD'].includes(active)?5:active==='XAGUSD'?3:2):'—';
   const clock=(ms,date=false)=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',...(date?{day:'2-digit',month:'2-digit',year:'numeric'}:{}),hour:'2-digit',minute:'2-digit'}).format(ms);
-  const time=b=>Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
+  const time=b=>Date.parse(b.datetime.length===10?b.datetime+'T00:00:00Z':b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
   const valid=b=>Number.isFinite(b?.high)&&Number.isFinite(b.low)&&Number.isFinite(b.close)&&b.low<=b.close&&b.close<=b.high;
   const node=(tag,str,cls='')=>Object.assign(document.createElement(tag),{textContent:str,className:cls});
   let data, busy=false, loaded=0, marketFeed=null, active='XAUUSD', previous='', retry=0;
@@ -110,7 +110,7 @@
         const all=gaps.filter(g=>g.bull===bull).sort((a,b)=>a.dist-b.dist||b.formed-a.formed);
         const z=all.find(g=>g.state!=='Filled')||all[0];
         const open=all.filter(g=>g.state!=='Filled');
-        if(open.length&&label!=='M15'){
+        if(open.length&&label!=='M15'&&!d.missing?.includes(id)){
           const gap=open[0];
           const overlap=blocks.some(o=>o.direction===(bull?'bullish':'bearish')&&o.status==='fresh'&&o.priceHigh>=gap.lo&&o.priceLow<=gap.hi);
           near.push({...gap,label,overlap});
@@ -136,9 +136,9 @@
     const context=el('grContext');context.replaceChildren();
     const inside=near.filter(z=>z.dist===0);
     const conflict=inside.some(z=>z.bull!==closest.bull);
-    const title=d.missing?.length?'Teilansicht · Bestätigung ausstehend':!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
+    const title=!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
     context.append(node('strong','JARVIS · '+title),node('small',' · H1 / H4'));
-    let confirmed=false;
+    let confirmed=false,m15Checked=false;
     const panels=node('div','','grChecks');
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
@@ -149,21 +149,22 @@
       const span=min*60000;
       const pair=seq(id).filter(b=>time(b)+span<=at).slice(-2);
       const [a,b]=pair;
-      if(Date.now()-at>=span||at>Date.now()+5000||d.missing?.length||!b||!pair.every(x=>Number.isFinite(x.open))||time(b)-time(a)!==span||at-time(b)>=span*2||typeof globalThis.detectEngulfingCandles!=='function'){
+      if(Date.now()-at>=span||at>Date.now()+5000||d.missing?.includes(id)||!b||!pair.every(x=>Number.isFinite(x.open))||time(b)-time(a)!==span||Date.now()-time(b)>=span*2||typeof globalThis.detectEngulfingCandles!=='function'){
         card(label,'Ungeprüft','Kerzen oder Prüfung fehlen');continue;
       }
+      if(min===15)m15Checked=true;
       const pattern=globalThis.detectEngulfingCandles(pair)[0];
       const touch=closest&&time(b)>=closest.formed&&b.high>=closest.lo&&b.low<=closest.hi;
       const aligned=pattern&&closest&&pattern.direction===(closest.bull?'bullish':'bearish');
       const result=pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
       const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
-      const sweep=last&&last.bull===closest?.bull&&last.at<=time(b);
+      const sweep=!d.missing?.includes("5min")&&last&&last.bull===closest?.bull&&last.at<=time(b);
       const matches=aligned&&touch&&!conflict&&sweep;
       if(min===15&&matches)confirmed=true;
       card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
-    briefing(d,seq,at,near,last,conflict,confirmed);
+    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked);
     root.dataset.loaded="yes";
     context.append(panels);
     if(evidence.length){
@@ -184,7 +185,7 @@
   const pair=()=>active.endsWith('USD')?active.slice(0,-3)+'/USD':active;
   const tf=id=>({'5min':'M5','15min':'M15','1h':'H1','4h':'H4',daily:'D1'})[id];
   function show(d){
-    const key=[active,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
+    const key=[active,d.candlesByTimeframe.peer?.series.at(-1)?.datetime,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
     if(key===previous)return;
     render(d);previous=key;
   }
@@ -267,45 +268,97 @@
     box.replaceChildren(node('p','TradingView · '+symbol+' · Chart zur Ansicht. JARVIS benötigt für die Auswertung eigene Kerzen.'),chart);
     box.dataset.market=active;box.hidden=false;
   }
-  function brief(title,reason,level,wait){
+  function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe'){
     const box=el('grBrief');
     const heading=node('div','','grHeadline');
-    heading.append(node('small','JARVIS · '+pair()),node('span','WARTEN'));
+    heading.append(node('small','JARVIS · '+pair()),node('span',status));
     box.replaceChildren(heading,node('strong',title),node('p',reason));
-    for(const [label,value] of [['Beachten',level],['Abwarten',wait]]){
+    for(const [label,value] of [['Beachten',level],['Nächster Schritt',wait],['Entry',entry]]){
       const row=node('div','','grStep');
       row.append(node('b',label),node('span',value));
       box.append(row);
     }
   }
   const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
-  function briefing(d,seq,at,near,last,conflict,confirmed){
+  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked){
     const vote=(id,span)=>{
+      if(d.missing?.includes(id))return 0;
       const bars=seq(id).filter(b=>time(b)+span<=at);
       if(!bars.length)return 0;
       return biasVoteFromStructure(computeTimeframeBrain(bars,id));
     };
     const day=vote('daily',86400000),h4=vote('4h',14400000);
-    const direction=day===h4?day:0;
-    const stale=Date.now()-at>=300000||at>Date.now()+5000||!d.live&&!d.polled;
-    const missing=d.missing?.length;
+    const missing=d.missing||[];
+    const historical=Date.now()-at>=300000||at>Date.now()+5000||(!d.live&&!d.polled);
     const opposed=day&&h4&&day!==h4;
-    const heading=stale?'Historischer Kontext':missing?'Daten noch unvollständig':opposed||conflict?'Widersprüchliche Struktur':
-      direction?'D1 und H4 zeigen '+trend(direction):'Richtung offen';
-    const reason='Struktur am Datenstand: D1 '+trend(day)+', H4 '+trend(h4)+'. '+(last?'Letzter Sweep: '+last.label+'.':'Kein Sweep im geprüften Verlauf.');
-    const zone=near.find(z=>direction&&z.bull===(direction>0))||near[0];
-    const level=zone?zone.label+' '+(zone.bull?'bullische':'bärische')+' FVG bei '+fmt(zone.lo)+' – '+fmt(zone.hi)+'.':
-      'Hoch und Tief der letzten abgeschlossenen Session im Radar prüfen.';
-    let wait;
-    if(stale)wait='Aktuellen Kurs und frische M5-Kerzen abgleichen. Aus diesem Stand folgt keine Live-Richtung.';
-    else if(missing)wait='Kerzenschluss für '+d.missing.map(tf).join(', ')+'. Ich prüfe automatisch erneut.';
-    else if(!direction||conflict)wait='Erst klären, welche Seite nach dem Sweep an einer H1/H4-Zone reagiert.';
-    else if(!zone||zone.bull!==(direction>0))wait='Passende H1/H4-Zone suchen. Die nächste Zone stützt die Struktur bisher nicht.';
-    else if(!last||last.bull!==zone.bull)wait=zone.bull?'Auf Sweep unter einem relevanten Tief und Rückkehr darüber warten.':'Auf Sweep über einem relevanten Hoch und Rückkehr darunter warten.';
-    else if(zone.dist)wait='Reaktion beim Rücklauf in diese Zone prüfen. Dem Kurs nicht nachlaufen.';
-    else if(confirmed&&zone===near[0])wait='M15-Muster erkannt. Vor einem Einstieg noch Makrokontext, Ziel, Risiko und News prüfen.';
-    else wait='Auf ein '+(zone.bull?'bullisches':'bärisches')+' M15-Engulfing an der Zone warten. M5 ist nur ein Hinweis.';
-    brief(heading,reason,level,wait);
+    const direction=opposed?0:h4||day;
+    const frame=day&&h4?'D1 und H4':h4?'H4':'D1';
+    const heading=opposed?'D1 und H4 widersprechen sich':direction?
+      (direction>0?'Bullische':'Bärische')+' Struktur · '+frame:'Richtung offen';
+    const label=(id,n)=>missing.includes(id)?'ungeprüft':trend(n);
+    const sweep=last&&!missing.includes('5min')?last:null;
+    const reason='D1 '+label('daily',day)+' · H4 '+label('4h',h4)+'. '+
+      (sweep?'Sweep am '+sweep.label+' um '+clock(sweep.at)+' CH.':missing.includes('5min')?'Sweep ungeprüft.':'Kein Sweep im geprüften Verlauf.');
+    const zone=near[0];
+    const role=zone&&!zone.bull&&zone.lo> d.price?'Möglicher Widerstand':zone?.bull&&zone.hi<d.price?'Mögliche Unterstützung':'Beobachtungszone';
+    const level=zone?role+' · '+zone.label+' '+(zone.bull?'bullische':'bärische')+' FVG '+fmt(zone.lo)+' – '+fmt(zone.hi)+'.':
+      'Keine geprüfte offene H1/H4-Zone. Letztes Session-Hoch und -Tief beachten.';
+    const aligned=direction&&sweep&&sweep.bull===(direction>0);
+    const pattern=confirmed&&aligned&&zone?.bull===sweep.bull;
+    const side=direction>0?'bullische':'bärische';
+    let next;
+    if(historical)next='Kurs und Kerzen aktualisieren. Die Struktur gilt nur für den angezeigten Stand.';
+    else if(opposed||conflict)next='Konflikt offen. Prüfe die Reaktion am nächsten relevanten Hoch oder Tief.';
+    else if(!direction)next='Auf eine klare H4-Struktur und die Reaktion an einem relevanten Level achten.';
+    else if(missing.includes('5min'))next='M5-Verlauf für den Sweep nachladen. M15 separat beurteilen.';
+    else if(!aligned)next=direction>0?'Auf einen Sweep unter einem relevanten Tief mit Rückkehr darüber achten.':'Auf einen Sweep über einem relevanten Hoch mit Rückkehr darunter achten.';
+    else if(pattern)next='M15-Muster erkannt. Makrokontext, Ziel, Risiko und News bleiben zu prüfen.';
+    else next='Nach dem Sweep auf eine '+side+' Reaktion an einer passenden Zone achten. '+
+      (m15Checked?'Ein passendes M15-Engulfing ist noch offen.':'M15 ist noch ungeprüft.');
+    const status=historical?'HISTORISCH':opposed||conflict?'GEMISCHT':pattern?'M15-MUSTER':aligned?'SWEEP':direction?'STRUKTUR':'OFFEN';
+    const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
+      pattern?'Risikoprüfung offen':'Keine Freigabe · Setup offen';
+    brief(heading,reason,level,next,status,entry);
+    sessionContext(d,seq,at,direction,historical);
+  }
+  function sessionContext(d,seq,at,direction,historical){
+    const box=el('grBrief'),engine=globalThis.DGRadarSession;
+    if(!engine)return;
+    const add=(title,text)=>{
+      const p=node('div','','grInsight');
+      p.append(node('b',title),node('span',text));box.append(p);
+    };
+    const s=engine.session(seq('5min'),at);
+    if(s?.both)add('London · beide Seiten geholt','Asia High und Low wurden vor New York gesweept. Kein offenes Gegenziel aus dieser Range.');
+    else if(s){
+      const side=s.sell?'Sell':'Buy',from=s.sell?'High':'Low',to=s.sell?'Low':'High';
+      const idea=s.hit||s.invalid||historical||s.phase==='Rückblick'?'Rückblick':s.phase+' · '+side+'-Szenario';
+      let detail='London hat das Asia '+from+' bei '+fmt(s.level)+' gesweept. M5 zurück um '+clock(s.at)+' CH. ';
+      if(s.hit)detail+='Asia '+to+' '+fmt(s.target)+' bereits um '+clock(s.hit)+' CH erreicht. Ziel erledigt, kein später Einstieg daraus.';
+      else if(s.invalid)detail+='Der letzte M5-Schluss liegt wieder auf der Ausbruchsseite. Die Rückkehr trägt das Szenario nicht mehr.';
+      else{
+        detail+='Mögliches Gegenziel: Asia '+to+' '+fmt(s.target)+'. ';
+        if(direction===(s.sell?1:-1))detail+='Gegen die übergeordnete Struktur. ';
+        detail+='Erst '+(s.sell?'bärische':'bullische')+' Reaktion am POI und M15-Bestätigung prüfen.';
+      }
+      add(idea,detail);
+    }
+    const bars=seq('15min');
+    const line=engine.risingLine(bars,at);
+    if(line)add('Steigende M15-Referenz','Vorheriges NY-Tief '+fmt(line.a)+' → Asia-Tief '+fmt(line.b)+'. '+
+      (line.broken?'Erster Schluss darunter um '+clock(line.broken)+' CH bei '+fmt(line.close)+'.':'Seit Asia-Ende kein Schluss darunter.')+' Stärke ungeprüft.');
+    if(!isCrypto())return;
+    const other=seq('peer');
+    const c=active==='BTCUSD'?engine.compare(bars,other,at):engine.compare(other,bars,at);
+    if(!c){add('BTC / ETH · Vergleich offen','Für den Vergleich fehlen synchronisierte M15-Kerzen.');return}
+    let reason='Korrelation der M15-Renditen über 24 h: '+c.r.toFixed(2)+'. ';
+    if(c.back){
+      reason+='Gestern holte ETH in NY das Asia-Tief '+fmt(c.prior)+' und schloss um '+clock(c.back)+' CH wieder darüber. ';
+      reason+='Heutiges Asia-Tief '+fmt(c.today)+(c.today>c.ny?' über ':c.today<c.ny?' unter ':' gleich ')+
+        'NY-Tief '+fmt(c.ny)+', '+(c.today>c.prior?'über':c.today<c.prior?'unter':'auf')+' dem vorherigen Asia-Tief. ';
+      if(c.today>c.ny)reason+='Eine Korrektur mit Fortsetzung nach oben ist möglich. ';
+    }
+    add('BTC / ETH · Kraken',reason+'BTC braucht eine eigene Bestätigung.');
   }
   const indexes={NAS100:'NDX',SP500:'GSPC'};
   let referenceDue=0,requestId=0,spot;

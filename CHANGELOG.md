@@ -1,3 +1,9 @@
+# v0.64.0 — Bedingte NY-Szenarien und BTC/ETH
+
+Neu sind die London-Sweep-Auswertung vor NY, der Rückblick bei erreichtem Gegenziel, die M15-Referenzlinie und die 24h-Korrelation. Fehlendes D1 sperrt die Musterprüfung anderer Zeiträume nicht mehr. Keine automatische Entry-Freigabe.
+
+Geändert wurden gold-radar.js, gold-radar.css, radar-feeds.js, radar-session.js, scripts/test-radar-session.js, index.html, sw.js, package.json, PROJECT_CONTEXT.md, ROADMAP.md und CHANGELOG.md.
+
 # v0.63.0 — JARVIS direkt beim Marktwechsel
 
 ## Neu

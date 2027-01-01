@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const iso=t=>new Date(t).toISOString(), stamp=b=>Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
+  const iso=t=>new Date(t).toISOString(), stamp=b=>Date.parse(b.datetime.length===10?b.datetime+'T00:00:00Z':b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
   const periods={'5min':5,'15min':15,'1h':60,'4h':240,daily:1440};
   function pack(symbol,frames,quote,now){
     const day=iso(now).slice(0,10),base=Date.parse(day+'T00:00:00Z');
@@ -41,6 +41,7 @@
     const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],EURUSD:['EURUSD','ZEURZUSD'],GBPUSD:['GBPUSD','ZGBPZUSD']}[symbol];
     if(!keys)throw Error('Unbekannter Markt');
     const pair=symbol.slice(0,-3)+'/USD';
+    const peer=symbol==='BTCUSD'?['ETHUSD','XETHZUSD']:symbol==='ETHUSD'?['XBTUSD','XXBTZUSD','BTCUSD']:null;
     const errors={};
     const frames={},lastTry={},control=new AbortController();
     let socket,quote,stopped=false,next=0,lastMessage=0,backoff=2000;
@@ -86,7 +87,8 @@
       const last=frames[id]?.series.at(-1);
       if((last&&stamp(last)+duration===end)||now-(lastTry[id]||0)<30000)return;
       lastTry[id]=now;
-      const url='https://api.kraken.com/0/public/OHLC?pair='+keys[0]+'&interval='+min;
+      const source=id==='peer'?peer:keys;
+      const url='https://api.kraken.com/0/public/OHLC?pair='+source[0]+'&interval='+min;
       const request=new AbortController(),cancel=()=>request.abort();
       control.signal.addEventListener('abort',cancel,{once:true});
       const timer=setTimeout(cancel,12000);
@@ -96,7 +98,7 @@
         if(!r.ok)throw Error('HTTP '+r.status);
         body=await r.json();
       }finally{clearTimeout(timer);control.signal.removeEventListener('abort',cancel)}
-      const rows=keys.map(k=>body.result?.[k]).find(Array.isArray);
+      const rows=source.map(k=>body.result?.[k]).find(Array.isArray);
       if(body.error?.length||!Array.isArray(rows))throw Error('API-Antwort ungültig');
       const series=[];
       for(const [sec,o,h,l,c] of rows){
@@ -123,13 +125,14 @@
       retry(){for(const id in errors)lastTry[id]=0},
       status(now){
         const live=quote&&now-quote.time<20000&&now-quote.time>=-5000;
-        return {quote:live?quote:null,count:Object.keys(frames).length,error:Object.values(errors)[0]};
+        return {quote:live?quote:null,count:Object.keys(periods).filter(k=>frames[k]).length,error:Object.keys(periods).map(k=>errors[k]).find(Boolean)};
       },
       poll(now){
         if(stopped)return null;
         if(socket&&now-lastMessage>25000)socket.close();
         if(!socket&&now>=next)try{connect()}catch{next=now+30000}
         for(const [id,min] of Object.entries(periods))update(id,min,now);
+        if(peer&&frames['15min'])update('peer',15,now);
         fallback(now);
         const snapshot=pack(symbol,frames,quote,now);
         if(snapshot){
@@ -185,7 +188,7 @@
     }
     return {
       poll(now){if(stopped)return null;load('5min',now);load('daily',now);return pack(symbol,frames,null,now)},
-      status(){return {count:Object.keys(frames).length,error:Object.values(errors)[0]}},
+      status(){return {count:Object.keys(periods).filter(k=>frames[k]).length,error:Object.keys(periods).map(k=>errors[k]).find(Boolean)}},
       retry(){next.daily=next['5min']=0},
       stop(){stopped=true;pending.forEach(c=>c.abort())}
     };

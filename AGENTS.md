@@ -7,3 +7,4 @@
 - Lokal aus dem Projektordner mit python3 -m http.server 8080 starten. /#trading bei 320, 390 und 1440 px prüfen. Gold als Start, Wählrad, Watchlist, beide Häkchen, Reload, Zürcher Tageswechsel, Datenverlust und schnellen Marktwechsel testen.
 - npm run test:jarvis-actions sowie node scripts/test-browser-trading-brain.js, node scripts/test-london-liquidity-radar.js und node scripts/test-trading-evidence-gate.js ausführen. Für den öffentlichen Netztest mit Node 22+ node scripts/test-radar-kraken.js verwenden.
 - Für Releases package.json, CHANGELOG.md, ROADMAP.md, Asset-Parameter in index.html und Cache in sw.js abgleichen. Konkrete Testgrenzen dokumentieren.
+- Für Sessionplan und Paarvergleich node scripts/test-radar-plan.js und node scripts/test-radar-pairs.js ausführen. Journal, JSON-Export und fehlende Partnerdaten im Browser prüfen.

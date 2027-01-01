@@ -1,3 +1,18 @@
+# v0.67.0 — Sessionplan und Journal
+
+Der Marktüberblick ordnet acht Märkte nach einseitigen Sweeps und Datenstand.
+Das Briefing nennt offene Liquidität, Gegenzone und Bedingungen für den Verlust
+der Rückkehr. Sieben Prüfpunkte trennen Beobachtung und manuelle Entscheidung.
+Lokales Journal mit JSON-Export und zeitlich geordneter London–NY-Nachprüfung.
+
+Geändert wurden gold-radar.js und .css, radar-plan.js, radar-desk.js,
+radar-feeds.js, index.html, sw.js, package.json, scripts/test-radar-plan.js,
+AGENTS.md, PROJECT_CONTEXT.md, ROADMAP.md und CHANGELOG.md.
+
+Chromium bei 320, 390 und 1440 px. Beim Test lagen vier Kraken-Vergleiche und
+zwei US-Tagesvergleiche vor. Der Metallvergleich fehlte. Keine Prüfung auf
+physischem iPhone, keine Hintergrundbenachrichtigung und kein Renditetest.
+
 # v0.66.0 — Einseitige Sweeps im Marktvergleich
 
 JARVIS zeigt zuerst, welcher Markt ein Level geholt hat und ob der Partner

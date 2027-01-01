@@ -13,12 +13,13 @@
     if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||d.symbol?.replace('/','')!==active)throw Error();
     const seq=id=>(d.candlesByTimeframe[id]?.series||[]).filter(valid).sort((a,b)=>time(a)-time(b));
     const m=seq('5min').filter(b=>time(b)+300000<=at), events=[];
+    root.dispatchEvent(new CustomEvent('radar-bars',{detail:{bars:m,at}}));
     const stamp=clock(at,true);
     el('grPrice').textContent=fmt(price);
     const source=d.polled?'Letzter Trade · Kraken REST':d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
     el('grTime').textContent=source+' · '+stamp+' CH';
     el('grTick').textContent=d.missing?.length?'Kerzen fehlen oder verspätet · '+d.missing.join(', '):d.live?'Kerzen aktuell · nur Beobachtung':d.provider?d.provider==='Twelve Data'?'Abgeschlossene Kerzen · kein Live-Signal':'Warte auf aktuellen Kurs · kein Live-Signal':'';
-    const notes=[],near=[],evidence=[];
+    const notes=[],near=[],evidence=[],levels=[];
     const rows=el('grRows');rows.replaceChildren();
     const previous=(id,date)=>seq(id).filter(b=>b.datetime.slice(0,10)<date).at(-1);
     const base=Date.parse(day+'T00:00:00Z');
@@ -39,7 +40,13 @@
         }
         const covered=bars.length&&time(bars[0])===from&&at-time(bars.at(-1))<600000&&bars.every((b,i)=>!i||time(b)-time(bars[i-1])===300000);
         status=typeof forming==='string'?forming:forming?'Läuft':back?'Swept':crossed?'Gebrochen':touch?'Tapped':covered?'Offen':'Ungeprüft';
-        if(!forming&&back)notes.push({bull:!high,at:time(back)+300000,label:title+(high?' High':' Low')+' '+fmt(v)});
+        const label=title+(high?' High':' Low');
+        const exact=covered&&time(bars.at(-1))+300000===Math.floor(at/300000)*300000;
+        if(status==='Offen'&&exact&&!(title==='Vortag'&&d.missing?.includes('daily')))levels.push({high,level:v,label});
+        if(!forming&&back){
+          const lost=bars.some(b=>time(b)>time(back)&&(high?b.close>=v:b.close<=v));
+          notes.push({bull:!high,at:time(back)+300000,label:label+' '+fmt(v),level:v,covered:exact,lost});
+        }
         tone=forming?'':back?'violet':touch?'amber':covered?'mint':'';
         if(!forming&&touch)events.push([time(back||crossed||touch)+300000,title+(high?' High':' Low')+' · '+status,fmt(v)]);
       }
@@ -158,13 +165,13 @@
       const aligned=pattern&&closest&&pattern.direction===(closest.bull?'bullish':'bearish');
       const result=pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
       const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
-      const sweep=!d.missing?.includes("5min")&&last&&last.bull===closest?.bull&&last.at<=time(b);
+      const sweep=!d.missing?.includes("5min")&&last&&last.covered&&!last.lost&&last.bull===closest?.bull&&last.at<=time(b);
       const matches=aligned&&touch&&!conflict&&sweep;
       if(min===15&&matches)confirmed=true;
       card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
-    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked);
+    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels);
     root.dataset.loaded="yes";
     context.append(panels);
     if(evidence.length){
@@ -190,6 +197,7 @@
     render(d);previous=key;
   }
   function clear(message){
+    root.dispatchEvent(new CustomEvent('radar-bars'));
     previous='';pairedBars=null;sweepPair=null;root.dataset.loaded='no';
     brief('Richtung offen',message,'Kurs und Kerzen müssen zum gewählten Markt gehören.','Ich prüfe den letzten abgeschlossenen Zeitraum.');
     for(const id of ['grRows','grLog','grZones','grContext'])el(id).replaceChildren();
@@ -322,7 +330,7 @@
     row.append(node('b',active+' / '+peer),node('span',solo.length?'Sweep-Divergenz':levels.length?'Levelvergleich':'Ungeprüft'));
     box.dataset.state=solo.length?'divergence':'neutral';
     box.replaceChildren(row);
-    const title=l=>l.name==='Vortag'?(l.upper?'Vortageshoch':'Vortagestief'):l.name+(l.upper?'-Hoch':'-Tief');
+    const title=l=>l.name==='NY gestern'?'NY-'+(l.upper?'Hoch':'Tief')+' von gestern':l.name==='Vortag'?(l.upper?'Vortageshoch':'Vortagestief'):l.name+(l.upper?'-Hoch':'-Tief');
     const states={held:'gehalten',touch:'nur berührt',broken:'durchbrochen',swept:'gesweept',lost:'erneut gebrochen'};
     function describe(l){
       const first=l.solo==='peer'?peer:active,second=first===active?peer:active;
@@ -363,7 +371,7 @@
     }
     box.append(more);
   }
-  function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe'){
+  function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe',plan=null){
     const box=el('grBrief');
     const heading=node('div','','grHeadline');
     heading.append(node('small','JARVIS · '+pair()),node('span',status));
@@ -372,14 +380,31 @@
     pairBox.id='grPair';
     box.append(pairBox);
     drawPair();
-    for(const [label,value] of [['Beachten',level],['Nächster Schritt',wait],['Entry',entry]]){
+    const steps=[['Beachten',level],['Nächster Schritt',wait],['Entry',entry]];
+    if(plan){
+      steps.splice(1,0,['Ziel',plan.objective]);
+      steps.splice(3,0,['Ungültig',plan.invalid]);
+    }
+    for(const [label,value] of steps){
       const row=node('div','','grStep');
       row.append(node('b',label),node('span',value));
       box.append(row);
     }
+    if(plan){
+      const list=node('details','','grSetup');
+      list.open=setupOpen;
+      list.ontoggle=()=>{if(list.isConnected)setupOpen=list.open};
+      list.append(node('summary','Setup prüfen · 7 Punkte'));
+      for(const [name,value] of plan.tests){
+        const line=node('div','','grStep');
+        line.append(node('b',name),node('span',value));list.append(line);
+      }
+      box.append(list);
+    }
   }
+  let setupOpen=false;
   const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
-  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked){
+  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels){
     const vote=(id,span)=>{
       if(d.missing?.includes(id))return 0;
       const bars=seq(id).filter(b=>time(b)+span<=at);
@@ -414,12 +439,29 @@
     else if(pattern)next='M15-Muster erkannt. Makrokontext, Ziel, Risiko und News bleiben zu prüfen.';
     else next='Nach dem Sweep auf eine '+side+' Reaktion an einer passenden Zone achten. '+
       (m15Checked?'Ein passendes M15-Engulfing ist noch offen.':'M15 ist noch ungeprüft.');
-    const status=historical?'HISTORISCH':opposed||conflict?'GEMISCHT':pattern?'M15-MUSTER':aligned?'SWEEP':direction?'STRUKTUR':'OFFEN';
-    const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
-      pattern?'Risikoprüfung offen':'Keine Freigabe · Setup offen';
     sweepPair=d.provider==='Kraken'?engine.sessionPairs(seq('15min'),seq('peer'),at):null;
+    const comparison=usesKraken()?sweepPair:directPair;
+    const pairChecked=comparison?.end===Math.floor(Date.now()/900000)*900000&&comparison.levels.length>0;
+    const divergences=pairChecked?comparison.levels.filter(l=>l.solo):[];
+    const plan=DGRadarPlan.plan({at,price:d.price,direction,levels,near,sweep,missing,historical,conflict,pattern,m15Checked,pairChecked,divergences});
+    if(!historical&&direction&&!conflict){
+      if(plan.mixed||plan.against)next='Die Sweeps im Paar widersprechen der Idee. Erst die Reaktion am eigenen POI prüfen.';
+      else if(plan.aligned&&!plan.intact)next='Die Rückkehr ist nicht mehr lückenlos bestätigt. Keinen alten Sweep als Einstieg verwenden.';
+      else if(pattern&&!plan.target)next='Muster vorhanden, aber kein offenes Gegenziel belegt. Keinen Trade daraus ableiten.';
+    }
+    const status=historical?'HISTORISCH':plan.mixed||plan.against?'KONFLIKT':plan.review?'PRÜFEN':opposed||conflict?'GEMISCHT':pattern&&plan.intact?'M15-MUSTER':plan.intact?'SWEEP':direction?'STRUKTUR':'OFFEN';
+    const entry=historical?'Keine Live-Bewertung':missing.length?'Keine Freigabe · '+missing.map(tf).join(', ')+' ungeprüft':
+      plan.review?'Keine Freigabe · Risiko und News prüfen':'Keine Freigabe · Setup offen';
     pairedBars=d.provider==='Kraken'?engine.intraday(seq('15min'),seq('peer'),at):null;
-    brief(heading,reason,level,next,status,entry);
+    const target=plan.target;
+    if(plan.bounds.length&&!historical)next='An den offenen Levels auf Sweep, Rückkehr und Reaktion am POI achten. Die Richtung bleibt offen.';
+    const objective=target?target.label+' '+fmt(target.level)+' · nächstes offenes Level'+
+      (plan.obstacle?'. Davor '+plan.obstacle.label+'-Gegenzone '+fmt(plan.obstacle.lo)+' – '+fmt(plan.obstacle.hi):''):
+      historical?'Aktuelle Ziele ungeprüft.':plan.bounds.length?'Offene Levels: '+plan.bounds.map(l=>l.label+' '+fmt(l.level)).join(' · '):!direction?'Erst die Richtung klären.':'Kein lückenlos belegtes Gegenziel.';
+    const invalid=historical?'Kein aktuelles Szenario.':plan.intact?
+      'M5-Schluss '+(sweep.bull?'bei oder unter ':'bei oder über ')+fmt(sweep.level)+' hebt die Sweep-Rückkehr auf. Kein Stop-Loss.':
+      plan.aligned?'Rückkehr verloren oder Verlauf unvollständig.':'Ohne passenden Sweep kein belastbares Level.';
+    brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests});
     sessionContext(d,seq,at,direction,historical);
   }
   function sessionContext(d,seq,at,direction,historical){
@@ -435,7 +477,10 @@
       const side=s.sell?'Sell':'Buy',from=s.sell?'High':'Low',to=s.sell?'Low':'High';
       const idea=s.hit||s.invalid||historical||s.phase==='Rückblick'?'Rückblick':s.phase+' · '+side+'-Szenario';
       let detail='London hat das Asia '+from+' bei '+fmt(s.level)+' gesweept. M5 zurück um '+clock(s.at)+' CH. ';
+      const review=DGRadarPlan.replay(seq('5min'),at).find(c=>c.date===new Date(at).toISOString().slice(0,10));
+      if(review?.lostAt&&(!s.hit||review.lostAt<s.hit))detail+='M5-Rückkehr um '+clock(review.lostAt)+' CH verloren. ';
       if(s.hit)detail+='Asia '+to+' '+fmt(s.target)+' bereits um '+clock(s.hit)+' CH erreicht. Ziel erledigt, kein später Einstieg daraus.';
+      else if(review?.lostAt)detail+='Die ursprüngliche NY-Idee neu prüfen.';
       else if(s.invalid)detail+='Der letzte M5-Schluss liegt wieder auf der Ausbruchsseite. Die Rückkehr trägt das Szenario nicht mehr.';
       else{
         detail+='Mögliches Gegenziel: Asia '+to+' '+fmt(s.target)+'. ';
@@ -606,12 +651,13 @@
     marketFeed?.stop();marketFeed=null;retry=0;
     pairedBars=null;sweepPair=null;
     directPair=null;directRequest++;directKey='';directDue=0;detailsOpen=false;
-    active=symbol;structureOpen=false;referenceDue=0;requestId++;spot=null;
+    active=symbol;structureOpen=false;setupOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     centerTab();
     el('grAsset').textContent=pair()+' · '+buttons.find(b=>b.dataset.symbol===active).dataset.name;
     ws.dataset.asset=active;
+    root.dispatchEvent(new CustomEvent('radar-market',{detail:active}));
     el('grKeyBox').hidden=true;
     el('grChart').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(buttons.find(b=>b.dataset.symbol===active).dataset.chart);
     el('grConnect').hidden=el('grAsk').hidden=active!=='XAUUSD';

@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=13">
+<link rel="stylesheet" href="./gold-radar.css?v=14">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -941,6 +941,13 @@
 
         <section id="goldRadar" aria-label="Marktübersicht">
 <div class="grBar"><button type="button" id="grToggle" aria-expanded="false" aria-controls="grList"><span>Watchlist<small id="grProgress"></small></span></button><div id="grStrip" role="group" aria-label="Markt wechseln"></div></div>
+<button type="button" id="grAlert" role="status" hidden></button>
+<details id="grDeskTools" class="grFold">
+<summary>Marktüberblick <small id="grScanStatus">8 Märkte</small></summary>
+<div id="grScan"></div>
+<label><input id="grAlerts" type="checkbox"> Neue M15-Divergenzen hier melden</label>
+<small>Solange Trading sichtbar ist · Kraken-Paare · keine Push-Nachricht</small>
+</details>
 <div class="grDesk"><div class="grRail" id="grList" hidden><div class="grListTitle"><strong>Watchlist</strong><span id="grDay"></span></div>
 <div id="grTotals"><span>Analyse</span><span id="grLon">London<b>0/8</b></span><span id="grNy">NY<b>0/8</b></span></div>
 <div id="grWatch" role="group" aria-label="Markt wählen und Analyse abhaken">
@@ -956,6 +963,16 @@
 <div class="grBoard"><header><div><small id="grAsset">XAU/USD · Gold</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
 <nav><a id="grChart" target="_blank" rel="noopener noreferrer">TradingView ↗</a><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
 <aside id="grBrief" aria-label="JARVIS Marktbriefing"></aside>
+<details id="grJournal" class="grFold">
+<summary>Journal &amp; Rückblick <small id="grCount"></small></summary>
+<label>Entscheidung <select id="grKind"><option>Beobachtung</option><option>Long</option><option>Short</option><option>Ausgelassen</option><option>Strategiebeispiel</option></select></label>
+<textarea id="grNote" aria-label="Notiz für das Journal" rows="3" placeholder="Was hat dich überzeugt? Was hat gefehlt?"></textarea>
+<button type="button" id="grSave">Mit Briefing speichern</button>
+<button type="button" id="grExport">JSON-Export</button>
+<small id="grResult" role="status">Nur auf diesem Gerät gespeichert.</small>
+<details id="grReview"><summary>London → New York nachprüfen</summary>
+<p>Lückenlose M5-Verläufe bis zum Datenstand. War um 13 Uhr UTC ein Asia-Gegenziel offen? Was kam bis 21 Uhr zuerst, Zielkontakt oder Verlust der Rückkehr per M5-Schluss? Keine simulierten Trades.</p><div id="grReplay"></div></details>
+<div id="grEntries"></div></details>
 <div id="grVisual" hidden></div><div id="grKeyBox" hidden><input id="grKey" type="password" autocomplete="off" aria-label="Twelve Data API-Key" placeholder="Twelve Data API-Key"><button id="grLoad" type="button">Kerzen laden</button> <small>Optional für JARVIS · direkt an Twelve Data</small></div>
 <div id="grTick"></div><aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
 <div class="grGrid">
@@ -1773,8 +1790,10 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
-<script src="./radar-feeds.js?v=9"></script>
+<script src="./radar-feeds.js?v=10"></script>
 <script src="./radar-session.js?v=3"></script>
-<script src="./gold-radar.js?v=14"></script>
+<script src="./radar-plan.js?v=1"></script>
+<script src="./radar-desk.js?v=1"></script>
+<script src="./gold-radar.js?v=15"></script>
 </body>
 </html>

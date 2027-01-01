@@ -1,5 +1,18 @@
 # DG OS Roadmap
 
+## 0.67.0 · Sessionplan
+
+- [x] Ziel, Gegenzone, Verlust der Rückkehr und sieben Prüfpunkte anzeigen.
+- [x] Acht Märkte mit Datenstand, Hinweise im Vordergrund, lokales Journal und Session-Rückblick.
+
+## Nächste Schritte
+
+- [ ] Datenlücken bei Metallen und US-Indizes schliessen und zeitgleiche Intraday-Daten verifizieren.
+- [ ] Neue Beispiele mit Markt, Zeit, Session, Partner und Gegenbeispiel im Journal sammeln.
+- [ ] Trendlinienkriterien und verbindliche Entry-Regeln mit Daniel abgleichen.
+- [ ] Über mehrere Handelstage mit getrennten Testdaten prüfen. Kosten und Ausführung separat modellieren.
+- [ ] Hintergrundalarme erst mit verlässlicher Datenquelle und geklärten Betriebskosten prüfen.
+
 ## 0.66.0 · Sweep-Divergenzen
 
 - [x] Eigene Sessionlevels beider Partner vergleichen, Durchbruch und Rückkehr trennen.

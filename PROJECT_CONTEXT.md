@@ -115,3 +115,19 @@ Nur abgeleitete Daten in radar-reference.json speichern. Vergleiche eines
 anderen UTC-Tages verwerfen. Tarif, Quoten und erfolgreiche Gold-Läufe sind
 Voraussetzungen. Für NDX/SPX die letzten zwei identischen US-Handelstage
 anhand von Tageshoch, Tagestief und Schluss vergleichen. Kein Asia-Ersatz.
+
+## 0.67.0 · Arbeitsablauf
+
+radar-desk.js lädt in der sichtbaren Trading-Ansicht gemeinsame M15-Kerzen
+über radar-feeds.js. Hinweise beginnen nach dem ersten Vergleich. US-Tagesdaten
+und datierte Metallsnapshots bleiben separat. Ein fehlender Partner ist ungeprüft.
+Das Journal liegt nur im Browser unter dgos.radar.journal.v1. JSON regelmässig
+exportieren. Eigene Beispiele ändern die Strategie nicht automatisch.
+
+radar-plan.js führt die Befunde aus gold-radar.js zusammen. Nächstes offenes
+Level und ein erneuter M5-Schluss am oder jenseits des gesweepten Levels sind
+Beobachtungskriterien, keine SL- oder TP-Regeln. Risiko und News bleiben manuell.
+Der Rückblick rekonstruiert um 13 UTC die London-Idee und prüft bis 21 UTC
+oder zum letzten abgeschlossenen M5-Schluss. Zeiten beziehen sich auf Kerzenschlüsse.
+Lücken schliessen die Sitzung aus. Gleiche Kerzen bleiben mehrdeutig. Die geladenen
+Sitzungen liefern keine belastbare Erfolgsquote.

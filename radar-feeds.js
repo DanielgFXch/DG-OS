@@ -39,8 +39,35 @@
   }
   // Switching from a market to its partner reuses the same closed M15 bars.
   const quarterCache=new Map();
-  function kraken(notify=()=>{},symbol='BTCUSD'){
     const symbols={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],EURUSD:['EURUSD','ZEURZUSD'],GBPUSD:['GBPUSD','ZGBPZUSD']};
+  function parseKraken(body,source,id,min,now){
+      const duration=min*60000;
+      const rows=source.map(k=>body.result?.[k]).find(Array.isArray);
+      if(body.error?.length||!Array.isArray(rows))throw Error('API-Antwort ungültig');
+      const series=[];
+      for(const [sec,o,h,l,c] of rows){
+        const t=Number(sec)*1000;
+        if(!Number.isFinite(t)||t%duration!==0||t+duration>now)continue;
+        const open=+o,high=+h,low=+l,close=+c;
+        if(![open,high,low,close].every(x=>Number.isFinite(x)&&x>0)||low>Math.min(open,close)||high<Math.max(open,close))continue;
+        series.push({datetime:iso(t).slice(0,id==='daily'?10:19).replace('T',' '),open,high,low,close});
+      }
+      if(series.length<3||series.some((b,i)=>i&&stamp(b)<=stamp(series[i-1])))throw Error("Kerzen fehlen");
+      return series;
+  }
+  async function quarters(symbol,now){
+    const source=symbols[symbol],key=source[0],end=Math.floor(now/900000)*900000;
+    const cached=quarterCache.get(key);
+    if(cached&&stamp(cached.series.at(-1))+900000===end)return cached.series;
+    const r=await fetch('https://api.kraken.com/0/public/OHLC?pair='+key+'&interval=15',
+      {cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+    if(!r.ok)throw Error('Kraken M15');
+    const series=parseKraken(await r.json(),source,'15min',15,now).slice(-200);
+    if(stamp(series.at(-1))+900000!==end)throw Error('M15 verzögert');
+    quarterCache.set(key,{series});
+    return series;
+  }
+  function kraken(notify=()=>{},symbol='BTCUSD'){
     const keys=symbols[symbol];
     if(!keys)throw Error('Unbekannter Markt');
     const pair=symbol.slice(0,-3)+'/USD';
@@ -101,17 +128,7 @@
         if(!r.ok)throw Error('HTTP '+r.status);
         body=await r.json();
       }finally{clearTimeout(timer);control.signal.removeEventListener('abort',cancel)}
-      const rows=source.map(k=>body.result?.[k]).find(Array.isArray);
-      if(body.error?.length||!Array.isArray(rows))throw Error('API-Antwort ungültig');
-      const series=[];
-      for(const [sec,o,h,l,c] of rows){
-        const t=Number(sec)*1000;
-        if(!Number.isFinite(t)||t%duration!==0||t+duration>now)continue;
-        const open=+o,high=+h,low=+l,close=+c;
-        if(![open,high,low,close].every(x=>Number.isFinite(x)&&x>0)||low>Math.min(open,close)||high<Math.max(open,close))continue;
-        series.push({datetime:iso(t).slice(0,id==='daily'?10:19).replace('T',' '),open,high,low,close});
-      }
-      if(series.length<3||series.some((b,i)=>i&&stamp(b)<=stamp(series[i-1])))throw Error("Kerzen fehlen");
+      const series=parseKraken(body,source,id,min,now);
       delete errors[id];
       if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last))){
         frames[id]={series:series.slice(id==='5min'?-600:-200)};
@@ -201,5 +218,5 @@
       stop(){stopped=true;pending.forEach(c=>c.abort())}
     };
   }
-  globalThis.DGRadarFeeds={pack,kraken,twelve,bitcoin:kraken};
+  globalThis.DGRadarFeeds={pack,kraken,twelve,quarters,bitcoin:kraken};
 })();

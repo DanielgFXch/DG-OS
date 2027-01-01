@@ -131,3 +131,18 @@ Der Rückblick rekonstruiert um 13 UTC die London-Idee und prüft bis 21 UTC
 oder zum letzten abgeschlossenen M5-Schluss. Zeiten beziehen sich auf Kerzenschlüsse.
 Lücken schliessen die Sitzung aus. Gleiche Kerzen bleiben mehrdeutig. Die geladenen
 Sitzungen liefern keine belastbare Erfolgsquote.
+
+## 0.68.0 · Flip Candle
+
+Vorläufige Beobachtung aus Daniels XAUUSD-Beispielen. Die letzten drei
+geschlossenen Kerzen im jeweiligen Zeitrahmen müssen lückenlos sein.
+Zwei gleiche Richtungen, dann eine Gegenkerze. Dojis unterbrechen die Folge.
+Engulfing bleibt separat. Bewegung vom ersten Open zum Extrem der zwei
+Vorkerzen, Lage relativ zur zuletzt vor Musterbeginn abgeschlossenen Session
+mit vollständigen M5-Daten. Keine automatische Bewertung der Range-Mitte.
+Nur ein im Radar belegter erster Durchbruch während der beiden Vorkerzen
+mit M5-Rückkehr spätestens zum Flip-Schluss und Flip-Schluss zurück im Level
+zählt als passender Sweep. Erneuter Verlust wird angezeigt. FVG-Kontakt bezieht
+sich nur auf die ausgewählten offenen H1/H4-Zonen, die vor dem Muster bestanden.
+Keine Inducement-Automatik, kein CRT, keine Änderung der Entry-Regeln.
+Test mit node scripts/test-radar-flip.js.

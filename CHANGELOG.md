@@ -1,3 +1,14 @@
+# v0.68.0 — Flip Candle
+
+M15 und M5 im Briefing mit Richtung, Bewegung, Sessionlage, passendem
+Sweep, Engulfing und FVG-Kontakt. Reine Beobachtung ohne Einfluss auf READY.
+Chromium mit 320, 390 und 1440 px, einschliesslich Gold-Rückblick mit
+bullischem Muster ohne passenden Sweep. Kein physischer iPhone-Test.
+
+Geändert wurden radar-plan.js, gold-radar.js, gold-radar.css, index.html,
+sw.js, package.json, scripts/test-radar-flip.js, CHANGELOG.md,
+PROJECT_CONTEXT.md und ROADMAP.md.
+
 # v0.67.1 — Gold-Briefing bei Ladefehlern
 
 Bei fehlendem Sessionplan bleiben die verfügbaren Strukturdaten sichtbar.

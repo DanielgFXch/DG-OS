@@ -45,7 +45,7 @@
         if(status==='Offen'&&exact&&!(title==='Vortag'&&d.missing?.includes('daily')))levels.push({high,level:v,label});
         if(!forming&&back){
           const lost=bars.some(b=>time(b)>time(back)&&(high?b.close>=v:b.close<=v));
-          notes.push({bull:!high,at:time(back)+300000,label:label+' '+fmt(v),level:v,covered:exact,lost});
+          notes.push({bull:!high,crossedAt:time(crossed),at:time(back)+300000,label:label+' '+fmt(v),level:v,covered:exact,lost});
         }
         tone=forming?'':back?'violet':touch?'amber':covered?'mint':'';
         if(!forming&&touch)events.push([time(back||crossed||touch)+300000,title+(high?' High':' Low')+' · '+status,fmt(v)]);
@@ -171,7 +171,7 @@
       card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
-    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels);
+    briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes);
     root.dataset.loaded="yes";
     context.append(panels);
     if(evidence.length){
@@ -196,7 +196,7 @@
     if(globalThis.DGRadarPlan||Date.now()<planRetry)return;
     planRetry=Date.now()+60000;
     const script=document.createElement('script');
-    script.src='./radar-plan.js?v=1&retry='+planRetry;
+    script.src='./radar-plan.js?v=2&retry='+planRetry;
     script.onload=()=>{script.remove();previous='';tick()};
     script.onerror=()=>script.remove();
     document.head.append(script);
@@ -419,9 +419,48 @@
       box.append(list);
     }
   }
-  let setupOpen=false;
+  function drawFlips(d,seq,at,notes,near,historical){
+    const box=el('grBrief'),section=node('details','','grFlips');
+    section.open=flipOpen;
+    section.ontoggle=()=>{if(section.isConnected)flipOpen=section.open};
+    const headline=node('summary','');
+    section.append(headline);
+    const short=[];
+    for(const [id,label,span] of [['15min','M15',900000],['5min','M5',300000]]){
+      const end=Math.floor(at/span)*span;
+      const bars=seq(id).filter(b=>time(b)+span<=end);
+      const checked=!d.missing?.includes(id)&&(historical||end===Math.floor(Date.now()/span)*span);
+      const sweeps=d.missing?.includes('5min')?[]:notes.filter(n=>!(n.label.startsWith('Vortag')&&d.missing?.includes('daily')));
+      const f=checked?DGRadarPlan.flip(bars,span,end,sweeps,near):null;
+      const state=!f?'ungeprüft':!f.found?'kein Flip':(f.bull?'bullisch':'bärisch')+
+        (f.sweep?(f.sweep.lost?' · Rückkehr verloren':' · mit Sweep'):' · nur Muster');
+      short.push(label+' '+state);
+      const row=node('div','','grInsight');
+      row.append(node('b',label+(id==='5min'?' · Früher Hinweis':' · Musterprüfung')+' · '+clock(end)+' CH'));
+      section.append(row);
+      if(!f?.found){
+        row.append(node('span',f?'Keine passende Kerzenfolge.':'Drei lückenlose, abgeschlossene Kerzen fehlen.'));
+        continue;
+      }
+      row.append(node('span',(f.bull?'2 Sell → Buy · Rückgang ':'2 Buy → Sell · Anstieg ')+fmt(f.move)+
+        ' USD bis '+fmt(f.extreme)+(f.engulfing?' · mit Engulfing':' · ohne Engulfing')));
+      const range=!d.missing?.includes('5min')&&DGRadarPlan.sessionRange(seq('5min'),end-3*span);
+      if(range){
+        const pos=f.extreme<range.low?'unter dem Tief':f.extreme>range.high?'über dem Hoch':
+          Math.round(100*(f.extreme-range.low)/(range.high-range.low))+' % vom Tief zum Hoch';
+        row.append(node('span','Extrem relativ zur letzten abgeschlossenen Session vor dem Muster ('+range.name+'): '+pos+'.'));
+      }
+      row.append(node('span',f.sweep?f.sweep.label+' gesweept · M5 zurück um '+clock(f.sweep.at)+' CH'+
+        (f.sweep.lost?' · Rückkehr wieder verloren.':'.'):'Kein passender Sweep der beiden Vorkerzen belegt.'));
+      row.append(node('span',f.zone?'Kontakt mit '+f.zone.label+'-FVG '+fmt(f.zone.lo)+' – '+fmt(f.zone.hi):'Kein passender Kontakt mit den angezeigten H1/H4-FVGs belegt.'));
+    }
+    headline.textContent=(historical?'Flip Candle · Rückblick':'Flip Candle')+' · '+short.join(' · ');
+    section.append(node('small','Inducement und Lage in der Range manuell prüfen. Ein Farbwechsel allein gibt keinen Entry frei.'));
+    box.querySelector('.grSetup').before(section);
+  }
+  let setupOpen=false,flipOpen=false;
   const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
-  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels){
+  function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes){
     const vote=(id,span)=>{
       if(d.missing?.includes(id))return 0;
       const bars=seq(id).filter(b=>time(b)+span<=at);
@@ -484,6 +523,7 @@
       'M5-Schluss '+(sweep.bull?'bei oder unter ':'bei oder über ')+fmt(sweep.level)+' hebt die Sweep-Rückkehr auf. Kein Stop-Loss.':
       plan.aligned?'Rückkehr verloren oder Verlauf unvollständig.':'Ohne passenden Sweep kein belastbares Level.';
     brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests});
+    if(DGRadarPlan.flip&&DGRadarPlan.sessionRange)drawFlips(d,seq,at,notes,near,historical);
     sessionContext(d,seq,at,direction,historical);
   }
   function sessionContext(d,seq,at,direction,historical){
@@ -673,7 +713,7 @@
     marketFeed?.stop();marketFeed=null;retry=0;
     pairedBars=null;sweepPair=null;
     directPair=null;directRequest++;directKey='';directDue=0;detailsOpen=false;
-    active=symbol;structureOpen=false;setupOpen=false;referenceDue=0;requestId++;spot=null;
+    active=symbol;structureOpen=false;setupOpen=false;flipOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     centerTab();

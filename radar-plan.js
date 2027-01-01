@@ -1,7 +1,34 @@
 // Evidence for observation only. No sizing, order or entry permission.
 (()=>{
   const minute=60000;
-  const stamp=b=>Date.parse(b.datetime.replace(' ','T')+'Z');
+  const stamp=b=>Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
+  // Observational only. The final candle need not engulf its predecessor.
+  function flip(bars,span,end,sweeps=[],zones=[]){
+    const trio=bars.slice(-3);
+    if(trio.length!==3||!trio.every((b,i)=>stamp(b)===end-(3-i)*span&&
+      [b.open,b.high,b.low,b.close].every(Number.isFinite)&&
+      b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close)))return null;
+    const [a,b,c]=trio,dir=globalThis.candleDirection;
+    const first=dir(a),last=dir(c);
+    if(!first||!last||first!==dir(b)||last===first)return {found:false};
+    const bull=last==='bullish',start=stamp(a),turn=stamp(c);
+    const extreme=bull?Math.min(a.low,b.low):Math.max(a.high,b.high);
+    const sweep=sweeps.find(s=>s.covered&&s.bull===bull&&s.crossedAt>=start&&s.crossedAt<turn&&
+      s.at<=end&&(bull?extreme<s.level&&c.close>s.level:extreme>s.level&&c.close<s.level));
+    const zone=zones.find(z=>z.bull===bull&&z.formed<=start&&trio.some(k=>k.low<=z.hi&&k.high>=z.lo));
+    return {found:true,bull,end,extreme,move:Math.abs(a.open-extreme),sweep,zone,
+      engulfing:globalThis.detectEngulfingCandles([b,c].map(k=>({...k,datetime:k.datetime.replace(/Z$/,'')}))).length>0};
+  }
+  // Last session completed before the first candle. Never use its future range.
+  function sessionRange(bars,start){
+    const hour=3600000,base=Math.floor(start/86400000)*86400000;
+    const [from,to,name]=[[13,21,'New York'],[8,16,'London'],[0,8,'Asia'],[-11,-3,'New York']]
+      .find(([,end])=>base+end*hour<=start);
+    const slice=bars.filter(b=>stamp(b)>=base+from*hour&&stamp(b)<base+to*hour);
+    if(slice.length!==96||slice.some((b,i)=>stamp(b)!==base+from*hour+i*300000))return null;
+    const high=Math.max(...slice.map(b=>b.high)),low=Math.min(...slice.map(b=>b.low));
+    return high>low?{high,low,name}:null;
+  }
   function plan({price,direction,levels,near,sweep,missing,historical,conflict,pattern,m15Checked,pairChecked,divergences=[]}){
     const mixed=divergences.some(l=>l.upper)&&divergences.some(l=>!l.upper);
     const against=divergences.some(l=>direction&&(l.upper?1:-1)===direction);
@@ -46,5 +73,5 @@
     }
     return results;
   }
-  globalThis.DGRadarPlan={plan,replay};
+  globalThis.DGRadarPlan={plan,replay,flip,sessionRange};
 })();

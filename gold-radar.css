@@ -31,3 +31,13 @@
 body[data-dgos-route="trading"] #tradingWorkspace{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 body[data-dgos-route="trading"] #tradingCommandCenter :is(button,summary){scroll-margin-bottom:130px}
 body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0!important;margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important}
+
+#grContext>small{display:block;margin-top:4px}
+#grContext .grChecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+#grContext .grChecks>div{background:#071b32;border:1px solid #284765;border-radius:10px;padding:10px 12px}
+#grContext .grChecks small{display:block;line-height:1.4}
+#grContext .grChecks b{margin:3px 0;font-size:14px}
+#goldRadar #grZones .grGroup{padding:10px 0}
+#grZones .grGroup small{margin-top:3px}
+@media(max-width:1050px){#grContext .grChecks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#grContext .grChecks{grid-template-columns:1fr}#grContext .grChecks>div{padding:7px 10px}}

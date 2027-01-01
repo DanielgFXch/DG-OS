@@ -1,6 +1,6 @@
 #goldRadar{--edge:#294363;--mute:#aac0db;color:#eaf4ff;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
 #goldRadar header,#goldRadar nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:static;background:none;padding:0;border:0}
-#goldRadar header{margin:0 0 16px}
+#goldRadar header{margin:0 0 6px}
 #goldRadar header strong{font-size:26px;letter-spacing:-1px;display:inline-block;margin-left:10px}
 #goldRadar header small:first-child{color:#75caff;font-weight:700;letter-spacing:1px}
 #goldRadar #grTime{display:block;color:#ffd086}
@@ -8,11 +8,11 @@
 #goldRadar button:hover,#grTools>summary:hover{background:#194671}
 #goldRadar #grAsk{background:#165ab0;color:white}
 #goldRadar .grGrid{display:grid;grid-template-columns: .85fr 1.15fr;gap:14px}
-#goldRadar section{background:linear-gradient(145deg,#0d233f,#091a31);border:1px solid var(--edge);border-radius:18px;padding:16px;min-width:0}
+#goldRadar section{background:linear-gradient(145deg,#0d233f,#091a31);border:1px solid var(--edge);border-radius:18px;padding:11px;min-width:0}
 #goldRadar section+section{margin-top:12px}
 #goldRadar h3{font-size:16px;color:white;margin:0 0 10px}
 #goldRadar table{width:100%;border-collapse:collapse;text-align:left;margin-bottom:12px}
-#goldRadar th,#goldRadar td{padding:9px 2px;text-align:left;border-bottom:1px solid var(--edge);font-size:14px}
+#goldRadar th,#goldRadar td{padding:5px 2px;text-align:left;border-bottom:1px solid var(--edge);font-size:14px}
 #goldRadar small,#goldRadar thead th,#goldRadar time,#goldRadar .grGroup span{font-size:12px;color:var(--mute)}
 #goldRadar b,#goldRadar td small,#goldRadar .grGroup small{display:block}
 #goldRadar .grGroup,#grLog>div{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--edge)}
@@ -23,7 +23,7 @@
 @media(max-width:950px){#goldRadar .grGrid{grid-template-columns:100%}}
 @media(max-width:560px){#goldRadar section{padding:10px}#goldRadar .grGroup{grid-template-columns:27px 1fr 1fr;font-size:11px;gap:3px}#goldRadar nav{gap:4px}#goldRadar button{font-size:11px;padding:9px 6px}#goldRadar #grLog>div{grid-template-columns:1fr auto;gap:3px}#grLog time{grid-column:1/-1}#goldRadar td,#goldRadar th{font-size:12px}}
 
-#grContext{padding:13px 16px;background:#0c2949;border-left:3px solid #5bc8ff;border-radius:10px;margin:0 0 14px;line-height:1.55}
+#grContext{padding:9px 11px;background:#0c2949;border-left:3px solid #5bc8ff;border-radius:10px;margin:0 0 14px;line-height:1.55}
 #grContext strong,#grTick{color:#84dbff}
 #grTick:not(:empty){padding-bottom:10px}
 #grZones details{font-size:12px;color:#c4d9ef;margin-bottom:6px}
@@ -33,11 +33,11 @@ body[data-dgos-route="trading"] #tradingCommandCenter :is(button,summary){scroll
 body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0!important;margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important}
 
 #grContext>small{display:block;margin-top:4px}
-#grContext .grChecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-#grContext .grChecks>div{background:#071b32;border:1px solid #284765;border-radius:10px;padding:10px 12px}
+#grContext .grChecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 0}
+#grContext .grChecks>div{background:#071b32;border:1px solid #284765;border-radius:10px;padding:6px 8px}
 #grContext .grChecks small{display:block;line-height:1.4}
 #grContext .grChecks b{margin:3px 0;font-size:14px}
-#goldRadar #grZones .grGroup{padding:10px 0}
+#goldRadar #grZones .grGroup{padding:6px 0}
 #grZones .grGroup small{margin-top:3px}
 @media(max-width:1050px){#grContext .grChecks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#grContext .grChecks{grid-template-columns:1fr}#grContext .grChecks>div{padding:7px 10px}}
@@ -45,15 +45,15 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #tradingWorkspace[data-asset]:not([data-asset=XAUUSD]) :is(.trading-command-top,#grTools,#tradingAdvanced,#grAsk,#grConnect){display:none!important}
 #goldRadar #grTick{font-size:13px;margin:4px 0}
 
-#goldRadar .grDesk{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;align-items:start}
+#goldRadar .grDesk{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:start}
 #goldRadar .grRail{min-width:0;background:#081a31;border:1px solid var(--edge);border-radius:15px;overflow:hidden}
 #goldRadar .grRail>strong{display:block;padding:12px 13px;color:#aedbff;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
-#grWatch{max-height:296px;overflow:auto;scrollbar-width:thin;scrollbar-color:#426490 transparent;overscroll-behavior:contain}
-#goldRadar #grWatch button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-top:1px solid #193351;border-radius:0;padding:10px 12px;text-align:left;white-space:nowrap;box-shadow:none}
+#grWatch{max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:#426490 transparent;overscroll-behavior:contain}
+#goldRadar #grWatch button{display:flex;align-items:center;gap:7px;width:100%;background:transparent;border:0;border-top:1px solid #193351;border-radius:0;padding:7px 10px;text-align:left;white-space:nowrap;box-shadow:none}
 #goldRadar #grWatch button:hover{background:#142f50}
 #goldRadar #grWatch button[aria-pressed=true]{background:#123b69;color:white;box-shadow:inset 3px 0 #6acfff}
 #grWatch button:focus-visible{outline:2px solid #86dcff;outline-offset:-3px}
-#grWatch i{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font:700 15px system-ui;color:white}
+#grWatch i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;font:700 12px system-ui;color:white}
 #goldRadar #grWatch small{display:block;font-size:11px;font-weight:400;margin-top:2px}
 #goldRadar .grBoard{min-width:0}
 @media(max-width:1160px){
@@ -63,3 +63,17 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #goldRadar #grWatch button{flex:0 0 auto;width:auto;scroll-snap-align:start;border-right:1px solid var(--edge);padding:8px 12px}
 #goldRadar #grWatch button[aria-pressed=true]{box-shadow:inset 0 -3px #6acfff}
 }
+
+#goldRadar #grWatch button{font:600 12px system-ui!important;min-height:0!important;border-radius:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#goldRadar #grWatch button:nth-child(2n+3){border-top:1px solid #304962!important}
+#goldRadar #grWatch button:hover{background:#112f4c!important}
+#goldRadar #grWatch button[aria-pressed=true]{background:#14446c!important;box-shadow:inset 3px 0 #56d5ff!important}
+#grChart{color:#97d5ff;font-size:12px;text-decoration:none}
+#grKeyBox input{max-width:100%;padding:8px;border-radius:8px;background:#041932;border:1px solid #386490;color:white}
+#goldRadar #grContext>small{display:inline}
+#goldRadar #grTick{font-size:12px;margin:0;padding-bottom:5px}
+#goldRadar #grContext{margin-bottom:10px}
+#goldRadar .grGrid{gap:10px}
+#goldRadar header strong{font-size:22px}
+#goldRadar .grGroup>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1160px){#goldRadar #grWatch button:nth-child(2n+3){border-top:0!important;border-left:1px solid #365274!important}}

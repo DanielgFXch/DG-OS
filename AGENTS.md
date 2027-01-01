@@ -9,3 +9,4 @@
 - Für Releases package.json, CHANGELOG.md, ROADMAP.md, Asset-Parameter in index.html und Cache in sw.js abgleichen. Konkrete Testgrenzen dokumentieren.
 - Für Sessionplan und Paarvergleich node scripts/test-radar-plan.js und node scripts/test-radar-pairs.js ausführen. Journal, JSON-Export und fehlende Partnerdaten im Browser prüfen.
 - Nach Änderungen der Marktauswahl node scripts/test-radar-options.js ausführen und Gold/BTC getrennt nach Reload testen.
+- Bei Änderungen an Kerzen oder Zeitstempeln node scripts/test-candle-time.js ausführen und Gold sowie BTC mit geladenen Tageskerzen in WebKit prüfen.

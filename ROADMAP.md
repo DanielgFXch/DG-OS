@@ -1,5 +1,9 @@
 # DG OS Roadmap
 
+## 0.71.1 · WebKit
+
+- [x] D1-Zeitstempel korrigiert und Kurs bei Analysefehlern erhalten.
+
 ## 0.71.0 · Märkte und Muster
 
 - [x] Überwachung pro Markt, fünf getrennte Musteroptionen und lokaler Speicher.

@@ -13,19 +13,25 @@
     previous='';tick();
   });
   let structureOpen=false;
+  function showQuote(d){
+    const at=Date.parse(d.updatedAt),price=d.price;
+    if(!Number.isFinite(at)||at>Date.now()+5000||!Number.isFinite(price)||price<=0||
+      d.symbol?.replace('/','')!==active)return false;
+    const stamp=clock(at,true);
+    el('grPrice').textContent=fmt(price);
+    const source=d.polled?'Letzter Trade · Kraken REST':d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
+    el('grTime').textContent=source+' · '+stamp+' CH';
+    return true;
+  }
   function render(d){
     const at=Date.parse(d.updatedAt), day=d.barDate, price=d.price;
-    if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||d.symbol?.replace('/','')!==active)throw Error();
+    if(!day||!d.candlesByTimeframe||!showQuote(d))throw Error('Ungültiger Marktstand');
     const seq=id=>(d.candlesByTimeframe[id]?.series||[]).filter(valid).sort((a,b)=>time(a)-time(b));
     const m=seq('5min').filter(b=>time(b)+300000<=at), events=[];
     root.dispatchEvent(new CustomEvent('radar-bars',{detail:{bars:m,at,symbol:active,frames:{
       '5min':{series:d.missing?.includes('5min')?[]:m},
       '15min':{series:d.missing?.includes('15min')?[]:seq('15min').filter(b=>time(b)+900000<=at)}
     }}}));
-    const stamp=clock(at,true);
-    el('grPrice').textContent=fmt(price);
-    const source=d.polled?'Letzter Trade · Kraken REST':d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
-    el('grTime').textContent=source+' · '+stamp+' CH';
     el('grTick').textContent=d.missing?.length?'Kerzen fehlen oder verspätet · '+d.missing.join(', '):d.live?'Kerzen aktuell · nur Beobachtung':d.provider?d.provider==='Twelve Data'?'Abgeschlossene Kerzen · kein Live-Signal':'Warte auf aktuellen Kurs · kein Live-Signal':'';
     const notes=[],near=[],evidence=[],levels=[];
     const rows=el('grRows');rows.replaceChildren();
@@ -213,13 +219,14 @@
   }
   function show(d){
     ensurePlan();
-    const key=[active,d.candlesByTimeframe.peer?.series.at(-1)?.datetime,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
+    const key=[active,d.candlesByTimeframe?.peer?.series?.at(-1)?.datetime,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
     if(key===previous)return;
     try{render(d);previous=key}
     catch(error){
       console.error('Radar',active,error);
       clear('Analyse nicht verfügbar');
-      brief('Kerzenanalyse fehlgeschlagen','Die Daten konnten nicht vollständig ausgewertet werden.',
+      const priced=showQuote(d);
+      brief('Kerzenanalyse nicht verfügbar',priced?'Kurs und Zeit sind verfügbar. Die Kerzen konnten nicht vollständig ausgewertet werden.':'Marktdaten konnten nicht geprüft werden.',
         'Richtung und Setup ungeprüft.','Update antippen oder die App neu laden.','UNGEPRÜFT');
     }
   }

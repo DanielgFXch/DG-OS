@@ -198,3 +198,10 @@ Kraken für BTC/ETH/EUR/GBP, Gold-Snapshot und vorhandene Einzelansichten.
 Optional pro Seitenaufruf Twelve Data für Metalle und Indizes, je ausgewähltem
 Symbol mit aktiven Mustern bis zu ein zusätzlicher M5-Abruf pro Zeitfenster.
 M15 wird daraus aggregiert. Datenlücken oder abgelaufene Kerzen bleiben ungeprüft.
+
+## 0.71.1 · Safari / WebKit
+
+candleTimeToIso muss Tagesdaten explizit auf T00:00:00Z normalisieren.
+YYYY-MM-DDZ bricht in WebKit bei toISOString ab. Ein funktionierender
+M5/M15-Überblick prüft den D1-Pfad nicht. Bei Analysefehlern bleiben nur
+marktgeprüfter Kurs und Quelle mit Datum sichtbar, keine Setup-Freigabe.

@@ -1,3 +1,15 @@
+# v0.71.1 — Tageskerzen in WebKit
+
+Gold und BTC scheiterten beim Laden der D1-Struktur in WebKit. Reine
+Datumswerte erhalten jetzt eine vollständige UTC-Uhrzeit. Die Einzelansicht
+behält bei Analysefehlern eine gültige, zum Markt gehörende Preisangabe
+mit Quelle und Zeit. WebKit-Test vor und nach dem Fix mit gespeicherten
+Gold- und BTC-Daten sowie erzwungenem Analysefehler. Kein physischer iPhone-Test.
+
+Geändert wurden marketBrain.js, gold-radar.js, index.html, sw.js,
+package.json, scripts/test-candle-time.js, PROJECT_CONTEXT.md, AGENTS.md,
+ROADMAP.md und CHANGELOG.md.
+
 # v0.71.0 — Märkte und Muster individuell auswählen
 
 Überwachte Märkte und fünf Musteroptionen je Symbol werden lokal gespeichert.

@@ -271,7 +271,12 @@ function createPOI({type,direction,priceHigh,priceLow,timeframe,createdAt,status
 }
 
 function candleTimeToIso(datetime){
-  return datetime?new Date(datetime.replace(' ','T')+'Z').toISOString():null;
+  if(!datetime)return null;
+  // WebKit rejects a date followed by Z without a time. Provider dates are UTC.
+  const value=datetime.replace(' ','T');
+  const utc=/^\d{4}-\d{2}-\d{2}$/.test(value)?value+'T00:00:00Z':
+    /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)?value:value+'Z';
+  return new Date(utc).toISOString();
 }
 
 // Small candle-math utilities shared by any detector that needs them.

@@ -108,8 +108,14 @@ async function main() {
   const onTradingEvent = (!telegramToken || !telegramChatId) ? null : (event) => {
     const text = formatEventForTelegram(event);
     if (!text) return;
+    // The app may also poll this event. Keep its local alert but avoid a
+    // second Telegram send while the server owns delivery.
+    if (event.zoneWatch) event.serverTelegram = true;
     sendTelegramMessage(telegramToken, telegramChatId, text)
-      .catch(err => console.error('[server] event push failed:', err.message));
+      .catch(err => {
+        if (event.zoneWatch) event.serverTelegram = false;
+        console.error('[server] event push failed:', err.message);
+      });
   };
 
   const marketState = new MarketState({ apiKey, restBaseUrl, newsApiKey, newsBaseUrl, onEvent: onTradingEvent });

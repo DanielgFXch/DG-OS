@@ -1,0 +1,24 @@
+#goldRadar{--edge:#294363;--mute:#aac0db;color:#eaf4ff;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+#goldRadar header,#goldRadar nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:static;background:none;padding:0;border:0}
+#goldRadar header{margin:0 0 16px}
+#goldRadar header strong{font-size:26px;letter-spacing:-1px;display:inline-block;margin-left:10px}
+#goldRadar header small:first-child{color:#75caff;font-weight:700;letter-spacing:1px}
+#goldRadar #grTime{display:block;color:#ffd086}
+#goldRadar button,#grTools>summary{border:1px solid #356192;border-radius:12px;padding:10px 15px;color:#daeeff;background:#102947;cursor:pointer;font:600 13px system-ui}
+#goldRadar button:hover,#grTools>summary:hover{background:#194671}
+#goldRadar #grAsk{background:#165ab0;color:white}
+#goldRadar .grGrid{display:grid;grid-template-columns: .85fr 1.15fr;gap:14px}
+#goldRadar section{background:linear-gradient(145deg,#0d233f,#091a31);border:1px solid var(--edge);border-radius:18px;padding:16px;min-width:0}
+#goldRadar section+section{margin-top:12px}
+#goldRadar h3{font-size:16px;color:white;margin:0 0 10px}
+#goldRadar table{width:100%;border-collapse:collapse;text-align:left;margin-bottom:12px}
+#goldRadar th,#goldRadar td{padding:9px 2px;text-align:left;border-bottom:1px solid var(--edge);font-size:14px}
+#goldRadar small,#goldRadar thead th,#goldRadar time,#goldRadar .grGroup span{font-size:12px;color:var(--mute)}
+#goldRadar b,#goldRadar td small,#goldRadar .grGroup small{display:block}
+#goldRadar .grGroup,#grLog>div{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--edge)}
+#goldRadar #grLog>div{grid-template-columns:auto 1fr auto;font-size:12px;gap:10px}
+#goldRadar .mint{color:#59e4c1!important}#goldRadar .pink{color:#ff94aa!important}#goldRadar .amber{color:#ffc778!important}#goldRadar .violet{color:#c9adff!important}
+#grTools{margin:14px 0}#grTools>summary{margin-bottom:12px}
+#tradingCommandCenter #grTools:not([open])>:not(summary){display:none!important}
+@media(max-width:950px){#goldRadar .grGrid{grid-template-columns:100%}}
+@media(max-width:560px){#goldRadar section{padding:10px}#goldRadar .grGroup{grid-template-columns:27px 1fr 1fr;font-size:11px;gap:3px}#goldRadar nav{gap:4px}#goldRadar button{font-size:11px;padding:9px 6px}#goldRadar #grLog>div{grid-template-columns:1fr auto;gap:3px}#grLog time{grid-column:1/-1}#goldRadar td,#goldRadar th{font-size:12px}}

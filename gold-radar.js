@@ -197,7 +197,7 @@
     if(globalThis.DGRadarPlan||Date.now()<planRetry)return;
     planRetry=Date.now()+60000;
     const script=document.createElement('script');
-    script.src='./radar-plan.js?v=4&retry='+planRetry;
+    script.src='./radar-plan.js?v=5&retry='+planRetry;
     script.onload=()=>{script.remove();previous='';tick()};
     script.onerror=()=>script.remove();
     document.head.append(script);
@@ -445,8 +445,29 @@
       panel.append(row);
     }
     const end=Math.floor(at/300000)*300000;
+    const ranges=!d.missing?.includes('5min')&&DGRadarPlan.bearishRanges?.(seq('5min'),end);
+    const range=ranges&&(ranges.filter(r=>!r.broken&&r.wicks.length).at(-1)||
+      ranges.filter(r=>!r.broken&&r.retest).at(-1)||ranges.filter(r=>!r.broken).at(-1)||ranges.at(-1));
+    let zoneTitle='';
+    if(range){
+      const r=range,row=node('div','','grInsight grRetest');
+      zoneTitle=r.broken?'Schluss über der Zone':r.below?'Nach Docht unter Zone geschlossen':
+        r.wicks.length?'Oberer Docht in der Zone':r.retest?'Rücklauf ohne langen Docht':
+        r.exit?'Rücklauf offen':'Schluss unter Zone offen';
+      row.append(node('b','M5 · Bärisches Engulfing '+clock(r.end-300000)+' CH · '+fmt(r.low)+' – '+fmt(r.high)),
+        node('span',zoneTitle));
+      if(r.exit)row.append(node('span','Schluss darunter '+clock(r.exit)+' CH'+
+        (r.retest?' · erster Rücklauf ab '+clock(r.retest-300000)+' CH':'')));
+      for(const w of r.wicks.slice(-3)){
+        row.append(node('span',clock(w.end-300000)+' · '+(w.star?'Shooting Star':'Oberer Docht')+' · Hoch '+fmt(w.high)+(w.high>r.high?' · über Zonenhoch, Schluss '+(w.close<r.low?'unter der Zone':'in der Zone'):'')));
+      }
+      if(r.below)row.append(node('span','Schluss unter dem Engulfing-Tief um '+clock(r.below)+' CH.'));
+      if(r.broken)row.append(node('span','Schluss über dem Hoch um '+clock(r.broken)+' CH. Beobachtung beendet.'));
+      row.append(node('small','Letzte 3 Stunden · Range inklusive Dochten · Kerzenbeginn CH, Schlüsse separat.'));
+      panel.append(row);
+    }
     const history=!d.missing?.includes('5min')&&DGRadarPlan.wickHistory(seq('5min'),end).at(-1);
-    if(history){
+    if(history&&!(range?.end===history.end&&range.wicks.length)){
       const row=node('div','','grInsight');
       row.append(node('b','M5-Rückblick · letzte 3 Stunden · Kerzenbeginn CH'),
         node('span',clock(history.end-300000)+' · Bärisches Engulfing'));
@@ -454,10 +475,10 @@
         row.append(node('span',clock(wick.end-300000)+' · '+(wick.star?'Shooting Star':'Oberer Docht')+
           ' · Hoch '+fmt(wick.high)+' · '+Math.round(wick.share*100)+' % Docht'));
       }
-      row.append(node('small','Zeitliche Abfolge bei höherem Hoch als die Vorkerze. Gemeinsame Zone ungeprüft.'));
+      row.append(node('small','Zeitliche Abfolge bei höherem Hoch als die Vorkerze. Diese zeitliche Abfolge allein belegt keinen Zonentest.'));
       panel.append(row);
     }
-    summary.textContent=(historical?'Rückblick · ':'')+titles.join(' · ')+(history?' · M5-Verlauf anzeigen':'');
+    summary.textContent=(historical?'Rückblick · ':'')+titles.join(' · ')+(zoneTitle?' · '+zoneTitle:history?' · M5-Verlauf anzeigen':'');
     panel.append(node('small','Letzte geschlossene Kerze je Zeitraum. Oberer Docht ab 30 % der Spanne und länger als der untere. Shooting Star als Zusatzhinweis, keine Entry-Freigabe.'));
     el('grBrief').querySelector('.grSetup').before(panel);
   }

@@ -1,3 +1,13 @@
+# v0.70.0 — Rücklauf in die M5-Engulfing-Range
+
+JARVIS zeigt die Grenzen des bärischen Engulfings, Verlassen der Range,
+Rücklauf, obere Dochte und spätere Schlüsse. Beobachtung ohne Entry-Freigabe.
+BTC-Rückblick mit gespeicherten Kraken-Daten bei 320, 390 und 1440 px
+in Chromium. Das Beispiel ist ein anderer Zeitraum als Daniels Screenshot.
+
+Geändert wurden radar-plan.js, gold-radar.js, scripts/test-radar-plan.js,
+index.html, sw.js, package.json, ROADMAP.md, PROJECT_CONTEXT.md und CHANGELOG.md.
+
 # v0.69.1 — Obere Dochte und Shooting Stars
 
 M5 und M15 zeigen die Länge des oberen Dochts, Hoch-Sweep und FVG-Kontakt.

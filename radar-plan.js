@@ -59,6 +59,41 @@
     return {found:true,direction,beyond,full,confirmed:full&&beyond,body,ratio:body/Math.abs(a.close-a.open),end};
   }
   // Three-hour display window, not a validity period for a trade.
+  // Each origin remains independent when a later engulfing appears on the pullback.
+  function bearishRanges(bars,end){
+    const span=300000;
+    const rows=bars.filter(b=>stamp(b)<end&&stamp(b)>=end-37*span);
+    const ranges=[];
+    if(!rows.length||stamp(rows.at(-1))!==end-span)return ranges;
+    for(let i=1;i<rows.length;i++){
+      const c=rows[i],pair=[rows[i-1],c],t=stamp(c)+span;
+      const body=m5Body(pair,t);
+      if(!body){ranges.length=0;continue}
+      const wick=upperWick(pair,span,t);
+      for(const r of ranges){
+        if(r.broken)continue;
+        if(c.close>r.high){r.broken=t;continue}
+        if(!r.exit){
+          if(c.close<r.low)r.exit=t;
+          continue;
+        }
+        if(c.high<r.low||c.low>r.high){
+          if(r.wicks.length&&c.close<r.low&&!r.below)r.below=t;
+          continue;
+        }
+        if(!r.retest)r.retest=t;
+        if(wick?.found&&Math.max(c.open,c.close)<=r.high){
+          r.wicks.push(wick);
+          r.below=null;
+        }
+        if(r.wicks.length&&c.close<r.low&&!r.below)r.below=t;
+      }
+      if(body.confirmed&&body.direction==='bearish'){
+        ranges.push({end:t,low:c.low,high:c.high,wicks:[]});
+      }
+    }
+    return ranges;
+  }
   function wickHistory(bars,end){
     const span=300000,rows=bars.filter(b=>stamp(b)<end&&stamp(b)>=end-38*span);
     const groups=[];
@@ -122,5 +157,5 @@
     }
     return results;
   }
-  globalThis.DGRadarPlan={plan,replay,flip,sessionRange,m5Body,upperWick,wickHistory};
+  globalThis.DGRadarPlan={plan,replay,flip,sessionRange,m5Body,upperWick,wickHistory,bearishRanges};
 })();

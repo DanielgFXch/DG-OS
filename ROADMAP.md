@@ -1,5 +1,10 @@
 # DG OS Roadmap
 
+## 0.70.0 · Engulfing-Range
+
+- [x] M5-Rücklauf von unten, obere Dochte und Schlusskurse unterscheiden.
+- [ ] Zonenränder und Schlusskriterien mit weiteren Beispielen prüfen.
+
 ## 0.69.1 · Shooting Stars
 
 - [x] Obere Dochte und M5-Abfolge nach bärischem Engulfing anzeigen.

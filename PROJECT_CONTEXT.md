@@ -172,3 +172,13 @@ maximal drei oberen Dochten an höheren Hochs als der jeweiligen Vorkerze
 nach strengem bärischem Engulfing. Zeiten im Verlauf sind Kerzenbeginn CH.
 Keine Aussage über gemeinsame Zone oder Gültigkeitsdauer. Test mit
 node scripts/test-radar-plan.js.
+
+## 0.70.0 · Bärische Engulfing-Range
+
+Daniel bestätigt den Bezug der grauen Box zum früheren M5-Engulfing.
+Vorläufige Umsetzung mit Hoch und Tief inklusive Dochten. Nach einem
+M5-Schluss darunter zählt erst eine spätere Berührung als Rücklauf.
+Obere Dochte müssen die Range schneiden. Ein Schluss über dem Hoch beendet
+die Beobachtung. Überlappende Zonen bleiben unabhängig. Anzeige bevorzugt
+die jüngste offene Zone mit Docht, dann Rücklauf, dann offene Range.
+Drei Stunden Rückblick, maximal drei Dochte sichtbar. Keine Entry-Regel.

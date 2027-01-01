@@ -1,0 +1,96 @@
+(() => {
+  const el=id=>document.getElementById(id), root=el('goldRadar'), ws=el('tradingWorkspace');
+  if(!root || !ws)return;
+  const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
+  const clock=(ms,date=false)=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',...(date?{day:'2-digit',month:'2-digit',year:'numeric'}:{}),hour:'2-digit',minute:'2-digit'}).format(ms);
+  const time=b=>Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
+  const valid=b=>Number.isFinite(b?.high)&&Number.isFinite(b.low)&&Number.isFinite(b.close)&&b.low<=b.close&&b.close<=b.high;
+  const node=(tag,str,cls='')=>Object.assign(document.createElement(tag),{textContent:str,className:cls});
+  let data, busy=false, loaded=0;
+  function render(d){
+    const at=Date.parse(d.updatedAt), day=d.barDate, price=d.price;
+    if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||!['XAU/USD','XAUUSD'].includes(d.symbol))throw Error();
+    const seq=id=>(d.candlesByTimeframe[id]?.series||[]).filter(valid).sort((a,b)=>time(a)-time(b));
+    const m=seq('5min').filter(b=>time(b)+300000<=at), events=[];
+    const stamp=clock(at,true);
+    el('grPrice').textContent=fmt(price);
+    el('grTime').textContent='Snapshot · '+stamp+' CH · kein Livekurs';
+    const rows=el('grRows');rows.replaceChildren();
+    const previous=(id,date)=>seq(id).filter(b=>b.datetime.slice(0,10)<date).at(-1);
+    const base=Date.parse(day+'T00:00:00Z');
+    function level(v,high,from,title,forming){
+      const cell=node('td','');
+      cell.append(node('b',fmt(v)));
+      let status='Keine Daten',tone='';
+      if(Number.isFinite(v)){
+        const bars=m.filter(b=>time(b)>=from);
+        const touch=bars.find(b=>high?b.high>=v:b.low<=v);
+        const crossed=bars.find(b=>high?b.high>v:b.low<v);
+        const back=crossed&&bars.find(b=>time(b)>=time(crossed)&&(high?b.close<v:b.close>v));
+        const covered=bars.length&&time(bars[0])===from&&at-time(bars.at(-1))<600000&&bars.every((b,i)=>!i||time(b)-time(bars[i-1])===300000);
+        status=forming?'Läuft':back?'Swept':crossed?'Gebrochen':touch?'Tapped':covered?'Offen':'Ungeprüft';
+        tone=back?'violet':touch?'amber':covered?'mint':'';
+        if(!forming&&touch)events.push([time(back||crossed||touch)+300000,title+(high?' High':' Low')+' · '+status,fmt(v)]);
+      }
+      cell.append(node('small',status,tone));return cell;
+    }
+    function line(name,b,from,forming=false){
+      const row=node('tr','');row.append(node('th',name),level(b?.high,true,from,name,forming),level(b?.low,false,from,name,forming));rows.append(row);
+    }
+    line('Vortag',previous('daily',day),base);
+    line('Vorwoche',previous('weekly',d.weekBarDate),Date.parse(d.weekBarDate+'T00:00:00Z'));
+    line('Heute',seq('daily').find(b=>b.datetime===day),Infinity,true);
+    for(const [id,label,end] of [['asia','Asia',8],['london','London',16],['ny','New York',21]]){
+      const s=d.sessions?.[id],from=base+end*3600000;
+      line(label,s?.date===day?s:null,from,at<from);
+    }
+    const zones=el('grZones');zones.replaceChildren();
+    for(const [id,label,hours] of [['1h','H1',1],['4h','H4',4],['15min','M15',.25]]){
+      const dur=hours*3600000, bars=seq(id).filter(b=>time(b)+dur<=at);
+      const gaps=[];
+      for(let i=2;i<bars.length;i++){
+        const a=bars[i-2],c=bars[i],bull=a.high<c.low;
+        if(time(c)-time(a)!==2*dur||time(c)-time(bars[i-1])!==dur||(!bull&&a.low<=c.high))continue;
+        const lo=bull?a.high:c.high,hi=bull?c.low:a.low,formed=time(c)+dur;
+        const later=bars.slice(i+1).concat(m.filter(b=>time(b)>=Math.max(formed,time(bars.at(-1))+dur)));
+        const extreme=bull?Math.min(price,...later.map(x=>x.low)):Math.max(price,...later.map(x=>x.high));
+        const depth=bull?hi-extreme:extreme-lo;
+        const state=depth>=hi-lo?'Filled':depth>0?'Partial':depth===0?'Tapped':'Fresh';
+        gaps.push({bull,lo,hi,formed,state,dist:Math.max(lo-price,price-hi,0)});
+      }
+      const group=node('div','','grGroup');group.append(node('strong',label));
+      for(const bull of [true,false]){
+        const all=gaps.filter(g=>g.bull===bull).sort((a,b)=>a.dist-b.dist||b.formed-a.formed);
+        const z=all.find(g=>g.state!=='Filled')||all[0];
+        const cell=node('div','');
+        cell.append(node('b',z?fmt(z.lo)+' – '+fmt(z.hi):'—'),node('small',z?z.state+(z.dist===0&&z.state!=='Filled'?' · im Bereich':''):bars.length<3?'Keine Daten':'Keine Zone',z?.state==='Fresh'?'mint':z?.state==='Partial'?'amber':''));
+        if(z)cell.title='Gebildet '+clock(z.formed,true)+' CH';
+        group.append(cell);
+      }
+      zones.append(group);
+      for(const g of gaps)events.push([g.formed,label+(g.bull?' bullish':' bearish')+' · FVG gebildet',fmt(g.lo)+' – '+fmt(g.hi)]);
+    }
+    const log=el('grLog');log.replaceChildren();
+    for(const [t,label,v] of events.sort((a,b)=>b[0]-a[0]).slice(0,5)){
+      const row=node('div','');row.append(node('time',clock(t,true).replace(/\.\d{4}/,'')),node('span',label),node('b',v));log.append(row);
+    }
+    if(!log.children.length)log.textContent='Keine bestätigten Ereignisse im Datenausschnitt.';
+  }
+  async function refresh(){
+    if(busy)return;
+    busy=true;el('grRefresh').disabled=true;
+    try{
+      const r=await fetch('./data/market.json',{cache:'no-store'});
+      if(!r.ok)throw Error();
+      const next=await r.json();render(next);data=next;loaded=Date.now();
+    }catch{
+      if(data)render(data);
+      el('grTime').textContent=data?'Abruf fehlgeschlagen · '+clock(Date.parse(data.updatedAt),true)+' CH · kein Livekurs':'Snapshot nicht verfügbar · kein Livekurs';
+    }finally{busy=false;el('grRefresh').disabled=false;}
+  }
+  const lazy=()=>{if(ws.open&&!document.hidden&&Date.now()-loaded>240000)refresh()};
+  ws.addEventListener('toggle',lazy);document.addEventListener('visibilitychange',lazy);setInterval(lazy,300000);lazy();
+  el('grRefresh').onclick=refresh;
+  el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
+  el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};
+})();

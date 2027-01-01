@@ -158,3 +158,17 @@ vorherigen Hochs bzw. Tiefs. Beide Merkmale getrennt anzeigen. Genaue
 Grenzfälle bleiben offen. Die bestehende Sweep-, FVG- und Kontextprüfung bleibt.
 M15-Kerzen bleiben Datenquelle des Paarvergleichs. Kein eigenes M15-Muster
 erforderlich. Keine Änderung an READY, Backend oder rules/strategy.md.
+
+## 0.69.1 · Obere Dochte
+
+Daniel markiert auch Kerzen mit grossem Körper. Provisorische Anzeigefilter
+auf M5/M15 unabhängig von der Farbe. Oberer Docht mindestens 30 % der Spanne
+und länger als der untere. Engere Shooting-Star-Form nach bullischer Vorkerze
+mit höherem Hoch der aktuellen Kerze, bestehender bärischer Rejection,
+oberem Docht mindestens zweimal so lang wie der Körper und unterem Docht
+höchstens so lang wie der Körper. Dojis nur als Docht. Sekundäre Beobachtung.
+Im M5-Rückblick die jüngste passende Folge der letzten drei Stunden mit
+maximal drei oberen Dochten an höheren Hochs als der jeweiligen Vorkerze
+nach strengem bärischem Engulfing. Zeiten im Verlauf sind Kerzenbeginn CH.
+Keine Aussage über gemeinsame Zone oder Gültigkeitsdauer. Test mit
+node scripts/test-radar-plan.js.

@@ -1,5 +1,10 @@
 # DG OS Roadmap
 
+## 0.69.1 · Shooting Stars
+
+- [x] Obere Dochte und M5-Abfolge nach bärischem Engulfing anzeigen.
+- [ ] Schwellen und Bezug zur Engulfing-Zone mit Daniel abgleichen.
+
 ## 0.69.0 · M5-Engulfing
 
 - [x] Körper und Vorkörper vergleichen, M5 im Radar eigenständig berücksichtigen.

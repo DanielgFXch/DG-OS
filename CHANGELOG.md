@@ -1,3 +1,14 @@
+# v0.69.1 — Obere Dochte und Shooting Stars
+
+M5 und M15 zeigen die Länge des oberen Dochts, Hoch-Sweep und FVG-Kontakt.
+M5-Rückblick für ein früheres bärisches Engulfing und spätere obere Dochte.
+Keine Entry-Freigabe. Historischer Gold-Test in Chromium bei 320, 390 und
+1440 px. Die genauen BTC-Kerzen aus dem Screenshot sind nicht verifiziert.
+
+Geändert wurden radar-plan.js, gold-radar.js, gold-radar.css, index.html,
+sw.js, package.json, scripts/test-radar-plan.js, PROJECT_CONTEXT.md,
+ROADMAP.md und CHANGELOG.md.
+
 # v0.69.0 — M5-Engulfing im Radar
 
 Körpergrösse, Verhältnis zur Vorkerze und Schluss relativ zum vorigen

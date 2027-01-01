@@ -197,7 +197,7 @@
     if(globalThis.DGRadarPlan||Date.now()<planRetry)return;
     planRetry=Date.now()+60000;
     const script=document.createElement('script');
-    script.src='./radar-plan.js?v=3&retry='+planRetry;
+    script.src='./radar-plan.js?v=4&retry='+planRetry;
     script.onload=()=>{script.remove();previous='';tick()};
     script.onerror=()=>script.remove();
     document.head.append(script);
@@ -420,6 +420,47 @@
       box.append(list);
     }
   }
+  function drawWicks(d,seq,at,notes,near,historical){
+    const panel=node('details','','grWicks'),summary=node('summary',''),titles=[];
+    panel.open=wickOpen;
+    panel.ontoggle=()=>{if(panel.isConnected)wickOpen=panel.open};
+    panel.append(summary);
+    for(const [id,label,span] of [['5min','M5',300000],['15min','M15',900000]]){
+      const end=Math.floor(at/span)*span;
+      const bars=seq(id).filter(b=>time(b)+span<=end);
+      const current=!d.missing?.includes(id)&&(historical||end===Math.floor(Date.now()/span)*span);
+      const wick=current?DGRadarPlan.upperWick(bars,span,end):null;
+      const title=!wick?'ungeprüft':!wick.found?'kein langer Docht':wick.star?'Shooting Star':'oberer Docht';
+      titles.push(label+' '+title);
+      if(!wick?.found)continue;
+      const row=node('div','','grInsight');
+      row.append(node('b',label+' · '+title+' · Schluss '+clock(end)+' CH'));
+      const size=n=>n.toLocaleString('de-CH',{maximumSignificantDigits:4});
+      row.append(node('span','Docht '+size(wick.upper)+' USD · '+Math.round(wick.share*100)+' % der Spanne · Körper '+size(wick.body)+' USD'));
+      const zone=near.find(z=>!z.bull&&z.formed<=end-span&&z.lo<=wick.high&&z.hi>=wick.high-wick.upper);
+      const sweep=!d.missing?.includes('5min')&&notes.find(s=>!s.bull&&s.covered&&s.crossedAt>=end-span&&s.at<=end&&
+        wick.high>s.level&&wick.close<s.level&&!(s.label.startsWith('Vortag')&&d.missing?.includes('daily')));
+      row.append(node('span',(sweep?sweep.label+' gesweept'+(sweep.lost?' · Rückkehr verloren':''):'Kein Hoch-Sweep belegt')+
+        (zone?' · Docht in bärischer '+zone.label+'-FVG':' · Kein Dochtkontakt mit angezeigter bärischer FVG belegt')));
+      panel.append(row);
+    }
+    const end=Math.floor(at/300000)*300000;
+    const history=!d.missing?.includes('5min')&&DGRadarPlan.wickHistory(seq('5min'),end).at(-1);
+    if(history){
+      const row=node('div','','grInsight');
+      row.append(node('b','M5-Rückblick · letzte 3 Stunden · Kerzenbeginn CH'),
+        node('span',clock(history.end-300000)+' · Bärisches Engulfing'));
+      for(const wick of history.wicks.slice(-3)){
+        row.append(node('span',clock(wick.end-300000)+' · '+(wick.star?'Shooting Star':'Oberer Docht')+
+          ' · Hoch '+fmt(wick.high)+' · '+Math.round(wick.share*100)+' % Docht'));
+      }
+      row.append(node('small','Zeitliche Abfolge bei höherem Hoch als die Vorkerze. Gemeinsame Zone ungeprüft.'));
+      panel.append(row);
+    }
+    summary.textContent=(historical?'Rückblick · ':'')+titles.join(' · ')+(history?' · M5-Verlauf anzeigen':'');
+    panel.append(node('small','Letzte geschlossene Kerze je Zeitraum. Oberer Docht ab 30 % der Spanne und länger als der untere. Shooting Star als Zusatzhinweis, keine Entry-Freigabe.'));
+    el('grBrief').querySelector('.grSetup').before(panel);
+  }
   function drawFlips(d,seq,at,notes,near,historical){
     const box=el('grBrief'),section=node('details','','grFlips');
     section.open=flipOpen;
@@ -459,7 +500,7 @@
     section.append(node('small','Inducement und Lage in der Range manuell prüfen. Ein Farbwechsel allein gibt keinen Entry frei.'));
     box.querySelector('.grSetup').before(section);
   }
-  let setupOpen=false,flipOpen=false;
+  let setupOpen=false,flipOpen=false,wickOpen=false;
   const trend=n=>n>0?'aufwärts':n<0?'abwärts':'unklar';
   function briefing(d,seq,at,near,last,conflict,confirmed,m15Checked,levels,notes,m5){
     const vote=(id,span)=>{
@@ -536,6 +577,7 @@
       if(!historical&&m5.confirmed)bodyBox.append(node('span',pattern&&confirmed==='M5'&&plan.intact?'Sweep und FVG passen zum M5-Engulfing.':'Nur Muster · Setup nicht bestätigt.'));
     }
     el('grBrief').querySelector('.grSetup').before(bodyBox);
+    if(DGRadarPlan.upperWick)drawWicks(d,seq,at,notes,near,historical);
     if(DGRadarPlan.flip&&DGRadarPlan.sessionRange)drawFlips(d,seq,at,notes,near,historical);
     sessionContext(d,seq,at,direction,historical);
   }
@@ -726,7 +768,7 @@
     marketFeed?.stop();marketFeed=null;retry=0;
     pairedBars=null;sweepPair=null;
     directPair=null;directRequest++;directKey='';directDue=0;detailsOpen=false;
-    active=symbol;structureOpen=false;setupOpen=false;flipOpen=false;referenceDue=0;requestId++;spot=null;
+    active=symbol;structureOpen=false;setupOpen=false;flipOpen=false;wickOpen=false;referenceDue=0;requestId++;spot=null;
     visual(false);
     for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     centerTab();

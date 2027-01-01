@@ -29,6 +29,19 @@
     const high=Math.max(...slice.map(b=>b.high)),low=Math.min(...slice.map(b=>b.low));
     return high>low?{high,low,name}:null;
   }
+  // Display geometry only. The wider filter also shows large-bodied candles.
+  function upperWick(bars,span,end){
+    const c=bars.at(-1),prev=bars.at(-2);
+    const valid=(b,t)=>b&&stamp(b)===t&&[b.open,b.close,b.high,b.low].every(Number.isFinite)&&
+      b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close);
+    if(!valid(c,end-span))return null;
+    const range=c.high-c.low,body=Math.abs(c.close-c.open);
+    const upper=c.high-Math.max(c.open,c.close),lower=Math.min(c.open,c.close)-c.low;
+    if(!range||upper<=lower||upper<0.30*range)return {found:false};
+    const rising=valid(prev,end-2*span)&&prev.close>prev.open&&c.high>prev.high;
+    const star=!!(rising&&body>0&&upper>=2*body&&lower<=body&&globalThis.isRejectionCandle(c,'bearish'));
+    return {found:true,star,upper,share:upper/range,body,end,high:c.high,low:c.low,close:c.close};
+  }
   function m5Body(bars,at){
     const span=300000,end=Math.floor(at/span)*span;
     const pair=bars.slice(-2);
@@ -44,6 +57,26 @@
     if(!full&&!(beyond&&overlap))return {found:false};
     const body=Math.abs(b.close-b.open);
     return {found:true,direction,beyond,full,confirmed:full&&beyond,body,ratio:body/Math.abs(a.close-a.open),end};
+  }
+  // Three-hour display window, not a validity period for a trade.
+  function wickHistory(bars,end){
+    const span=300000,rows=bars.filter(b=>stamp(b)<end&&stamp(b)>=end-38*span);
+    const groups=[];
+    let group=null;
+    if(!rows.length||stamp(rows.at(-1))!==end-span)return groups;
+    for(let i=1;i<rows.length;i++){
+      const pair=rows.slice(i-1,i+1),t=stamp(rows[i])+span;
+      const body=m5Body(pair,t);
+      if(!body){group=null;continue}
+      if(t<=end-36*span)continue;
+      const wick=upperWick(pair,span,t);
+      if(group&&wick?.found&&rows[i].high>rows[i-1].high){
+        if(!group.wicks.length)groups.push(group);
+        group.wicks.push(wick);
+      }
+      if(body.confirmed&&body.direction==='bearish')group={end:t,wicks:[]};
+    }
+    return groups;
   }
   function plan({price,direction,levels,near,sweep,missing,historical,conflict,pattern,m5Confirmed=false,m15Checked,pairChecked,divergences=[]}){
     const mixed=divergences.some(l=>l.upper)&&divergences.some(l=>!l.upper);
@@ -89,5 +122,5 @@
     }
     return results;
   }
-  globalThis.DGRadarPlan={plan,replay,flip,sessionRange,m5Body};
+  globalThis.DGRadarPlan={plan,replay,flip,sessionRange,m5Body,upperWick,wickHistory};
 })();

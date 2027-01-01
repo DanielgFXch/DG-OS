@@ -1,5 +1,11 @@
 # DG OS Roadmap
 
+## 0.72.0 · Persönliches Briefing
+
+- [x] Fokus auf Startseite und Trading, sortierter Überblick und Hinweise bei passendem Engulfing.
+- [x] Eigene Erkenntnis im Journal hinterlegen und bei ähnlichem Sweep wieder anzeigen.
+- [ ] Datenabdeckung erweitern. Hintergrund-Push und Ausführungsstatistiken bleiben offen.
+
 ## 0.71.1 · WebKit
 
 - [x] D1-Zeitstempel korrigiert und Kurs bei Analysefehlern erhalten.

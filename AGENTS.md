@@ -10,3 +10,4 @@
 - Für Sessionplan und Paarvergleich node scripts/test-radar-plan.js und node scripts/test-radar-pairs.js ausführen. Journal, JSON-Export und fehlende Partnerdaten im Browser prüfen.
 - Nach Änderungen der Marktauswahl node scripts/test-radar-options.js ausführen und Gold/BTC getrennt nach Reload testen.
 - Bei Änderungen an Kerzen oder Zeitstempeln node scripts/test-candle-time.js ausführen und Gold sowie BTC mit geladenen Tageskerzen in WebKit prüfen.
+- Fokus mit node scripts/test-radar-focus.js sowie Home → Trading, pausierter Auswahl und Journal nach Reload prüfen.

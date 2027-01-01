@@ -205,3 +205,18 @@ candleTimeToIso muss Tagesdaten explizit auf T00:00:00Z normalisieren.
 YYYY-MM-DDZ bricht in WebKit bei toISOString ab. Ein funktionierender
 M5/M15-Überblick prüft den D1-Pfad nicht. Bei Analysefehlern bleiben nur
 marktgeprüfter Kurs und Quelle mit Datum sichtbar, keine Setup-Freigabe.
+
+## 0.72.0 · Persönliches Briefing
+
+Der Vordergrundscan läuft jetzt auf Home und Trading. radar-focus.js
+ordnet aktuelle M5/M15-Beobachtungen ein. Er verwendet vollständige
+Sessionverläufe und die erste Rückkehr nach Durchbruch. Ein späterer
+Schluss auf der Ausbruchsseite verwirft die Rückkehr. Ein unberührtes
+Gegenziel, Sweep und ausgewähltes Engulfing nach dem Sweep haben Vorrang
+vor einem Szenario ohne Muster, einem Partnerhinweis oder einem isolierten
+Muster. Keine Erfolgswahrscheinlichkeit. D1/H4, POI, Risiko und News bleiben
+separate Prüfungen. Die Reihenfolge ist eine Arbeitshilfe, keine Entry-Regel.
+Hinweise im Marktüberblick sind optional und nur im Vordergrund sichtbar.
+Lokale Einträge speichern scenario und optional lesson. Bei gleichem Symbol,
+Session und Sweep-Seite ist die jüngste eigene Notiz im Fokus aufklappbar.
+Kein automatisches Training, keine Veränderung der Regeln aus Journaltext.

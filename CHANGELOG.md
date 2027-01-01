@@ -1,3 +1,18 @@
+# v0.72.0 — Persönliches Marktbriefing
+
+Startseite und Trading zeigen den ersten Beobachtungspunkt der ausgewählten
+Märkte. Direkte Links öffnen die Einzelanalyse. Das Briefing trennt offene
+Sessionlevels, Partnerabweichung, Konflikte und Kerzenmuster nach Rückkehr.
+Optionale Hinweise im Vordergrund und eigene Rückblicke aus dem lokalen Journal.
+
+WebKit und Chromium mit BTC-Rückblick und öffentlichen Kursen getestet.
+Vier von acht Märkten mit aktuellen M5/M15-Daten. Keine Prüfung eines
+physischen iPhones, kostenpflichtiger Feeds oder einer Handelsrendite.
+
+Geändert wurden radar-focus.js, radar-desk.js, gold-radar.css, index.html,
+sw.js, package.json, scripts/test-radar-focus.js, AGENTS.md, ROADMAP.md,
+PROJECT_CONTEXT.md und CHANGELOG.md.
+
 # v0.71.1 — Tageskerzen in WebKit
 
 Gold und BTC scheiterten beim Laden der D1-Struktur in WebKit. Reine

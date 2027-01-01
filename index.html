@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=17">
+<link rel="stylesheet" href="./gold-radar.css?v=18">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -103,6 +103,7 @@
         <strong id="dgosRouteTitle">Bereich</strong>
       </div>
     </div>
+    <button id="grHomeFocus" type="button" data-dg-go="tradingWorkspace">JARVIS · Trading öffnen ↗</button>
     <section id="personalHome" class="personal-welcome">
       <div class="dg-cinematic-caption" aria-hidden="true">DEIN TAG · DEIN ÜBERBLICK</div>
       <div class="dg-hero-orb-zone">
@@ -940,6 +941,7 @@
         </div>
 
         <section id="goldRadar" aria-label="Marktübersicht">
+<section id="grFocus" aria-label="Persönliches Marktbriefing" aria-live="polite">JARVIS prüft deine Märkte …</section>
 <div class="grBar"><button type="button" id="grToggle" aria-expanded="false" aria-controls="grList"><span>Watchlist<small id="grProgress"></small></span></button><div id="grStrip" role="group" aria-label="Markt wechseln"></div></div>
 <button type="button" id="grAlert" role="status" hidden></button>
 <details id="grOptions" class="grFold">
@@ -956,6 +958,7 @@
 <details id="grDeskTools" class="grFold">
 <summary>Marktüberblick <small id="grScanStatus">8 Märkte</small></summary>
 <div id="grScan"></div>
+<label><input id="grFocusAlerts" type="checkbox"> Neue Sweeps mit passendem Engulfing hier melden</label><br>
 <label><input id="grAlerts" type="checkbox"> Neue M15-Divergenzen hier melden</label>
 <small>Muster nur mit aktuellen Kerzen · keine Entry-Freigabe. Hinweise zu Kraken-Paaren nur bei sichtbarer Trading-Ansicht.</small>
 </details>
@@ -1805,7 +1808,8 @@
 <script src="./radar-session.js?v=3"></script>
 <script src="./radar-plan.js?v=5"></script>
 <script src="./radar-options.js?v=1"></script>
-<script src="./radar-desk.js?v=3"></script>
+<script src="./radar-focus.js?v=1"></script>
+<script src="./radar-desk.js?v=4"></script>
 <script src="./gold-radar.js?v=22"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   const session=DGRadarSession,quarter=900000;
   const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
   const fmt=t=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(t);
-  const visible=()=>!document.hidden&&el('tradingWorkspace').open&&document.body.dataset.dgosRoute==='trading';
+  const visible=()=>!document.hidden&&(document.body.dataset.dgosRoute==='home'||el('tradingWorkspace').open&&document.body.dataset.dgosRoute==='trading');
   let due=0,pending=false,prior=new Map(),lastAlert='',selectedBars;
   const alert=el('grAlert');
   const drafts=new Map();
@@ -33,7 +33,64 @@
   const snapshots=new Map();
   const five=300000;
   let revision=0;
-  function patternText(symbol,frames,now){
+  const focus=el('grFocus'),home=el('grHomeFocus');
+  const focusKeys=new Set();
+  let focusByMarket=new Map(),focusEnd=0;
+  let primed=false;
+  function pendingFocus(message){
+    focusByMarket.clear();
+    focus.replaceChildren(make('b','JARVIS · Marktbriefing'),make('span',message));
+    home.textContent='Trading · '+message;
+  }
+  function paintFocus(rows,start){
+    const available=rows.filter(r=>r.focus.rank<6);
+    const gaps=rows.filter(r=>r.focus.rank===6).map(r=>r.symbol);
+    const pick=available[0]?.focus;
+    focusByMarket=new Map(available.map(r=>[r.symbol,r.focus]));
+    focusEnd=(Math.floor(start/five)+1)*five;
+    const header=make('div','');
+    header.className='grFocusHead';
+    header.append(make('b','JARVIS · Fokus M5/M15'),make('small',fmt(start)+' CH'));
+    focus.replaceChildren(header);
+    const title=pick&&pick.rank<=4?pick.symbol+' · '+pick.title:
+      pick?'Kein klares Session-Szenario':'Aktuelle Kerzen fehlen';
+    const next=pick&&pick.rank<=4?pick.next:pick?'Auf einen Session-Sweep mit Rückkehr achten.':'Kerzenversorgung prüfen. Keine aktuelle Richtung ableitbar.';
+    focus.append(make('strong',title));
+    if(pick&&pick.rank<=4)focus.append(make('p',pick.reason));
+    const step=make('div',next);step.className='grFocusNext';focus.append(step);
+    if(pick?.target)focus.append(make('p','Offenes Ziel · '+pick.target+' · Rückkehr verloren bei '+pick.invalid));
+    const links=make('div','');links.className='grFocusLinks';
+    for(const row of available.filter(r=>r.focus.rank<=4).slice(0,2)){
+      const button=make('button',row.symbol+' öffnen');button.type='button';
+      button.onclick=()=>el('grScan').querySelector('[data-market="'+row.symbol+'"]')?.click();
+      links.append(button);
+    }
+    if(links.children.length)focus.append(links);
+    if(pick?.tag){
+      try{
+        const prior=read().find(r=>r.symbol===pick.symbol&&r.scenario===pick.tag&&r.lesson);
+        if(prior){
+          const details=make('details','');
+          details.append(make('summary','Deine Notiz zum letzten '+pick.tag),make('p',prior.lesson));
+          focus.append(details);
+        }
+      }catch{/* The scan is independent of local storage. */}
+    }
+    const coverage=make('small',available.length+'/'+rows.length+' mit M5 und M15 · keine Entry-Freigabe'+
+      (gaps.length?' · Ungeprüft: '+gaps.join(', '):''));
+    focus.append(coverage);
+    home.replaceChildren(make('small','JARVIS · TRADING · '+available.length+'/'+rows.length+' · '+fmt(start)+' CH'),make('strong',title),make('span',pick&&pick.rank<=3?pick.reason+' '+next:next));
+    const ready=available.filter(r=>r.focus.rank===0);
+    const fresh=ready.filter(r=>!focusKeys.has(r.focus.key));
+    if(primed&&fresh.length&&el('grFocusAlerts').checked){
+      const note=make('button','Neu · '+fresh.map(r=>r.symbol).join(', ')+' · Sweep und Muster prüfen');
+      note.type='button';note.onclick=()=>el('grScan').querySelector('[data-market="'+fresh[0].symbol+'"]')?.click();
+      focus.prepend(note);
+    }
+    for(const r of ready)focusKeys.add(r.focus.key);
+    primed=true;
+  }
+  function patternText(symbol,frames,now,signals=[]){
     const p=prefs(symbol),engine=globalThis.DGRadarPlan;
     if(!engine)return 'Musterprüfung nicht geladen';
     const hits=[],missing=[],checked=[];
@@ -49,26 +106,27 @@
         missing.push(label);continue;
       }
       checked.push(label);
+      const add=(label,dir=0,primary=false)=>{hits.push(label);signals.push({label,dir,primary,start:end-span})};
       const side=bull=>bull?' ↑':' ↓';
       if(span===five&&p.m5){
         const e=engine.m5Body(bars,end);
-        if(e?.confirmed)hits.push('M5 Engulfing'+side(e.direction==='bullish'));
+        if(e?.confirmed)add('M5 Engulfing'+side(e.direction==='bullish'),e.direction==='bullish'?1:-1,true);
       }
       if(span===quarter&&p.m15){
         const e=globalThis.detectEngulfingCandles(bars.slice(-2).map(b=>({...b,datetime:b.datetime.replace(/Z$/,'')})))[0];
-        if(e)hits.push('M15 Engulfing'+side(e.direction==='bullish'));
+        if(e)add('M15 Engulfing'+side(e.direction==='bullish'),e.direction==='bullish'?1:-1,true);
       }
       if(p.flip){
         const f=engine.flip(bars,span,end);
-        if(f?.found)hits.push(label+' Flip'+side(f.bull));
+        if(f?.found)add(label+' Flip'+side(f.bull),f.bull?1:-1);
       }
       if(p.wick){
         const w=engine.upperWick(bars,span,end);
-        if(w?.found)hits.push(label+(w.star?' Shooting Star':' oberer Docht'));
+        if(w?.found)add(label+(w.star?' Shooting Star':' oberer Docht'));
       }
       if(span===five&&p.range){
         const r=engine.bearishRanges(bars,end).filter(r=>!r.broken&&r.retest).at(-1);
-        if(r)hits.push('M5 Rücklauf'+(r.wicks.length?' mit Docht':''));
+        if(r)add('M5 Rücklauf'+(r.wicks.length?' mit Docht':''));
       }
     }
     if(!checked.length&&!missing.length)return 'Muster aus';
@@ -86,17 +144,18 @@
   });
   el('grExtra').onchange=()=>root.dispatchEvent(new CustomEvent('radar-options',{detail:null}));
   root.addEventListener('radar-options',()=>{
-    revision++;due=0;prior.clear();alert.hidden=true;
+    revision++;primed=false;due=0;prior.clear();alert.hidden=true;
     el('grScan').replaceChildren();
     monitor();
   });
   async function scan(){
     if(!visible()||pending||Date.now()<due)return;
     const version=revision,watched=buttons.map(b=>b.dataset.symbol).filter(s=>prefs(s).watch);
-    if(!watched.length){el('grScanStatus').textContent='Überwachung pausiert';due=Infinity;return}
+    if(!watched.length){pendingFocus('Überwachung pausiert · Märkte auswählen');el('grScanStatus').textContent='Überwachung pausiert';due=Infinity;return}
     pending=true;
+    pendingFocus('Prüfe '+watched.length+' Märkte …');
     const start=Date.now(),end=Math.floor(start/quarter)*quarter;
-    const frames={},boundary=Math.floor(start/five)*five;
+    const frames={},reports={},boundary=Math.floor(start/five)*five;
     due=boundary+five+10000;
     el('grScanStatus').textContent='Prüfe gemeinsame Kerzenschlüsse …';
     try{
@@ -108,13 +167,15 @@
       for(const group of groups){
         if(!group.some(s=>watched.includes(s)))continue;
         if(!visible()||revision!==version){due=0;return}
-        const bars=await Promise.all(group.map(s=>DGRadarFeeds.quarters(s,start).catch(()=>[])));
+        const [bars,short]=await Promise.all([15,5].map(min=>Promise.all(group.map(s=>
+          min===5&&!watched.includes(s)?[]:DGRadarFeeds.quarters(s,start,min).catch(()=>[])))));
         for(let i=0;i<2;i++){
           const symbol=group[i],p=prefs(symbol);
           if(!p.watch)continue;
           frames[symbol]={'15min':{series:bars[i]}};
-          if(p.m5||p.wick||p.flip||p.range)frames[symbol]['5min']={series:await DGRadarFeeds.quarters(symbol,start,5).catch(()=>[])};
+          frames[symbol]['5min']={series:short[i]};
           const report=session.sessionPairs(bars[i],bars[1-i],start);
+          reports[symbol]=report;
           results.push(describe(group[i],report,'Kraken · M15 '+fmt(end)));
         }
       }
@@ -148,14 +209,26 @@
         results.push({...row,symbol});
       }
       if(revision!==version||!visible()||Date.now()>=boundary+five){due=0;return}
+      for(const row of results){
+        const signals=[],symbol=row.symbol;
+        if(!reports[symbol]&&frames[symbol]?.['15min']&&frames[session.partner(symbol)]?.['15min']){
+          reports[symbol]=session.sessionPairs(frames[symbol]['15min'].series,frames[session.partner(symbol)]['15min'].series,start);
+        }
+        try{
+          row.patterns=patternText(symbol,frames[symbol],start,signals);
+          row.focus=DGRadarFocus.assess(symbol,frames[symbol],reports[symbol],start,signals,prefs(symbol));
+        }catch{row.focus={symbol,rank:6};row.patterns='Muster ungeprüft'}
+      }
+      results.sort((a,b)=>a.focus.rank-b.focus.rank||a.rank-b.rank);
       const grid=el('grScan');grid.replaceChildren();
       const events=[];
-      for(const row of results.sort((a,b)=>a.rank-b.rank)){
+      for(const row of results){
         const button=make('button','');button.type='button';
         button.dataset.rank=String(row.rank);
         button.append(make('b',row.symbol),make('span',row.text),make('small',row.source));
         button.dataset.market=row.symbol;
-        const info=make('span',patternText(row.symbol,frames[row.symbol],start));
+        const info=make('span',row.patterns);
+        if(row.focus.rank<4)button.append(make('small',row.focus.title));
         if(sources[row.symbol])button.append(make('small',sources[row.symbol]));
         info.className='grPatternsText';button.append(info);
         button.onclick=()=>{
@@ -169,6 +242,7 @@
           events.push(row.symbol+' / '+session.partner(row.symbol)+' · '+row.text);
         if(row.rank<2)prior.set(row.symbol,row.key);
       }
+      paintFocus(results,start);
       if(events.length&&el('grAlerts').checked){
         lastAlert=fmt(end)+' CH · '+events.join(' · ');
         alert.textContent=lastAlert;
@@ -183,6 +257,7 @@
       el('grScanStatus').textContent=(results.length-gaps)+'/'+results.length+' Paarvergleiche · '+(dailyCount?dailyCount+' mit Tagesdaten · ':'')+fmt(start)+' CH'+
         (labels.length?' · Offen: '+labels.join(', '):'');
     }catch{
+      pendingFocus('Marktdaten fehlen · neuer Versuch in einer Minute');
       due=Date.now()+60000;
       el('grScan').replaceChildren();
       el('grScanStatus').textContent='Vergleich fehlgeschlagen · Neuversuch in einer Minute';
@@ -190,11 +265,13 @@
   }
   function monitor(){
     if(!visible())return;
+    if(focusEnd&&Date.now()>=focusEnd){focusEnd=0;pendingFocus('Warte auf den neuen M5-Schluss …');el('grScan').replaceChildren()}
     if(Date.now()>=due&&due>0&&!pending)el('grScan').replaceChildren();
     scan();
   }
   el('grRefresh').addEventListener('click',()=>{due=0;monitor()});
-  setInterval(monitor,10000);
+  new MutationObserver(monitor).observe(document.body,{attributes:true,attributeFilter:['data-dgos-route']});
+  setInterval(monitor,5000);
   window.addEventListener('hashchange',monitor);
   document.addEventListener('visibilitychange',monitor);
   el('tradingWorkspace').addEventListener('toggle',monitor);
@@ -216,7 +293,22 @@
         const item=make('details','');
         item.append(make('summary',row.symbol+' · '+fmt(row.saved)+' · '+row.kind),
           make('p',row.note),make('p',row.brief));
-        list.append(item);
+        if(row.scenario)item.append(make('small',row.scenario));
+        const label=make('label','Was nimmst du daraus mit?');
+        const lesson=make('textarea','');
+        lesson.rows=2;lesson.value=row.lesson||'';label.append(lesson);
+        const save=make('button','Rückblick speichern');save.type='button';
+        save.onclick=()=>{
+          try{
+            const current=read(),saved=current.find(r=>r.saved===row.saved&&r.symbol===row.symbol);
+            if(!saved)throw Error();
+            saved.lesson=lesson.value.trim();
+            localStorage.setItem(journalKey,JSON.stringify(current));
+            save.textContent='Lokal gespeichert';
+          }catch{save.textContent='Speichern fehlgeschlagen'}
+        };
+        lesson.oninput=()=>{save.textContent='Rückblick speichern'};
+        item.append(label,save);list.append(item);
       }
     }catch{el('grCount').textContent='Speicher nicht lesbar'}
   }
@@ -227,7 +319,8 @@
       const symbol=el('tradingWorkspace').dataset.asset;
       const brief=[el('grTime'),el('grPrice'),el('grBrief')].map(n=>n.innerText).join('\n');
       const rows=read();
-      rows.unshift({symbol,brief,saved:Date.now(),kind:el('grKind').value,note});
+      const scenario=Date.now()<focusEnd?focusByMarket.get(symbol)?.tag:undefined;
+      rows.unshift({symbol,brief,scenario,saved:Date.now(),kind:el('grKind').value,note});
       localStorage.setItem(journalKey,JSON.stringify(rows));
       input.value='';entries();el('grResult').textContent='Auf diesem Gerät gespeichert.';
     }catch{el('grResult').textContent='Speichern fehlgeschlagen. Notiz bleibt im Feld.'}

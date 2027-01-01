@@ -219,3 +219,15 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #goldRadar #grOptions output{color:#8cdaff;font-size:12px}
 #grScan .grPatternsText{font-size:12px;color:#b9e7ff;overflow-wrap:anywhere}
 #goldRadar #grOptions .grPaid{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 5px;border-top:1px solid #28496a;font-size:12px}
+body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
+#grHomeFocus,#goldRadar #grFocus{box-sizing:border-box;display:grid;grid-column:1/-1;text-align:left;gap:7px;background:linear-gradient(115deg,#103654,#071c35 88%);color:#d8e9fa;border:1px solid #386587;border-left:3px solid #69d6fb;border-radius:14px;min-width:0;width:100%;padding:13px 15px;margin:0 0 12px;font:13px/1.42 system-ui;white-space:normal;overflow-wrap:anywhere}
+#grHomeFocus{cursor:pointer}
+#grHomeFocus strong,#goldRadar #grFocus strong{font-size:clamp(16px,3vw,20px);line-height:1.2;color:#f5fbff}
+#grHomeFocus small,#grFocus .grFocusHead b{color:#84daff;font-weight:700;letter-spacing:.07em;font-size:11px}
+#grFocus .grFocusHead,#grFocus .grFocusLinks{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#grFocus .grFocusHead{justify-content:space-between}
+#goldRadar #grFocus small{font:11px/1.45 system-ui;color:#adc5de}
+#goldRadar #grFocus p{margin:0;font:inherit;color:#c1d9ed}
+#grFocus .grFocusNext{font-weight:600;color:#f3faff}
+#goldRadar #grFocus button{padding:8px 12px;min-height:38px;font-size:12px;color:#bdeaff;background:#103357;border:1px solid #42658a;border-radius:9px;white-space:normal}
+#grBrief{scroll-margin-top:180px}

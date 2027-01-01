@@ -173,10 +173,16 @@
       btc?.stop();btc=null;return;
     }
     if(active==='BTCUSD'){
-      if(!btc){btc=feeds.bitcoin();retry=now+13000}
+      if(!btc){clear('Kraken · Verbinde BTC/USD …');btc=feeds.bitcoin(tick);retry=now+13000}
       const d=btc.poll(now);
-      if(d)show(d);
-      else if(now>=retry)clear('Kraken · Keine BTC-Kerzen empfangen. Neuer Versuch automatisch.');
+      if(d){show(d);if(d.missing.length)el('grTick').textContent='Kerzen fehlen oder verspätet · '+d.missing.join(', ')+' · automatischer Neuversuch'}
+      else{
+        const {quote,count,error}=btc.status(now);
+        el('grPrice').textContent=quote?fmt(quote.price):'—';
+        el('grTime').textContent=quote?'Livekurs · Kraken · '+clock(quote.time,true)+' CH':'Kraken · Warte auf BTC/USD-Kurs';
+        el('grTick').textContent=count+'/5 Zeiträume geladen · '+(error?'M5: '+error+' · automatischer Neuversuch':now>=retry?'M5 ausstehend · automatischer Neuversuch':'M5 wird geladen …');
+        el('grContext').textContent='JARVIS · Analyse wartet auf abgeschlossene Bitcoin-Kerzen';
+      }
       return;
     }
     const snap=globalThis.DGOSBrowserTradingBrain?.getSnapshot?.();
@@ -200,7 +206,7 @@
     tick();
   }
   picker.onchange=select;
-  el('grRefresh').onclick=()=>{if(active==='BTCUSD')select();else{baseline();tick()}};
+  el('grRefresh').onclick=()=>{if(active==='BTCUSD'){btc?.retry();tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
   el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};
   ws.addEventListener('toggle',tick);document.addEventListener('visibilitychange',tick);

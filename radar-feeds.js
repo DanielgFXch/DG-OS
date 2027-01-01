@@ -47,13 +47,13 @@
     function connect(){
       lastMessage=Date.now();
       const s=socket=new WebSocket('wss://ws.kraken.com/v2');
-      s.onopen=()=>{if(socket===s)s.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[pair],snapshot:false}}))};
+      s.onopen=()=>{if(socket===s)s.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[pair],snapshot:true}}))};
       s.onmessage=({data})=>{
         if(stopped||socket!==s)return;
         lastMessage=Date.now();
         try{
           const msg=JSON.parse(data);
-          if(msg.channel!=='trade'||msg.type!=='update')return;
+          if(msg.channel!=='trade'||!['snapshot','update'].includes(msg.type))return;
           for(const x of msg.data){
             const t=Date.parse(x.timestamp);
             if(x.symbol!==pair||!Number.isFinite(t)||t>Date.now()+5000||t<=(quote?.time||0)||!Number.isFinite(x.price)||x.price<=0)continue;
@@ -61,7 +61,25 @@
           }
         }catch{}
       };
-      s.onclose=()=>{if(socket===s){socket=null;quote=null;next=Date.now()+backoff;backoff=Math.min(60000,backoff*2)}};
+      s.onclose=()=>{if(socket===s){socket=null;if(!quote?.polled)quote=null;next=Date.now()+backoff;backoff=Math.min(60000,backoff*2)}};
+    }
+    // Public trades carry exchange timestamps. Never re-date a cached trade.
+    let nextTrade=0;
+    async function fallback(now){
+      if(now<nextTrade||quote&&!quote.polled&&now-quote.time<15000)return;
+      nextTrade=now+15000;
+      try{
+        const r=await fetch('https://api.kraken.com/0/public/Trades?pair='+keys[0]+'&count=1',
+          {cache:'no-store',credentials:'omit',signal:AbortSignal.any([control.signal,AbortSignal.timeout(10000)])});
+        if(!r.ok)return;
+        const body=await r.json();
+        const row=keys.map(k=>body.result?.[k]).find(Array.isArray)?.at(-1);
+        if(stopped||body.error?.length||!row)return;
+        const price=Number(row[0]),time=Math.floor(Number(row[2])*1000);
+        if(!(price>0&&Number.isFinite(price)&&time>(quote?.time||0)&&time<=Date.now()+5000&&Date.now()-time<20000))return;
+        quote={symbol,price,time,at:iso(time),polled:true};
+        notify();
+      }catch{/* OHLC remains available independently. */}
     }
     async function load(id,min,now){
       const duration=min*60000, end=Math.floor(now/duration)*duration;
@@ -112,8 +130,12 @@
         if(socket&&now-lastMessage>25000)socket.close();
         if(!socket&&now>=next)try{connect()}catch{next=now+30000}
         for(const [id,min] of Object.entries(periods))update(id,min,now);
+        fallback(now);
         const snapshot=pack(symbol,frames,quote,now);
-        if(snapshot)snapshot.provider='Kraken';
+        if(snapshot){
+          snapshot.provider='Kraken';
+          if(snapshot.live&&quote.polled){snapshot.live=false;snapshot.polled=true}
+        }
         return snapshot;
       },
       stop(){stopped=true;control.abort();socket?.close();socket=null;quote=null}

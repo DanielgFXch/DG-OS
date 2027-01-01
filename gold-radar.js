@@ -7,6 +7,7 @@
   const valid=b=>Number.isFinite(b?.high)&&Number.isFinite(b.low)&&Number.isFinite(b.close)&&b.low<=b.close&&b.close<=b.high;
   const node=(tag,str,cls='')=>Object.assign(document.createElement(tag),{textContent:str,className:cls});
   let data, busy=false, loaded=0, marketFeed=null, active='XAUUSD', previous='', retry=0;
+  let structureOpen=false;
   function render(d){
     const at=Date.parse(d.updatedAt), day=d.barDate, price=d.price;
     if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||d.symbol?.replace('/','')!==active)throw Error();
@@ -14,10 +15,10 @@
     const m=seq('5min').filter(b=>time(b)+300000<=at), events=[];
     const stamp=clock(at,true);
     el('grPrice').textContent=fmt(price);
-    const source=d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
+    const source=d.polled?'Letzter Trade · Kraken REST':d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
     el('grTime').textContent=source+' · '+stamp+' CH';
     el('grTick').textContent=d.missing?.length?'Kerzen fehlen oder verspätet · '+d.missing.join(', '):d.live?'Kerzen aktuell · nur Beobachtung':d.provider?d.provider==='Twelve Data'?'Abgeschlossene Kerzen · kein Live-Signal':'Warte auf aktuellen Kurs · kein Live-Signal':'';
-    const notes=[],near=[];
+    const notes=[],near=[],evidence=[];
     const rows=el('grRows');rows.replaceChildren();
     const previous=(id,date)=>seq(id).filter(b=>b.datetime.slice(0,10)<date).at(-1);
     const base=Date.parse(day+'T00:00:00Z');
@@ -29,10 +30,16 @@
         const bars=m.filter(b=>time(b)>=from);
         const touch=bars.find(b=>high?b.high>=v:b.low<=v);
         const crossed=bars.find(b=>high?b.high>v:b.low<v);
-        const back=crossed&&bars.find(b=>time(b)>=time(crossed)&&(high?b.close<v:b.close>v));
+        // A return across missing M5 history cannot establish the sequence.
+        let back;
+        for(let i=bars.indexOf(crossed);i>=0&&i<bars.length;i++){
+          const b=bars[i];
+          if(b!==crossed&&time(b)-time(bars[i-1])!==300000)break;
+          if(high?b.close<v:b.close>v){back=b;break}
+        }
         const covered=bars.length&&time(bars[0])===from&&at-time(bars.at(-1))<600000&&bars.every((b,i)=>!i||time(b)-time(bars[i-1])===300000);
         status=typeof forming==='string'?forming:forming?'Läuft':back?'Swept':crossed?'Gebrochen':touch?'Tapped':covered?'Offen':'Ungeprüft';
-        if(!forming&&back)notes.push({at:time(back)+300000,label:title+(high?' High':' Low')+' '+fmt(v)});
+        if(!forming&&back)notes.push({bull:!high,at:time(back)+300000,label:title+(high?' High':' Low')+' '+fmt(v)});
         tone=forming?'':back?'violet':touch?'amber':covered?'mint':'';
         if(!forming&&touch)events.push([time(back||crossed||touch)+300000,title+(high?' High':' Low')+' · '+status,fmt(v)]);
       }
@@ -83,13 +90,31 @@
         const state=depth>=hi-lo?'Filled':depth>0?'Partial':depth===0?'Tapped':'Fresh';
         gaps.push({bull,lo,hi,formed,state,pct:100*depth/(hi-lo),dist:Math.max(lo-price,price-hi,0)});
       }
+      // Reuse MarketBrain facts only within the last uninterrupted OHLC run.
+      let start=bars.length;
+      while(start>0){
+        const b=bars[start-1];
+        if(!(b.open>=b.low&&b.open<=b.high)||start<bars.length&&time(bars[start])-time(b)!==dur)break;
+        start--;
+      }
+      const run=bars.slice(start);
+      const blocks=globalThis.detectOrderBlocks(run,label);
+      const breaks=globalThis.detectStructure(run,globalThis.STRUCTURE_INTERNAL_WINDOW,'internal',label)
+        .elements.filter(e=>e.type==='BOS'||e.type==='CHOCH');
+      const br=breaks.at(-1),ob=blocks.at(-1);
+      if(br)evidence.push(label+' · '+br.type+' '+br.direction+' · '+fmt(br.brokenLevel.price)+' · '+clock(time(br.sourceCandle)+dur,true));
+      if(ob)evidence.push(label+' · OB-Kandidat '+ob.direction+' · '+fmt(ob.priceLow)+' – '+fmt(ob.priceHigh)+' · '+clock(time(ob.formedThroughCandle)+dur,true));
       const extras=[];
       const group=node('div','','grGroup');group.append(node('strong',label));
       for(const bull of [true,false]){
         const all=gaps.filter(g=>g.bull===bull).sort((a,b)=>a.dist-b.dist||b.formed-a.formed);
         const z=all.find(g=>g.state!=='Filled')||all[0];
         const open=all.filter(g=>g.state!=='Filled');
-        if(open.length&&label!=='M15')near.push({...open[0],label});
+        if(open.length&&label!=='M15'){
+          const gap=open[0];
+          const overlap=blocks.some(o=>o.direction===(bull?'bullish':'bearish')&&o.status==='fresh'&&o.priceHigh>=gap.lo&&o.priceLow<=gap.hi);
+          near.push({...gap,label,overlap});
+        }
         for(const g of open.slice(1,4))extras.push((bull?'Bullish':'Bearish')+' · '+fmt(g.lo)+' – '+fmt(g.hi)+' · '+fill(g));
         const cell=node('div','');
         cell.append(node('b',z?fmt(z.lo)+' – '+fmt(z.hi):'—'),node('small',z?fill(z):bars.length<3?'Keine Daten':'Keine Zone',z?.state==='Fresh'?'mint':z?.state==='Partial'?'amber':''));
@@ -117,13 +142,13 @@
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
     }
-    card('Nächste Zone',closest?closest.label+(closest.bull?' bullish':' bearish')+' · '+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine Zone',closest?position(closest):'Kein Vergleich möglich');
+    card('Nächste Zone',closest?closest.label+(closest.bull?' bullish':' bearish')+' · '+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine Zone',closest?position(closest)+(closest.overlap?' · OB-Überlappung':''):'Kein Vergleich möglich');
     card('Letzter belegter Sweep',last?last.label:m.length?'Keiner belegt':'M5 fehlt',last?clock(last.at,true)+' CH':'Im verfügbaren M5-Verlauf');
     for(const [id,label,min] of [['5min','M5 · Früher Hinweis',5],['15min','M15 · Bestätigung',15]]){
       const span=min*60000;
       const pair=seq(id).filter(b=>time(b)+span<=at).slice(-2);
       const [a,b]=pair;
-      if(d.missing?.length||!b||!pair.every(x=>Number.isFinite(x.open))||time(b)-time(a)!==span||at-time(b)>=span*2||typeof globalThis.detectEngulfingCandles!=='function'){
+      if(Date.now()-at>=span||at>Date.now()+5000||d.missing?.length||!b||!pair.every(x=>Number.isFinite(x.open))||time(b)-time(a)!==span||at-time(b)>=span*2||typeof globalThis.detectEngulfingCandles!=='function'){
         card(label,'Ungeprüft','Kerzen oder Prüfung fehlen');continue;
       }
       const pattern=globalThis.detectEngulfingCandles(pair)[0];
@@ -131,11 +156,20 @@
       const aligned=pattern&&closest&&pattern.direction===(closest.bull?'bullish':'bearish');
       const result=pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
       const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
-      const matches=aligned&&touch&&!conflict;
-      card(label,matches?(min===15?'Engulfing bestätigt':'Engulfing erkannt'):min===15?'Nicht bestätigt':'Kein passender Hinweis',
-        clock(time(b)+span)+' CH · '+result+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
+      const sweep=last&&last.bull===closest?.bull&&last.at<=time(b);
+      const matches=aligned&&touch&&!conflict&&sweep;
+      card(label,matches?'Sweep + FVG + Engulfing':min===15?'Nicht bestätigt':'Kein passender Hinweis',
+        clock(time(b)+span)+' CH · '+result+(aligned&&touch&&!sweep?' · Vorheriger passender Sweep fehlt':'')+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
     context.append(panels);
+    if(evidence.length){
+      const more=node('details','');
+      more.open=structureOpen;
+      more.ontoggle=()=>{if(more.isConnected)structureOpen=more.open};
+      more.append(node('summary','Struktur & Order Blocks · nur Beobachtung'));
+      evidence.forEach(line=>more.append(node('p',line+' CH')));
+      context.append(more);
+    }
     const log=el('grLog');log.replaceChildren();
     for(const [t,label,v] of events.sort((a,b)=>b[0]-a[0]).slice(0,5)){
       const row=node('div','');row.append(node('time',clock(t,true).replace(/\.\d{4}/,'')),node('span',label),node('b',v));log.append(row);
@@ -146,7 +180,7 @@
   const pair=()=>active.endsWith('USD')?active.slice(0,-3)+'/USD':active;
   const tf=id=>({'5min':'M5','15min':'M15','1h':'H1','4h':'H4',daily:'D1'})[id];
   function show(d){
-    const key=[active,d.interval,d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
+    const key=[active,d.interval,d.polled,Math.floor(Date.now()/60000),d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
     if(key===previous)return;
     render(d);previous=key;
   }
@@ -163,7 +197,7 @@
       const r=await fetch('./data/market.json',{cache:'no-store'});
       if(!r.ok)throw Error();
       const next=await r.json();
-      if(!['XAUUSD','XAU/USD'].includes(next.symbol)||!Number.isFinite(next.price)||!next.candlesByTimeframe||!Number.isFinite(Date.parse(next.updatedAt)))throw Error();
+      if(!(next.price>0)||Date.parse(next.updatedAt)>Date.now()+5000||!['XAUUSD','XAU/USD'].includes(next.symbol)||!Number.isFinite(next.price)||!next.candlesByTimeframe||!Number.isFinite(Date.parse(next.updatedAt)))throw Error();
       if(!data||Date.parse(next.updatedAt)>=Date.parse(data.updatedAt))data=next;
       loaded=Date.now();
     }catch{if(active==='XAUUSD'&&!data&&!previous)clear('Gold-Daten nicht verfügbar')}
@@ -178,6 +212,43 @@
     const fallback=()=>images.forEach(img=>img.remove());
     for(const img of images){img.onerror=fallback;if(img.complete&&!img.naturalWidth)fallback()}
   }
+  const strip=el('grStrip'),toggle=el('grToggle'),list=el('grList');
+  const tabs=buttons.map(button=>{
+    const tab=button.cloneNode(true);
+    for(const img of tab.querySelectorAll('img'))img.onerror=()=>tab.querySelectorAll('img').forEach(i=>i.remove());
+    tab.onclick=()=>button.click();
+    strip.append(tab);
+    return tab;
+  });
+  const wheel=matchMedia('(max-width:700px)');
+  let settle;
+  function centerTab(){
+    clearTimeout(settle);
+    const tab=tabs.find(t=>t.dataset.symbol===active);
+    if(wheel.matches)strip.scrollTop=tabs.indexOf(tab)*tab.offsetHeight;
+    else strip.scrollLeft=tab.offsetLeft-tabs[0].offsetLeft-(strip.clientWidth-tab.offsetWidth)/2;
+  }
+  strip.addEventListener('scroll',()=>{
+    clearTimeout(settle);
+    if(wheel.matches)settle=setTimeout(()=>{
+      if(!wheel.matches||!strip.clientHeight)return;
+      const tab=tabs[Math.round(strip.scrollTop/tabs[0].offsetHeight)];
+      if(tab&&tab.dataset.symbol!==active)tab.click();
+    },160);
+  });
+  wheel.addEventListener('change',centerTab);
+  ws.addEventListener('toggle',()=>{if(ws.open)centerTab()});
+  toggle.onclick=()=>{
+    list.hidden=!list.hidden;
+    toggle.setAttribute('aria-expanded',String(!list.hidden));
+    if(!list.hidden){
+      const current=buttons.find(b=>b.dataset.symbol===active);
+      el('grWatch').scrollTop=current.parentElement.offsetTop-buttons[0].parentElement.offsetTop;
+    }
+  };
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!list.hidden){toggle.click();toggle.focus()}
+  });
   function visual(enabled){
     const box=el('grVisual');
     if(!enabled){box.hidden=true;box.replaceChildren();return}
@@ -220,7 +291,7 @@
         const {quote,count,error}=marketFeed.status(now);
         if(error&&!isCrypto()){visual(true);el('grKeyBox').hidden=false}
         el('grPrice').textContent=quote?fmt(quote.price):'—';
-        el('grTime').textContent=quote?'Livekurs · Kraken · '+clock(quote.time,true)+' CH':provider+' · '+pair()+' · Kerzenabruf';
+        el('grTime').textContent=quote?(quote.polled?'Letzter Trade · Kraken REST · ':'Livekurs · Kraken · ')+clock(quote.time,true)+' CH':provider+' · '+pair()+' · Kerzenabruf';
         el('grTick').textContent=count+'/5 Zeiträume geladen · '+(error?error+' · automatischer Neuversuch':now>=retry?'M5 ausstehend · automatischer Neuversuch':'Kerzen werden geladen …');
         el('grContext').textContent='JARVIS · Analyse wartet auf abgeschlossene Kerzen';
       }
@@ -240,9 +311,10 @@
   }
   function select(symbol='XAUUSD'){
     marketFeed?.stop();marketFeed=null;retry=0;
-    active=symbol;
+    active=symbol;structureOpen=false;
     visual(false);
-    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
+    for(const b of [...buttons,...tabs])b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
+    centerTab();
     el('grAsset').textContent=pair()+' · '+buttons.find(b=>b.dataset.symbol===active).dataset.name;
     ws.dataset.asset=active;
     el('grKeyBox').hidden=true;
@@ -273,6 +345,7 @@
         s.total.dataset.state=!remaining.length?'done':current?'active':'';
         if(remaining.length)due.push({s,current,count:remaining.length,first:remaining[0].button});
       }
+      el("grProgress").textContent=sessions.map(s=>(s.id==="lon"?"LDN ":"NY ")+s.total.querySelector("b").textContent).join(" · ");
       const item=due.filter(x=>x.current).at(-1)||due[0];
       let text='Beide Analysen erledigt ✓';
       next.hidden=!item;

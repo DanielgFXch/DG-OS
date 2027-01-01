@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=8">
+<link rel="stylesheet" href="./gold-radar.css?v=9">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -940,7 +940,8 @@
         </div>
 
         <section id="goldRadar" aria-label="Marktübersicht">
-<div class="grDesk"><div class="grRail"><div class="grListTitle"><strong>Watchlist</strong><span id="grDay"></span></div>
+<div class="grBar"><button type="button" id="grToggle" aria-expanded="false" aria-controls="grList"><span>Watchlist<small id="grProgress"></small></span></button><div id="grStrip" role="group" aria-label="Markt wechseln"></div></div>
+<div class="grDesk"><div class="grRail" id="grList" hidden><div class="grListTitle"><strong>Watchlist</strong><span id="grDay"></span></div>
 <div id="grTotals"><span>Analyse</span><span id="grLon">London<b>0/8</b></span><span id="grNy">NY<b>0/8</b></span></div>
 <div id="grWatch" role="group" aria-label="Markt wählen und Analyse abhaken">
 <button type="button" data-symbol="XAUUSD" data-name="Gold" data-chart="OANDA:XAUUSD" title="Gold" aria-pressed="true"><i aria-hidden="true" style="background:#b17d19">Au<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/metal/gold.svg"></i>XAUUSD</button>
@@ -1771,7 +1772,7 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
-<script src="./radar-feeds.js?v=5"></script>
-<script src="./gold-radar.js?v=9"></script>
+<script src="./radar-feeds.js?v=6"></script>
+<script src="./gold-radar.js?v=10"></script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+# Arbeit an DG OS
+
+- Zuerst PROJECT_CONTEXT.md, CLAUDE.md, docs/VISION.md, rules/strategy.md und ROADMAP.md lesen. Daniel pflegt das Regelwerk.
+- Vor Änderungen main und lokale Arbeit prüfen. Automatische Datencommits in data/ und state/ erhalten. Kein Push auf main ohne Veröffentlichungsauftrag.
+- Keine Ersatzkurse, angenommenen Signalregeln oder API-Keys im Repository. Quellzeit, Symbol, Kerzenschluss und Aktualität separat prüfen. TradingView-Charts sind keine JARVIS-Datenquelle.
+- Bestehende Detektoren in marketBrain.js verwenden. Technische Beobachtungen und Entry-Freigabe getrennt halten. Session-Speicherschlüssel und Zeitzonen beibehalten.
+- Lokal aus dem Projektordner mit python3 -m http.server 8080 starten. /#trading bei 320, 390 und 1440 px prüfen. Gold als Start, Wählrad, Watchlist, beide Häkchen, Reload, Zürcher Tageswechsel, Datenverlust und schnellen Marktwechsel testen.
+- npm run test:jarvis-actions sowie node scripts/test-browser-trading-brain.js, node scripts/test-london-liquidity-radar.js und node scripts/test-trading-evidence-gate.js ausführen. Für den öffentlichen Netztest mit Node 22+ node scripts/test-radar-kraken.js verwenden.
+- Für Releases package.json, CHANGELOG.md, ROADMAP.md, Asset-Parameter in index.html und Cache in sw.js abgleichen. Konkrete Testgrenzen dokumentieren.

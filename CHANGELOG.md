@@ -1,3 +1,20 @@
+# v0.62.0 — Mobiler Marktwähler und Kraken-Absicherung
+
+## Neu
+Vertikales Wählrad bis 700 px, horizontale Auswahl auf grösseren Geräten.
+Die separate Watchlist zeigt acht Märkte und beide täglichen Checklisten.
+Interne BOS/CHOCH und Order-Block-Kandidaten sind mit Zeitangabe aufklappbar.
+
+## Verbessert und korrigiert
+Zeitgestempelte Kraken-Trades über REST bei ausbleibendem Stream.
+Keine Sweep-Rückkehr über M5-Lücken hinweg. Engulfing mit Zonenkontakt
+allein wird nicht als bestätigter Einstieg bezeichnet. Veraltete M5/M15-Prüfungen
+bleiben ungeprüft. Details zu Quellen und Testgrenzen stehen in PROJECT_CONTEXT.md.
+
+## Geänderte Dateien
+index.html, gold-radar.css, gold-radar.js, radar-feeds.js, sw.js, package.json,
+scripts/test-radar-kraken.js, PROJECT_CONTEXT.md, AGENTS.md, ROADMAP.md und CHANGELOG.md.
+
 # v0.59.8 — Jarvis Direction Compass: BUY, SELL or WAIT without fake confidence
 
 ## Added

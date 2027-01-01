@@ -1,5 +1,15 @@
 # DG OS Roadmap
 
+## 0.62.0 · Zur Veröffentlichung vorbereitet
+
+- [x] Mobiles Wählrad, separate Watchlist, sichtbare Session-Zähler und kompakte Analyse.
+- [x] Kraken-REST-Ausweichquelle und Integrationstest für beide Kryptowährungen.
+- [x] Sweep-Abfolge, FVG/OB-Überlappung und interne BOS/CHOCH als Beobachtungen.
+- [ ] WebSocket-Updates und Wiederverbindung unter realen iOS-PWA-Bedingungen prüfen.
+- [ ] XAU/USD-Livetick sowie XAG/USD, NDX und SPX mit autorisiertem Tarif während der Handelszeit prüfen. Bei fehlender Berechtigung Chartansicht behalten.
+- [ ] An Daniels Beispielen aus Kapitel 15 HTF-Kontext, POI-Relevanz und Reaktion gegen die Radar-Hinweise prüfen. Keine neue Entry-Freigabe aus diesem Build.
+- [ ] Vor Merge den aktuellen main inklusive automatischer Snapshots abgleichen. Nach Veröffentlichung Service-Worker-Update auf iPhone prüfen.
+
 Where the project is, and what's next — module by module. The detailed
 architecture for each module lives in [`docs/MARKET_BRAIN.md`](docs/MARKET_BRAIN.md);
 this file is the higher-level map. Engineering ground rules live in

@@ -104,3 +104,13 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 #grWatch .grMarket label{min-height:34px;padding:0 4px}
 #goldRadar .grDue{padding:5px 10px}
 }
+
+#grWatch i{position:relative;flex:none}
+#grWatch i img{position:absolute;inset:0;border-radius:50%;object-fit:contain;background:#fff;width:21px;height:21px}
+#grWatch i:has(img+img){background:transparent!important;color:transparent}
+#grWatch i:has(img+img) img{width:15px;height:15px;box-shadow:0 0 0 1px #0b1f34}
+#grWatch i img+img{inset:6px auto auto 6px}
+#grVisual iframe{display:block;width:100%;height:clamp(340px,52vh,570px);border:0;border-radius:12px;background:#081b31}
+#grVisual:not([hidden])~.grGrid,#grVisual:not([hidden])~#grContext{display:none!important}
+#grKeyBox:not([hidden]){display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#grVisual p{margin:5px 0 10px;font-size:12px;color:#afc6df}

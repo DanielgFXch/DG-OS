@@ -38,7 +38,7 @@
       candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:['BTCUSD','ETHUSD'].includes(symbol)?'Kraken':'Twelve Data'};
   }
   function kraken(notify=()=>{},symbol='BTCUSD'){
-    const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD']}[symbol];
+    const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],EURUSD:['EURUSD','ZEURZUSD'],GBPUSD:['GBPUSD','ZGBPZUSD']}[symbol];
     if(!keys)throw Error('Unbekannter Markt');
     const pair=symbol.slice(0,-3)+'/USD';
     const errors={};
@@ -112,7 +112,9 @@
         if(socket&&now-lastMessage>25000)socket.close();
         if(!socket&&now>=next)try{connect()}catch{next=now+30000}
         for(const [id,min] of Object.entries(periods))update(id,min,now);
-        return pack(symbol,frames,quote,now);
+        const snapshot=pack(symbol,frames,quote,now);
+        if(snapshot)snapshot.provider='Kraken';
+        return snapshot;
       },
       stop(){stopped=true;control.abort();socket?.close();socket=null;quote=null}
     };

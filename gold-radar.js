@@ -63,6 +63,10 @@
       const source=full?range(slice):completeH?range(hourly.concat(tail)):session?.date===day?session:null;
       line(label,source,finish,!source?'M5 ausstehend':at<finish?'Bis '+clock(Math.floor(until/300000)*300000):false);
     }
+    const fill=z=>z.state==='Filled'?'Vollständig gefüllt':z.state==='Fresh'?'Unberührt':z.state==='Tapped'?'Rand berührt':
+      'Teilweise gefüllt · '+(z.pct<1?'<1':z.pct>99?'>99':Math.round(z.pct))+' %';
+    const position=z=>z.dist===0?'Kurs in der Zone':'Kurs '+fmt(z.dist)+' USD '+(price>z.hi?'darüber':'darunter');
+    const expanded=new Set(Array.from(root.querySelectorAll?.('#grZones details[open]')||[],x=>x.dataset.tf));
     const zones=el('grZones');zones.replaceChildren();
     for(const [id,label,hours] of [['1h','H1',1],['4h','H4',4],['15min','M15',.25]]){
       const dur=hours*3600000, bars=seq(id).filter(b=>time(b)+dur<=at);
@@ -75,7 +79,7 @@
         const extreme=bull?Math.min(price,...later.map(x=>x.low)):Math.max(price,...later.map(x=>x.high));
         const depth=bull?hi-extreme:extreme-lo;
         const state=depth>=hi-lo?'Filled':depth>0?'Partial':depth===0?'Tapped':'Fresh';
-        gaps.push({bull,lo,hi,formed,state,dist:Math.max(lo-price,price-hi,0)});
+        gaps.push({bull,lo,hi,formed,state,pct:100*depth/(hi-lo),dist:Math.max(lo-price,price-hi,0)});
       }
       const extras=[];
       const group=node('div','','grGroup');group.append(node('strong',label));
@@ -84,15 +88,16 @@
         const z=all.find(g=>g.state!=='Filled')||all[0];
         const open=all.filter(g=>g.state!=='Filled');
         if(open.length&&label!=='M15')near.push({...open[0],label});
-        for(const g of open.slice(1,4))extras.push((bull?'Bullish':'Bearish')+' · '+fmt(g.lo)+' – '+fmt(g.hi)+' · '+g.state);
+        for(const g of open.slice(1,4))extras.push((bull?'Bullish':'Bearish')+' · '+fmt(g.lo)+' – '+fmt(g.hi)+' · '+fill(g));
         const cell=node('div','');
-        cell.append(node('b',z?fmt(z.lo)+' – '+fmt(z.hi):'—'),node('small',z?z.state+(z.dist===0&&z.state!=='Filled'?' · im Bereich':''):bars.length<3?'Keine Daten':'Keine Zone',z?.state==='Fresh'?'mint':z?.state==='Partial'?'amber':''));
+        cell.append(node('b',z?fmt(z.lo)+' – '+fmt(z.hi):'—'),node('small',z?fill(z):bars.length<3?'Keine Daten':'Keine Zone',z?.state==='Fresh'?'mint':z?.state==='Partial'?'amber':''));
+        if(z&&z.state!=='Filled')cell.append(node('small',position(z),z.dist===0?'mint':''));
         if(z)cell.title='Gebildet '+clock(z.formed,true)+' CH';
         group.append(cell);
       }
       zones.append(group);
       if(extras.length){
-        const more=node('details','');
+        const more=node('details','');more.dataset.tf=label;more.open=expanded.has(label);
         more.append(node('summary','Weitere '+label+'-Zonen ('+extras.length+')'));
         extras.forEach(item=>more.append(node('div',item)));
         zones.append(more);
@@ -102,10 +107,33 @@
     const last=notes.sort((a,b)=>b.at-a.at)[0];
     const closest=near.sort((a,b)=>a.dist-b.dist)[0];
     const context=el('grContext');context.replaceChildren();
-    context.append(node('strong','JARVIS · Marktlage zum Datenstand'),
-      node('div',last?'Letzter belegter Sweep um '+clock(last.at,true)+' CH · '+last.label:'Kein bestätigter Sweep im verfügbaren M5-Verlauf.'),
-      node('div',closest?(closest.dist===0?'Kurs im ':'Nächster Bereich · ')+closest.label+'-FVG '+(closest.bull?'bullish ':'bearish ')+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine offene H1- oder H4-Zone belegt.'),
-      node('small','Noch zu prüfen: Reaktion an der Zone und M15-Bestätigung. Kein Live-Signal.'));
+    const inside=near.filter(z=>z.dist===0);
+    const conflict=inside.some(z=>z.bull!==closest.bull);
+    const title=!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
+    context.append(node('strong','JARVIS · '+title),node('small','H1 / H4 · Snapshot vom '+stamp+' CH · kein Live-Signal'));
+    const panels=node('div','','grChecks');
+    function card(label,result,detail,tone=''){
+      const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
+    }
+    card('Nächste Zone',closest?closest.label+(closest.bull?' bullish':' bearish')+' · '+fmt(closest.lo)+' – '+fmt(closest.hi):'Keine Zone',closest?position(closest):'Kein Vergleich möglich');
+    card('Letzter belegter Sweep',last?last.label:'Keiner belegt',last?clock(last.at,true)+' CH':'Im verfügbaren M5-Verlauf');
+    for(const [id,label,min] of [['5min','M5 · Früher Hinweis',5],['15min','M15 · Bestätigung',15]]){
+      const span=min*60000;
+      const pair=seq(id).filter(b=>time(b)+span<=at).slice(-2);
+      const [a,b]=pair;
+      if(!b||!pair.every(x=>Number.isFinite(x.open))||time(b)-time(a)!==span||at-time(b)>=span*2||typeof globalThis.detectEngulfingCandles!=='function'){
+        card(label,'Ungeprüft','Kerzen oder Prüfung fehlen');continue;
+      }
+      const pattern=globalThis.detectEngulfingCandles(pair)[0];
+      const touch=closest&&time(b)>=closest.formed&&b.high>=closest.lo&&b.low<=closest.hi;
+      const aligned=pattern&&closest&&pattern.direction===(closest.bull?'bullish':'bearish');
+      const result=pattern?(pattern.direction==='bullish'?'Bullishes':'Bearishes')+' Engulfing':'Kein Engulfing';
+      const why=conflict?'Richtung unklar':!closest?'Keine Zone':!touch?'Kein Kontakt zur Zone':!pattern?'Muster fehlt':aligned?'Passend zur Zone':'Gegen die Zone';
+      const matches=aligned&&touch&&!conflict;
+      card(label,matches?(min===15?'Engulfing bestätigt':'Engulfing erkannt'):min===15?'Nicht bestätigt':'Kein passender Hinweis',
+        clock(time(b)+span)+' CH · '+result+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
+    }
+    context.append(panels,node('small','Geprüft wird die letzte abgeschlossene Kerze je Zeitraum an der nächsten Zone. BOS und CHOCH sind hier nicht ausgewertet.'));
     const log=el('grLog');log.replaceChildren();
     for(const [t,label,v] of events.sort((a,b)=>b[0]-a[0]).slice(0,5)){
       const row=node('div','');row.append(node('time',clock(t,true).replace(/\.\d{4}/,'')),node('span',label),node('b',v));log.append(row);

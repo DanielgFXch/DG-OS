@@ -98,7 +98,7 @@
       }
       refreshing=true;
       const nowMs=clock();
-      const needed=DEFS.filter(d=>force||!fetched[d.id]||nowMs-fetched[d.id]>=d.ttl);
+      const needed=DEFS.filter(d=>force||!fetched[d.id]||nowMs-fetched[d.id]>=d.ttl||(['5min','15min','1h','4h'].includes(d.id)&&Math.floor((nowMs-5000)/(d.seconds*1000))>Math.floor(fetched[d.id]/(d.seconds*1000))));
       try{
         // 7 first-load calls, then per-timeframe TTL. No secret is persisted,
         // logged or sent anywhere except TwelveData's own API origin.
@@ -179,7 +179,7 @@
           report:{...real.report,status:'WAIT',entry:safeEntry,risk:null,
             summary:note+'\n'+contextualLines.join('\n')}
         };
-        cached={verified:true,reason:'BROWSER_CANDLE_CONTEXT_VERIFIED',
+        cached={radarFrames:data,verified:true,reason:'BROWSER_CANDLE_CONTEXT_VERIFIED',
           source:'BROWSER_TWELVEDATA_LIVE',brain,sessions,quote,
           refreshedAt:new Date(Math.max(...Object.values(fetched))).toISOString(),
           note:'Echtzeitpreis + per REST aktualisierte geschlossene Candle-Historie; kein 24/7-Tracking, keine Entry-Freigabe.'};

@@ -170,33 +170,55 @@
     finally{busy=false;if(active==='XAUUSD')tick()}
   }
   const isCrypto=()=>['BTCUSD','ETHUSD'].includes(active);
-  const getKey=()=>el('grKey').value.trim()||el('tdKey')?.value?.trim()||'';
+  let submittedKey='';
+  const getKey=()=>submittedKey||el('tdKey')?.value?.trim()||'';
+  const usesKraken=()=>isCrypto()||(['EURUSD','GBPUSD'].includes(active)&&!getKey());
+  for(const icon of root.querySelectorAll?.('#grWatch i')||[]){
+    const images=Array.from(icon.querySelectorAll('img'));
+    const fallback=()=>images.forEach(img=>img.remove());
+    for(const img of images){img.onerror=fallback;if(img.complete&&!img.naturalWidth)fallback()}
+  }
+  function visual(enabled){
+    const box=el('grVisual');
+    if(!enabled){box.hidden=true;box.replaceChildren();return}
+    if(!box.hidden&&box.dataset.market===active)return;
+    const symbol=buttons.find(b=>b.dataset.symbol===active).dataset.chart;
+    if(!/^[A-Z0-9]+:[A-Z0-9]+$/.test(symbol))return;
+    const options={symbol,interval:'60',timezone:'Europe/Zurich',theme:'dark',style:'1',locale:'de',autosize:true,allow_symbol_change:false,hide_side_toolbar:true,calendar:false};
+    const chart=document.createElement('iframe');
+    chart.title='TradingView · '+symbol;
+    chart.src='https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=de#'+encodeURIComponent(JSON.stringify(options));
+    box.replaceChildren(node('p','TradingView · '+symbol+' · Chart zur Ansicht. JARVIS benötigt für die Auswertung eigene Kerzen.'),chart);
+    box.dataset.market=active;box.hidden=false;
+  }
   function tick(){
     const now=Date.now(), feeds=globalThis.DGRadarFeeds;
     if(!ws.open||document.hidden||document.body.dataset.dgosRoute&&document.body.dataset.dgosRoute!=='trading'){
       marketFeed?.stop();marketFeed=null;return;
     }
     if(active!=='XAUUSD'){
-      const crypto=isCrypto(),provider=crypto?'Kraken':'Twelve Data';
+      const kraken=usesKraken(),provider=kraken?'Kraken':'Twelve Data';
       if(!marketFeed){
-        if(!crypto&&!getKey()){
-          clear('Twelve Data · API-Key fehlt');
+        if(!kraken&&!getKey()){
+          visual(true);clear('Chartansicht · keine JARVIS-Kerzen');
           el('grKeyBox').hidden=false;
           el('grContext').textContent='Für '+pair()+' den Key eingeben oder den Chart in TradingView öffnen.';
           return;
         }
         clear(provider+' · Verbinde '+pair()+' …');
-        marketFeed=crypto?feeds.kraken(tick,active):feeds.twelve(tick,active,getKey());retry=now+16000;
+        marketFeed=kraken?feeds.kraken(tick,active):feeds.twelve(tick,active,getKey());retry=now+16000;
       }
-      if(!crypto)el('grKeyBox').hidden=!marketFeed.status(now).error;
+      if(!kraken)el('grKeyBox').hidden=!marketFeed.status(now).error;
       const d=marketFeed.poll(now);
       if(d){
+        if(!el('grVisual').hidden)visual(false);
         show(d);
         const {error}=marketFeed.status(now);
         if(d.missing.length)el('grTick').textContent=(5-d.missing.length)+'/5 aktuell · Ausstehend: '+d.missing.map(tf).join(', ')+(error?' · '+error:'')+' · automatischer Neuversuch';
       }
       else{
         const {quote,count,error}=marketFeed.status(now);
+        if(error&&!isCrypto()){visual(true);el('grKeyBox').hidden=false}
         el('grPrice').textContent=quote?fmt(quote.price):'—';
         el('grTime').textContent=quote?'Livekurs · Kraken · '+clock(quote.time,true)+' CH':provider+' · '+pair()+' · Kerzenabruf';
         el('grTick').textContent=count+'/5 Zeiträume geladen · '+(error?error+' · automatischer Neuversuch':now>=retry?'M5 ausstehend · automatischer Neuversuch':'Kerzen werden geladen …');
@@ -219,13 +241,14 @@
   function select(symbol='XAUUSD'){
     marketFeed?.stop();marketFeed=null;retry=0;
     active=symbol;
+    visual(false);
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     el('grAsset').textContent=pair()+' · '+buttons.find(b=>b.dataset.symbol===active).dataset.name;
     ws.dataset.asset=active;
     el('grKeyBox').hidden=true;
     el('grChart').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(buttons.find(b=>b.dataset.symbol===active).dataset.chart);
     el('grConnect').hidden=el('grAsk').hidden=active!=='XAUUSD';
-    clear((isCrypto()?'Kraken':'Twelve Data')+' · '+pair()+' wird geladen …');
+    clear((usesKraken()?'Kraken':'Twelve Data')+' · '+pair()+' wird geladen …');
     tick();
   }
   for(const b of buttons)b.onclick=()=>{if(active!==b.dataset.symbol)select(b.dataset.symbol)};
@@ -300,7 +323,7 @@
     setInterval(()=>sync(),15000);
   }
   if(el('grTotals')?.querySelector)setupChecklist();
-  el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD')select(active)};
+  el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD'){submittedKey=el('grKey').value.trim();select(active)}};
   el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
   el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};

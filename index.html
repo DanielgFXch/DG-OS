@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=4">
+<link rel="stylesheet" href="./gold-radar.css?v=5">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -940,7 +940,15 @@
         </div>
 
         <section id="goldRadar" aria-label="Marktübersicht">
-<header><div><select id="grAsset" aria-label="Markt auswählen"><option value="XAUUSD">XAU/USD · Gold</option><option value="BTCUSD">BTC/USD · Bitcoin</option></select><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
+<div class="grDesk"><div class="grRail"><strong>Watchlist</strong><div id="grWatch" role="group" aria-label="Markt wählen">
+<button type="button" data-symbol="XAUUSD" data-name="Gold" aria-pressed="true"><i aria-hidden="true" style="background:#e5ac39">Au</i><span>XAUUSD<small>Gold</small></span></button>
+<button type="button" data-symbol="BTCUSD" data-name="Bitcoin" aria-pressed="false"><i aria-hidden="true" style="background:#f7931a">₿</i><span>BTCUSD<small>Bitcoin</small></span></button>
+<button type="button" data-symbol="ETHUSD" data-name="Ethereum" aria-pressed="false"><i aria-hidden="true" style="background:#7188da">♦</i><span>ETHUSD<small>Ethereum</small></span></button>
+<button type="button" data-symbol="SOLUSD" data-name="Solana" aria-pressed="false"><i aria-hidden="true" style="background:#148980">≋</i><span>SOLUSD<small>Solana</small></span></button>
+<button type="button" data-symbol="LTCUSD" data-name="Litecoin" aria-pressed="false"><i aria-hidden="true" style="background:#5578a4">Ł</i><span>LTCUSD<small>Litecoin</small></span></button>
+<button type="button" data-symbol="BCHUSD" data-name="Bitcoin Cash" aria-pressed="false"><i aria-hidden="true" style="background:#139e73">₿</i><span>BCHUSD<small>Bitcoin Cash</small></span></button>
+</div></div>
+<div class="grBoard"><header><div><small id="grAsset">XAU/USD · Gold</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
 <nav><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
 <div id="grTick"></div><aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
 <div class="grGrid">
@@ -949,7 +957,7 @@
 <div><section><h3>Fair Value Gaps</h3><div class="grGroup"><span>TF</span><span class="mint">Bullish</span><span class="pink">Bearish</span></div><div id="grZones"></div>
 <small>Der Füllgrad zeigt, wie weit der Kurs seit der Bildung maximal in die Zone vorgedrungen ist. Der Abstand zeigt die Lage zum Datenstand.</small></section>
 <section><h3>Letzte Ereignisse · CH</h3><div id="grLog"></div></section></div>
-</div></section>
+</div></div></div></section>
 <details id="grTools"><summary>Session, TradingView &amp; weitere Analysen</summary>
 <section class="trading-jarvis-launch" id="tradingJarvisLaunch" aria-labelledby="tradingJarvisLaunchTitle">
           <div class="trading-jarvis-launch-copy">
@@ -1758,7 +1766,7 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
-<script src="./radar-feeds.js?v=2"></script>
-<script src="./gold-radar.js?v=5"></script>
+<script src="./radar-feeds.js?v=3"></script>
+<script src="./gold-radar.js?v=6"></script>
 </body>
 </html>

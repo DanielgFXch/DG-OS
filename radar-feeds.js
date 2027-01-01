@@ -27,20 +27,27 @@
     }).map(([id])=>id);
     const age=now-Date.parse(quote?.at);
     const live=quote?.symbol===symbol&&quote.price>0&&Number.isFinite(quote.price)&&age>=-5000&&age<20000;
-    const bar=frames['5min']?.series?.at(-1);
+    const candidates=Object.entries(periods).map(([id,min])=>{
+      const b=frames[id]?.series?.at(-1);
+      return b&&{close:b.close,end:stamp(b)+min*60000,label:({5:'M5',15:'M15',60:'H1',240:'H4',1440:'D1'})[min]};
+    }).filter(b=>b&&b.end<=now&&Number.isFinite(b.close));
+    const bar=candidates.sort((a,b)=>b.end-a.end)[0];
     if(!bar)return null;
-    const at=live?Date.parse(quote.at):stamp(bar)+300000;
+    const at=live?Date.parse(quote.at):bar.end;
     return {symbol,price:live?quote.price:bar.close,barDate:day,weekBarDate:iso(week).slice(0,10),
-      candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,provider:symbol==='BTCUSD'?'Kraken':'Twelve Data'};
+      candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:symbol==='XAUUSD'?'Twelve Data':'Kraken'};
   }
-  function bitcoin(notify=()=>{}){
+  function kraken(notify=()=>{},symbol='BTCUSD'){
+    const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],SOLUSD:['SOLUSD'],LTCUSD:['LTCUSD','XLTCZUSD'],BCHUSD:['BCHUSD']}[symbol];
+    if(!keys)throw Error('Unbekannter Markt');
+    const pair=symbol.slice(0,-3)+'/USD';
     const errors={};
     const frames={},lastTry={},control=new AbortController();
     let socket,quote,stopped=false,next=0,lastMessage=0,backoff=2000;
     function connect(){
       lastMessage=Date.now();
       const s=socket=new WebSocket('wss://ws.kraken.com/v2');
-      s.onopen=()=>{if(socket===s)s.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:['BTC/USD'],snapshot:false}}))};
+      s.onopen=()=>{if(socket===s)s.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[pair],snapshot:false}}))};
       s.onmessage=({data})=>{
         if(stopped||socket!==s)return;
         lastMessage=Date.now();
@@ -49,8 +56,8 @@
           if(msg.channel!=='trade'||msg.type!=='update')return;
           for(const x of msg.data){
             const t=Date.parse(x.timestamp);
-            if(x.symbol!=='BTC/USD'||!Number.isFinite(t)||t>Date.now()+5000||t<=(quote?.time||0)||!Number.isFinite(x.price)||x.price<=0)continue;
-            quote={symbol:'BTCUSD',price:x.price,at:iso(t),time:t};backoff=2000;if(!frames["5min"])notify();
+            if(x.symbol!==pair||!Number.isFinite(t)||t>Date.now()+5000||t<=(quote?.time||0)||!Number.isFinite(x.price)||x.price<=0)continue;
+            quote={symbol,price:x.price,at:iso(t),time:t};backoff=2000;if(!frames["5min"])notify();
           }
         }catch{}
       };
@@ -61,7 +68,7 @@
       const last=frames[id]?.series.at(-1);
       if((last&&stamp(last)+duration===end)||now-(lastTry[id]||0)<30000)return;
       lastTry[id]=now;
-      const url='https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval='+min;
+      const url='https://api.kraken.com/0/public/OHLC?pair='+keys[0]+'&interval='+min;
       const request=new AbortController(),cancel=()=>request.abort();
       control.signal.addEventListener('abort',cancel,{once:true});
       const timer=setTimeout(cancel,12000);
@@ -71,17 +78,17 @@
         if(!r.ok)throw Error('HTTP '+r.status);
         body=await r.json();
       }finally{clearTimeout(timer);control.signal.removeEventListener('abort',cancel)}
-      const rows=body.result?.XXBTZUSD||body.result?.XBTUSD;
+      const rows=keys.map(k=>body.result?.[k]).find(Array.isArray);
       if(body.error?.length||!Array.isArray(rows))throw Error('API-Antwort ungültig');
       const series=[];
       for(const [sec,o,h,l,c] of rows){
         const t=Number(sec)*1000;
-        if(!Number.isFinite(t)||t+duration>now)continue;
+        if(!Number.isFinite(t)||t%duration!==0||t+duration>now)continue;
         const open=+o,high=+h,low=+l,close=+c;
         if(![open,high,low,close].every(x=>Number.isFinite(x)&&x>0)||low>Math.min(open,close)||high<Math.max(open,close))continue;
         series.push({datetime:iso(t).slice(0,id==='daily'?10:19).replace('T',' '),open,high,low,close});
       }
-      if(series.length<3)throw Error("Kerzen fehlen");
+      if(series.length<3||series.some((b,i)=>i&&stamp(b)<=stamp(series[i-1])))throw Error("Kerzen fehlen");
       delete errors[id];
       if(!stopped&&(!last||stamp(series.at(-1))>=stamp(last)))frames[id]={series:series.slice(id==='5min'?-600:-200)};
     }
@@ -98,17 +105,17 @@
       retry(){for(const id in errors)lastTry[id]=0},
       status(now){
         const live=quote&&now-quote.time<20000&&now-quote.time>=-5000;
-        return {quote:live?quote:null,count:Object.keys(frames).length,error:errors['5min']};
+        return {quote:live?quote:null,count:Object.keys(frames).length,error:Object.values(errors)[0]};
       },
       poll(now){
         if(stopped)return null;
         if(socket&&now-lastMessage>25000)socket.close();
         if(!socket&&now>=next)try{connect()}catch{next=now+30000}
         for(const [id,min] of Object.entries(periods))update(id,min,now);
-        return pack('BTCUSD',frames,quote,now);
+        return pack(symbol,frames,quote,now);
       },
       stop(){stopped=true;control.abort();socket?.close();socket=null;quote=null}
     };
   }
-  globalThis.DGRadarFeeds={pack,bitcoin};
+  globalThis.DGRadarFeeds={pack,kraken,bitcoin:kraken};
 })();

@@ -42,7 +42,24 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
 @media(max-width:1050px){#grContext .grChecks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#grContext .grChecks{grid-template-columns:1fr}#grContext .grChecks>div{padding:7px 10px}}
 
-#goldRadar #grAsset{font:600 15px system-ui;background:#102d50;color:#e3f5ff;border:1px solid #4785be;border-radius:10px;padding:9px;max-width:100%;margin-bottom:5px;cursor:pointer}
-#goldRadar #grAsset:focus-visible{outline:2px solid #77e7ff}
-#tradingWorkspace[data-asset=BTCUSD] :is(.trading-command-top,#grTools,#tradingAdvanced,#grAsk,#grConnect){display:none!important}
+#tradingWorkspace[data-asset]:not([data-asset=XAUUSD]) :is(.trading-command-top,#grTools,#tradingAdvanced,#grAsk,#grConnect){display:none!important}
 #goldRadar #grTick{font-size:13px;margin:4px 0}
+
+#goldRadar .grDesk{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;align-items:start}
+#goldRadar .grRail{min-width:0;background:#081a31;border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+#goldRadar .grRail>strong{display:block;padding:12px 13px;color:#aedbff;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+#grWatch{max-height:296px;overflow:auto;scrollbar-width:thin;scrollbar-color:#426490 transparent;overscroll-behavior:contain}
+#goldRadar #grWatch button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-top:1px solid #193351;border-radius:0;padding:10px 12px;text-align:left;white-space:nowrap;box-shadow:none}
+#goldRadar #grWatch button:hover{background:#142f50}
+#goldRadar #grWatch button[aria-pressed=true]{background:#123b69;color:white;box-shadow:inset 3px 0 #6acfff}
+#grWatch button:focus-visible{outline:2px solid #86dcff;outline-offset:-3px}
+#grWatch i{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font:700 15px system-ui;color:white}
+#goldRadar #grWatch small{display:block;font-size:11px;font-weight:400;margin-top:2px}
+#goldRadar .grBoard{min-width:0}
+@media(max-width:1160px){
+#goldRadar .grDesk{grid-template-columns:minmax(0,1fr);gap:12px}
+#goldRadar .grRail>strong{padding:7px 12px;font-size:10px}
+#grWatch{display:flex;scroll-snap-type:x proximity}
+#goldRadar #grWatch button{flex:0 0 auto;width:auto;scroll-snap-align:start;border-right:1px solid var(--edge);padding:8px 12px}
+#goldRadar #grWatch button[aria-pressed=true]{box-shadow:inset 0 -3px #6acfff}
+}

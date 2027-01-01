@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
+<link rel="stylesheet" href="./gold-radar.css?v=1">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -938,7 +939,18 @@
           </div>
         </div>
 
-        <section class="trading-jarvis-launch" id="tradingJarvisLaunch" aria-labelledby="tradingJarvisLaunchTitle">
+        <section id="goldRadar" aria-label="Gold Marktübersicht">
+<header><div><small>XAUUSD · GOLD</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
+<nav><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
+<div class="grGrid">
+<section><h3>Liquidity Radar</h3><table><thead><tr><th>Zeitraum</th><th>High</th><th>Low</th></tr></thead><tbody id="grRows"></tbody></table>
+<small>Swept = Ausbruch und M5-Schluss zurück. Ungeprüft = Verlauf unvollständig.</small></section>
+<div><section><h3>Fair Value Gaps</h3><div class="grGroup"><span>TF</span><span class="mint">Bullish</span><span class="pink">Bearish</span></div><div id="grZones"></div>
+<small>Nächste offene Zone je Richtung, sonst gefüllte Zone. Nur abgeschlossene Kerzen für die Bildung.</small></section>
+<section><h3>Letzte Ereignisse · CH</h3><div id="grLog"></div></section></div>
+</div></section>
+<details id="grTools"><summary>Session, TradingView &amp; weitere Analysen</summary>
+<section class="trading-jarvis-launch" id="tradingJarvisLaunch" aria-labelledby="tradingJarvisLaunchTitle">
           <div class="trading-jarvis-launch-copy">
             <span class="trading-jarvis-launch-kicker">JARVIS · XAUUSD PER STIMME &amp; TEXT</span>
             <h3 id="tradingJarvisLaunchTitle">Frag Jarvis direkt zu Gold</h3>
@@ -1237,6 +1249,7 @@
           </div>
         </section>
 
+        </details>
         <details id="tradingAdvanced" class="trading-advanced">
           <summary><span>Erweiterte Analyse &amp; Technik</span><small>Trading Brain · Live-Daten · Engines · Assistant</small><b aria-hidden="true">⌄</b></summary>
           <div class="trading-advanced-body">
@@ -1608,7 +1621,7 @@
     </div>
           </div>
         </details>
-
+      </section>
     </details>
     <footer class="app-footer">DG OS <span id="appVersion">v0.0.0</span> · <a href="https://github.com/DanielgFXch/DG-OS/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
   </main>
@@ -1744,5 +1757,6 @@
   <script src="./jarvis-reference-ui.js?v=1"></script>
   <script src="./health-cinematic-v2.js?v=2"></script>
   <script src="./health-dock-date.js?v=1"></script>
+<script src="./gold-radar.js?v=1"></script>
 </body>
 </html>

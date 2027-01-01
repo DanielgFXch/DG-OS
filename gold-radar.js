@@ -1,12 +1,12 @@
 (() => {
   const el=id=>document.getElementById(id), root=el('goldRadar'), ws=el('tradingWorkspace');
   if(!root || !ws)return;
-  const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
+  const fmt=n=>Number.isFinite(n)?n.toFixed(['EURUSD','GBPUSD'].includes(active)?5:active==='XAGUSD'?3:2):'—';
   const clock=(ms,date=false)=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',...(date?{day:'2-digit',month:'2-digit',year:'numeric'}:{}),hour:'2-digit',minute:'2-digit'}).format(ms);
   const time=b=>Date.parse(b.datetime.replace(' ','T').replace(/Z?$/,'Z'));
   const valid=b=>Number.isFinite(b?.high)&&Number.isFinite(b.low)&&Number.isFinite(b.close)&&b.low<=b.close&&b.close<=b.high;
   const node=(tag,str,cls='')=>Object.assign(document.createElement(tag),{textContent:str,className:cls});
-  let data, busy=false, loaded=0, cryptoFeed=null, active='XAUUSD', previous='', retry=0;
+  let data, busy=false, loaded=0, marketFeed=null, active='XAUUSD', previous='', retry=0;
   function render(d){
     const at=Date.parse(d.updatedAt), day=d.barDate, price=d.price;
     if(!Number.isFinite(at)||!Number.isFinite(price)||!day||!d.candlesByTimeframe||d.symbol?.replace('/','')!==active)throw Error();
@@ -16,7 +16,7 @@
     el('grPrice').textContent=fmt(price);
     const source=d.live?'Livekurs · '+d.provider:d.provider?d.interval+'-Schluss · '+d.provider+' · kein Livekurs':'Snapshot · kein Livekurs';
     el('grTime').textContent=source+' · '+stamp+' CH';
-    el('grTick').textContent=d.missing?.length?'Kerzen fehlen oder verspätet · '+d.missing.join(', '):d.live?'Kerzen aktuell · nur Beobachtung':d.provider?'Warte auf aktuellen Kurs · kein Live-Signal':'';
+    el('grTick').textContent=d.missing?.length?'Kerzen fehlen oder verspätet · '+d.missing.join(', '):d.live?'Kerzen aktuell · nur Beobachtung':d.provider?d.provider==='Twelve Data'?'Abgeschlossene Kerzen · kein Live-Signal':'Warte auf aktuellen Kurs · kein Live-Signal':'';
     const notes=[],near=[];
     const rows=el('grRows');rows.replaceChildren();
     const previous=(id,date)=>seq(id).filter(b=>b.datetime.slice(0,10)<date).at(-1);
@@ -45,7 +45,7 @@
     line('Vorwoche',previous('weekly',d.weekBarDate),Date.parse(d.weekBarDate+'T00:00:00Z'));
     const today=m.filter(b=>time(b)>=base);
     const complete=today.length&&time(today[0])===base&&at-time(today.at(-1))<600000&&today.every((b,i)=>time(b)===base+i*300000);
-    line('Heute',complete?{high:Math.max(...today.map(b=>b.high)),low:Math.min(...today.map(b=>b.low))}:seq('daily').find(b=>b.datetime===day),Infinity,complete?'M5 · abgeschlossen':d.provider==='Kraken'?'M5 ausstehend':'Tageskerze');
+    line('Heute',complete?{high:Math.max(...today.map(b=>b.high)),low:Math.min(...today.map(b=>b.low))}:seq('daily').find(b=>b.datetime===day),Infinity,complete?'M5 · abgeschlossen':d.provider?'M5 ausstehend':'Tageskerze');
     const hour=3600000;
     for(const [id,label,begin,end] of [['asia','Asia',0,8],['london','London',8,16],['ny','New York',13,21]]){
       const start=base+begin*hour,finish=base+end*hour;
@@ -112,7 +112,7 @@
     const inside=near.filter(z=>z.dist===0);
     const conflict=inside.some(z=>z.bull!==closest.bull);
     const title=d.missing?.length?'Teilansicht · Bestätigung ausstehend':!closest?'Keine offene H1- oder H4-Zone':conflict?'Überlappende Gegenzonen':inside.length?'Kurs in der Zone':'Kurs ausserhalb der Zonen';
-    context.append(node('strong','JARVIS · '+title),node('small','H1 / H4 · '+source+' · '+stamp+' CH'));
+    context.append(node('strong','JARVIS · '+title),node('small',' · H1 / H4'));
     const panels=node('div','','grChecks');
     function card(label,result,detail,tone=''){
       const box=node('div','');box.append(node('small',label),node('b',result,tone),node('small',detail));panels.append(box);
@@ -135,7 +135,7 @@
       card(label,matches?(min===15?'Engulfing bestätigt':'Engulfing erkannt'):min===15?'Nicht bestätigt':'Kein passender Hinweis',
         clock(time(b)+span)+' CH · '+result+(why==='Muster fehlt'?'':' · '+why),matches?'mint':'');
     }
-    context.append(panels,node('small','Geprüft wird die letzte abgeschlossene Kerze je Zeitraum an der nächsten Zone. BOS und CHOCH sind hier nicht ausgewertet.'));
+    context.append(panels);
     const log=el('grLog');log.replaceChildren();
     for(const [t,label,v] of events.sort((a,b)=>b[0]-a[0]).slice(0,5)){
       const row=node('div','');row.append(node('time',clock(t,true).replace(/\.\d{4}/,'')),node('span',label),node('b',v));log.append(row);
@@ -143,7 +143,7 @@
     if(!log.children.length)log.textContent='Keine bestätigten Ereignisse im Datenausschnitt.';
   }
   const buttons=Array.from(el('grWatch').children);
-  const pair=()=>active.slice(0,-3)+'/USD';
+  const pair=()=>active.endsWith('USD')?active.slice(0,-3)+'/USD':active;
   const tf=id=>({'5min':'M5','15min':'M15','1h':'H1','4h':'H4',daily:'D1'})[id];
   function show(d){
     const key=[active,d.interval,d.price,d.updatedAt,d.live,d.missing?.join(',')].join('|');
@@ -169,23 +169,36 @@
     }catch{if(active==='XAUUSD'&&!data&&!previous)clear('Gold-Daten nicht verfügbar')}
     finally{busy=false;if(active==='XAUUSD')tick()}
   }
+  const isCrypto=()=>['BTCUSD','ETHUSD'].includes(active);
+  const getKey=()=>el('grKey').value.trim()||el('tdKey')?.value?.trim()||'';
   function tick(){
     const now=Date.now(), feeds=globalThis.DGRadarFeeds;
     if(!ws.open||document.hidden||document.body.dataset.dgosRoute&&document.body.dataset.dgosRoute!=='trading'){
-      cryptoFeed?.stop();cryptoFeed=null;return;
+      marketFeed?.stop();marketFeed=null;return;
     }
     if(active!=='XAUUSD'){
-      if(!cryptoFeed){clear('Kraken · Verbinde '+pair()+' …');cryptoFeed=feeds.kraken(tick,active);retry=now+13000}
-      const d=cryptoFeed.poll(now);
+      const crypto=isCrypto(),provider=crypto?'Kraken':'Twelve Data';
+      if(!marketFeed){
+        if(!crypto&&!getKey()){
+          clear('Twelve Data · API-Key fehlt');
+          el('grKeyBox').hidden=false;
+          el('grContext').textContent='Für '+pair()+' den Key eingeben oder den Chart in TradingView öffnen.';
+          return;
+        }
+        clear(provider+' · Verbinde '+pair()+' …');
+        marketFeed=crypto?feeds.kraken(tick,active):feeds.twelve(tick,active,getKey());retry=now+16000;
+      }
+      if(!crypto)el('grKeyBox').hidden=!marketFeed.status(now).error;
+      const d=marketFeed.poll(now);
       if(d){
         show(d);
-        const {error}=cryptoFeed.status(now);
+        const {error}=marketFeed.status(now);
         if(d.missing.length)el('grTick').textContent=(5-d.missing.length)+'/5 aktuell · Ausstehend: '+d.missing.map(tf).join(', ')+(error?' · '+error:'')+' · automatischer Neuversuch';
       }
       else{
-        const {quote,count,error}=cryptoFeed.status(now);
+        const {quote,count,error}=marketFeed.status(now);
         el('grPrice').textContent=quote?fmt(quote.price):'—';
-        el('grTime').textContent=quote?'Livekurs · Kraken · '+clock(quote.time,true)+' CH':'Kraken · Warte auf '+pair()+'-Kurs';
+        el('grTime').textContent=quote?'Livekurs · Kraken · '+clock(quote.time,true)+' CH':provider+' · '+pair()+' · Kerzenabruf';
         el('grTick').textContent=count+'/5 Zeiträume geladen · '+(error?error+' · automatischer Neuversuch':now>=retry?'M5 ausstehend · automatischer Neuversuch':'Kerzen werden geladen …');
         el('grContext').textContent='JARVIS · Analyse wartet auf abgeschlossene Kerzen';
       }
@@ -204,21 +217,24 @@
     if(now-loaded>240000&&now>=retry)baseline();
   }
   function select(symbol='XAUUSD'){
-    cryptoFeed?.stop();cryptoFeed=null;retry=0;
+    marketFeed?.stop();marketFeed=null;retry=0;
     active=symbol;
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.symbol===active));
     el('grAsset').textContent=pair()+' · '+buttons.find(b=>b.dataset.symbol===active).dataset.name;
     ws.dataset.asset=active;
+    el('grKeyBox').hidden=true;
+    el('grChart').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(buttons.find(b=>b.dataset.symbol===active).dataset.chart);
     el('grConnect').hidden=el('grAsk').hidden=active!=='XAUUSD';
-    clear(active!=='XAUUSD'?'Kraken · '+pair()+' wird verbunden …':'Twelve Data · XAU/USD wird geladen …');
+    clear((isCrypto()?'Kraken':'Twelve Data')+' · '+pair()+' wird geladen …');
     tick();
   }
   for(const b of buttons)b.onclick=()=>{if(active!==b.dataset.symbol)select(b.dataset.symbol)};
-  el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){cryptoFeed?.retry();tick()}else{baseline();tick()}};
+  el('grLoad').onclick=()=>{if(!isCrypto()&&active!=='XAUUSD')select(active)};
+  el('grRefresh').onclick=()=>{if(active!=='XAUUSD'){marketFeed?.retry();tick()}else{baseline();tick()}};
   el('grConnect').onclick=()=>{el('tradingAdvanced').open=true;el('tradingSetupLive').click()};
   el('grAsk').onclick=()=>{el('grTools').open=true;el('tradingAskJarvis').click()};
   ws.addEventListener('toggle',tick);document.addEventListener('visibilitychange',tick);
   window.addEventListener('hashchange',tick);
-  window.addEventListener('pagehide',()=>{cryptoFeed?.stop();cryptoFeed=null});
+  window.addEventListener('pagehide',()=>{marketFeed?.stop();marketFeed=null});
   setInterval(tick,2000);select();
 })();

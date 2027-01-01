@@ -35,10 +35,10 @@
     if(!bar)return null;
     const at=live?Date.parse(quote.at):bar.end;
     return {symbol,price:live?quote.price:bar.close,barDate:day,weekBarDate:iso(week).slice(0,10),
-      candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:symbol==='XAUUSD'?'Twelve Data':'Kraken'};
+      candlesByTimeframe,sessions,updatedAt:iso(at),live,missing,interval:bar.label,provider:['BTCUSD','ETHUSD'].includes(symbol)?'Kraken':'Twelve Data'};
   }
   function kraken(notify=()=>{},symbol='BTCUSD'){
-    const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD'],SOLUSD:['SOLUSD'],LTCUSD:['LTCUSD','XLTCZUSD'],BCHUSD:['BCHUSD']}[symbol];
+    const keys={BTCUSD:['XBTUSD','XXBTZUSD','BTCUSD'],ETHUSD:['ETHUSD','XETHZUSD']}[symbol];
     if(!keys)throw Error('Unbekannter Markt');
     const pair=symbol.slice(0,-3)+'/USD';
     const errors={};
@@ -117,5 +117,54 @@
       stop(){stopped=true;control.abort();socket?.close();socket=null;quote=null}
     };
   }
-  globalThis.DGRadarFeeds={pack,kraken,bitcoin:kraken};
+  // Build higher intervals only from contiguous, closed UTC candles.
+  function aggregate(series,minutes){
+    const bars=[],size=minutes/5;
+    for(let i=0;i+size<=series.length;i++){
+      const start=stamp(series[i]);
+      if(start%(minutes*60000))continue;
+      const bucket=series.slice(i,i+size);
+      if(!bucket.every((b,j)=>stamp(b)===start+j*300000))continue;
+      bars.push({...bucket[0],close:bucket.at(-1).close,high:Math.max(...bucket.map(b=>b.high)),low:Math.min(...bucket.map(b=>b.low))});
+      i+=size-1;
+    }
+    return {series:bars.slice(-200)};
+  }
+  function twelve(notify,symbol,key){
+    const id={XAGUSD:'XAG/USD',EURUSD:'EUR/USD',GBPUSD:'GBP/USD',NAS100:'NDX',SP500:'SPX'}[symbol];
+    if(!id||!key)throw Error('Zugang fehlt');
+    const frames={},errors={},next={},pending=new Map();
+    let stopped=false;
+    async function load(tf,now){
+      if(pending.has(tf)||next[tf]>now)return;
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+      pending.set(tf,controller);
+      const daily=tf==='daily',span=daily?86400000:300000;
+      try{
+        const params=new URLSearchParams({symbol:id,interval:daily?'1day':'5min',outputsize:daily?'45':'4600',timezone:'UTC',apikey:key});
+        if(!id.includes('/'))params.set('type','Index');
+        const response=await fetch('https://api.twelvedata.com/time_series?'+params,{signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+        if(!response.ok)throw Error();
+        const {meta,values}=await response.json();
+        if(meta?.symbol!==id||meta.interval!==(daily?'1day':'5min')||(!id.includes('/')&&!/^index$/i.test(meta.type))||!Array.isArray(values))throw Error();
+        const series=values.map(b=>({datetime:b.datetime,open:+b.open,high:+b.high,low:+b.low,close:+b.close}))
+          .filter(b=>typeof b.datetime==='string'&&stamp(b)+span<=now&&[b.open,b.high,b.low,b.close].every(v=>Number.isFinite(v)&&v>0)&&b.high>=Math.max(b.open,b.close)&&b.low<=Math.min(b.open,b.close))
+          .sort((a,b)=>stamp(a)-stamp(b));
+        if(series.length<3||series.some((b,i)=>i&&stamp(b)===stamp(series[i-1])))throw Error();
+        if(stopped)return;
+        frames[tf]={series:series.slice(-1600)};
+        if(!daily)for(const t of ['15min','1h','4h'])frames[t]=aggregate(series,periods[t]);
+        delete errors[tf];
+        next[tf]=(Math.floor(now/span)+1)*span+8000;
+      }catch{errors[tf]='Daten fehlen · Symbol, Tarif oder API-Key prüfen';next[tf]=now+300000}
+      finally{clearTimeout(timer);pending.delete(tf);if(!stopped)notify()}
+    }
+    return {
+      poll(now){if(stopped)return null;load('5min',now);load('daily',now);return pack(symbol,frames,null,now)},
+      status(){return {count:Object.keys(frames).length,error:Object.values(errors)[0]}},
+      retry(){next.daily=next['5min']=0},
+      stop(){stopped=true;pending.forEach(c=>c.abort())}
+    };
+  }
+  globalThis.DGRadarFeeds={pack,kraken,twelve,bitcoin:kraken};
 })();

@@ -1,3 +1,10 @@
+# v0.76.0 — Gründe, Gegenargumente und offene Schritte
+
+Die Trading-Karte erklärt die Strukturrichtung, belegte Sweeps und
+Divergenzen sowie bereits berührte Ziele und mögliche Gegenzonen.
+Die nächsten Prüfschritte berücksichtigen aktivierte Engulfing-Zeitrahmen.
+Der Zeitverlauf bleibt aufklappbar. Die Entry- und Push-Regeln bleiben gleich.
+
 # v0.75.0 — Trend und Ablauf
 
 Die Trading-Karte zeigt BUY in Grün und SELL in Rot als Strukturrichtung.

@@ -36,3 +36,26 @@ assert.equal(verdict(current(),{direction:1}).tone,'buy');
 m.pop();
 assert.equal(verdict(current(),view).tone,'wait');
 console.log('PASS direction, no entry, target timing, divergence, missing data');
+const {interpret}=DGRadarStory;
+const prefs={watch:true,m5:true,m15:false};
+const context={...view,candidate:'H4 Rücklauf',counterZone:'H1 Unterstützung'};
+const spent=interpret(done,context,prefs);
+assert.match(spent.why.join(' '),/Bärische Divergenz.*ETHUSD/);
+assert.deepEqual(spent.against,[done.story.explanation,context.counterZone]);
+assert.match(spent.next.join(' '),/neues offenes Ziel.*H4 Rücklauf.*M5/);
+assert.doesNotMatch(spent.next.join(' '),/M15/);
+assert.match(interpret(done,context,{...prefs,m5:false}).next.join(' '),/ausgeschaltet/);
+const checked=interpret({...sell,rank:0},{...context,review:true,intact:true,confirmation:'M5',pairChecked:true,hasTarget:true,missing:[]},prefs);
+assert.match(checked.why.join(' '),/M5-Engulfing/);
+assert.deepEqual(checked.next,['Risiko und Nachrichten manuell prüfen.']);
+for(const state of [{...context,historical:true},{...context,opposed:true},{...context,conflict:true,pairConflict:true},null]){
+  const blocked=interpret(done,state,prefs);
+  assert.equal(blocked.result.tone,'wait');
+  assert.ok(!blocked.next.includes(context.candidate));
+}
+assert.equal(interpret(null,context,prefs).result.tone,'wait');
+assert.match(interpret(null,context,{watch:false}).why[0],/ausgeschaltet/);
+const buy=interpret({...sell,story:{side:1,sweep:'Low'}},{direction:1,frame:'H4'},{watch:true,m15:true});
+assert.match(buy.next.join(' '),/Bullisches Engulfing.*M15/);
+assert.equal(buy.result.tone,'buy');
+console.log('PASS evidence, conflicts, confirmation, zone and preference handling');

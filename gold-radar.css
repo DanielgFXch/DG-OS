@@ -223,7 +223,6 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
 #grFocus .grFocusHead{justify-content:space-between}
 #goldRadar #grFocus small{font:11px/1.45 system-ui;color:#adc5de}
 #goldRadar #grFocus p{margin:0;font:inherit;color:#c1d9ed}
-#grFocus .grFocusNext{font-weight:600;color:#f3faff}
 #goldRadar #grFocus button{padding:8px 12px;min-height:38px;font-size:12px;color:#bdeaff;background:#103357;border:1px solid #42658a;border-radius:9px;white-space:normal}
 #grBrief{scroll-margin-top:180px}
 
@@ -233,8 +232,6 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
 #goldRadar #grPrice{font-size:clamp(21px,5vw,27px);margin:0;line-height:1.2}
 #goldRadar #grTime{grid-column:1/-1;font-size:12px;line-height:1.4}
 #goldRadar #grFocus{border-radius:12px;border-left-width:2px;margin:0;padding:14px;gap:8px;font-size:14px}
-#goldRadar #grFocus .grFocusNext{border-top:1px solid #36536e;padding-top:9px}
-#goldRadar #grFocus .grFocusNext:before{content:"Als Nächstes";display:block;color:#86dafa;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
 #goldRadar #grFocus .grFocusLinks button{background:transparent;padding:5px 9px;font-size:12px;min-height:36px}
 #goldRadar .grPrimary>nav{display:flex;gap:6px;margin:10px 0 14px;text-align:center}
 #goldRadar .grPrimary>nav :is(button,a){flex:1;min-width:0;font:600 12px/1.2 system-ui!important;padding:5px 2px!important;min-height:40px;display:grid;place-items:center;box-sizing:border-box}
@@ -272,3 +269,13 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
 #grFocus .grTimeline{list-style:none;margin:3px 0 0;padding:0;border-top:1px solid #36536e}
 #grFocus .grTimeline li{display:grid;grid-template-columns:48px 1fr;gap:6px;padding-top:7px}
 #goldRadar #grFocus .grTimeline time{font:600 12px/1.6 system-ui;color:#8ad9ff}
+#grFocus .grReasons{border-top:1px solid #304f68;padding-top:8px}
+#grFocus .grReasons b{font:700 12px/1.4 system-ui;letter-spacing:.02em;color:#93dfff}
+#grFocus .grAgainst b{color:#ffcf87}
+#grFocus .grReasons ul{padding:0;margin:0;list-style:none}
+#grFocus .grReasons li{display:flex;gap:8px;margin-top:4px;line-height:1.38}
+#grFocus .grReasons li:before{content:'•';color:#9adfff;font-weight:bold;flex:0 0 9px}
+#grFocus .grAgainst li:before{content:'!';color:#ffcf87}
+#grFocus .grWait li:before{content:'›'}
+#grFocus .grWait li{color:#f1f7ff;font-weight:500}
+#grFocus .grHistory summary{cursor:pointer;color:#9ddaff;padding:6px 0;font:600 12px system-ui}

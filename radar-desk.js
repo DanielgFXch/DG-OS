@@ -62,33 +62,41 @@
     const header=make('div','');
     header.className='grFocusHead';
     header.append(make('b',selected+' · JARVIS'),make('small',fmt(start)+' CH'));
-    focus.replaceChildren(header);
+
     const paused=!prefs(selected).watch;
     const view=structure?.period===Math.floor(start/five)?structure:null;
-    const result=DGRadarStory.verdict(pick,view);
+    const {result,why,against,next}=DGRadarStory.interpret(pick,view,prefs(selected));
+    const expanded=focus.querySelector('details.grHistory[open]')?.dataset.market===selected;
+    focus.replaceChildren(header);
     const decision=make('div','');decision.className='grDecision';
     const bias=make('strong',result.label);bias.dataset.tone=result.tone;
     decision.append(bias,make('b',paused?'Überwachung aus':!pick?'Kerzen fehlen':result.status));
     focus.append(decision);
-    if(result.frame)focus.append(make('p',result.frame+(result.tone==='buy'?' aufwärts':' abwärts')+' · Trend, keine Entry-Freigabe'));
+    function group(title,items,tone){
+      if(!items.length)return;
+      const block=make('div','');block.className='grReasons '+tone;
+      block.append(make('b',title));
+      const list=make('ul','');
+      for(const item of items)list.append(make('li',item));
+      block.append(list);focus.append(block);
+    }
+    group(result.frame?'Warum '+result.label.slice(2)+'?':'Was ist passiert?',why,'grWhy');
+    group('Was spricht dagegen?',against,'grAgainst');
+    group(result.status==='Setup prüfen'?'Noch prüfen':'Worauf warten?',next,'grWait');
+    if(result.frame&&pick?.target)focus.append(make('p','Session-Ziel · '+pick.target+' · Ungültig bei '+pick.invalid));
     const story=pick?.story;
     if(story){
+      const details=make('details','');details.className='grHistory';details.dataset.market=selected;
+      details.open=expanded;
+      details.append(make('summary','Zeitverlauf · '+story.events.length+' Kerzenschlüsse (CH)'));
       const timeline=make('ol','');timeline.setAttribute('aria-label','Kerzenschlüsse in Schweizer Zeit');timeline.className='grTimeline';
       for(const e of story.events){
         const item=make('li','');
         item.append(make('time',e.clock),make('span',e.text));
         timeline.append(item);
       }
-      focus.append(timeline);
-      if(pick.rank===3)focus.append(make('p',pick.reason));
-    }else if(pick)focus.append(make('p',pick.reason));
-    let next=pick?.next||(paused?'Unter „Märkte & Muster“ aktivieren.':
-      'M5 oder M15 fehlen oder sind veraltet. Keine aktuelle Richtung ableitbar.');
-    if(story?.spent&&pick.rank!==3)next=story.explanation+' Auf einen neuen Sweep mit Rückkehr warten.';
-    else if(result.tone==='wait'&&pick&&pick.rank<=1)next='Erst die Richtung und mögliche Gegenbewegungen klären. '+next;
-    const step=make('div',next);step.className='grFocusNext';focus.append(step);
-    if(pick?.target)focus.append(make('p','Ziel · '+pick.target+' · Ungültig bei '+pick.invalid));
-    if(pick&&view?.zone)focus.append(make('p',view.zone));
+      details.append(timeline);focus.append(details);
+    }
     const links=make('div','');links.className='grFocusLinks';
     const partner=session.partner(selected);
     for(const symbol of new Set([partner,best?.rank<=4?best.symbol:null])){
@@ -111,7 +119,7 @@
     }
     el('grCoverage').textContent=available.length+'/'+rows.length+' aktuell';
     el('grGaps').textContent=gaps.length?'M5/M15 ungeprüft · '+gaps.join(', '):'';
-    if(!result.frame)focus.append(make('small','Nur Beobachtung · keine Entry-Freigabe'));
+    focus.append(make('small','Trendbeobachtung · keine Entry-Freigabe'));
   }
   function paintFocus(rows,start){
     const available=rows.filter(r=>r.focus.rank<6);

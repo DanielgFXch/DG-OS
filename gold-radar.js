@@ -619,9 +619,18 @@
     const invalid=historical?'Kein aktuelles Szenario.':plan.intact?
       'M5-Schluss '+(sweep.bull?'bei oder unter ':'bei oder über ')+fmt(sweep.level)+' hebt die Sweep-Rückkehr auf. Kein Stop-Loss.':
       plan.aligned?'Rückkehr verloren oder Verlauf unvollständig.':'Ohne passenden Sweep kein belastbares Level.';
+    const inPath=z=>direction>0?z.hi>=d.price:z.lo<=d.price;
+    const candidate=direction&&near.find(z=>z.bull===(direction>0)&&
+      (direction>0?z.lo<=d.price:z.hi>=d.price));
+    const counter=direction&&near.find(z=>z.bull!==(direction>0)&&inPath(z));
+    const range=z=>z.label+'-FVG '+fmt(z.lo)+' – '+fmt(z.hi);
     brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests,
       view:{direction,frame,historical,opposed,conflict:!!(conflict||plan.mixed||plan.against),review:!!plan.review,
-        zone:zone&&!historical?level:null,period:Math.floor(at/300000)}});
+        pairChecked,pairConflict:plan.mixed||plan.against,zoneConflict:conflict,
+        intact:plan.intact,confirmation:pattern?confirmed:null,missing,hasTarget:!!target,
+        candidate:candidate?(candidate.dist===0?'Reaktion in der ':'Rücklauf zur ')+range(candidate)+' prüfen.':null,
+        counterZone:counter?range(counter)+(counter.bull?' könnte den Rückgang abfangen.':' könnte den Anstieg bremsen.'):null,
+        period:Math.floor(at/300000)}});
 
     const bodyBox=node('div','','grInsight grM5Body');
     const fresh=historical||Math.floor(at/300000)===Math.floor(Date.now()/300000);

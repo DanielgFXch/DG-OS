@@ -30,8 +30,10 @@
     add(s.at,name+' gesweept. M5 schloss '+(s.upper?'darunter':'darüber')+'.');
     if(!s.target&&hit)add(stamp(hit)+five,s.name+(s.upper?' Low ':' High ')+fmt(opposite)+' berührt.');
     const pair=report?.end===Math.floor(now/900000)*900000&&report.levels.find(l=>l.name===s.name&&l.upper===s.upper&&l.own.level===s.level);
+    let divergence=null;
     if(pair?.solo==='own'&&report.end>=s.at){
       const peer=DGRadarSession.partner(symbol);
+      divergence=(s.upper?'Bärische':'Bullische')+' Divergenz · '+peer+' hielt '+fmt(pair.peer.level)+' bis '+ch.format(report.end)+' CH.';
       add(report.end,peer+' hielt '+(s.upper?'sein Hoch':'sein Tief')+' bei '+fmt(pair.peer.level)+' bis zum M15-Schluss.');
     }
     if(rank===3&&levels.some(l=>l.upper!==s.upper)){
@@ -41,7 +43,8 @@
     const before=hit&&cross&&stamp(hit)<stamp(cross);
     const explanation=before?s.name+(s.upper?' Low':' High')+' war schon vor dem Sweep berührt.':'Das Gegenziel wurde bereits berührt.';
     events.sort((a,b)=>a.at-b.at);
-    return {side:s.upper?-1:1,spent:!s.target,explanation,events:events.map(e=>({...e,clock:(e.at<base?'Gestern ':'')+ch.format(e.at)}))};
+    const sweep=name+' gesweept. M5 schloss um '+ch.format(s.at)+(s.upper?' darunter.':' darüber.');
+    return {sweep,divergence,side:s.upper?-1:1,spent:!s.target,explanation,events:events.map(e=>({...e,clock:(e.at<base?'Gestern ':'')+ch.format(e.at)}))};
   }
   function verdict(pick,view){
     const wait={label:'WARTEN',tone:'wait',status:'Kein Entry'};
@@ -55,5 +58,62 @@
     return {label:direction>0?'↑ BUY':'↓ SELL',tone:direction>0?'buy':'sell',frame,
       status:story?.spent?'WARTEN · Ziel berührt':confirmed?'Setup prüfen':'WARTEN · Setup offen'};
   }
-  globalThis.DGRadarStory={describe,verdict};
+  // Explain the existing decision. No scoring, new confirmations or order logic.
+  function interpret(pick,view,prefs){
+    const result=verdict(pick,view),story=pick?.story;
+    const why=[],against=[],next=[];
+    const summary={result,why,against,next};
+    if(!prefs.watch){
+      why.push('Überwachung ausgeschaltet.');
+      next.push('Unter „Märkte & Muster“ aktivieren.');
+      return summary;
+    }
+    if(!pick||pick.rank===6){
+      why.push('M5 oder M15 fehlen oder sind veraltet.');
+      next.push('Aktuelle Kerzen abwarten. Ein Kurs allein belegt keinen Sweep.');
+      return summary;
+    }
+    if(!view||view.historical){
+      why.push(view?.historical?'Nur historischer Kontext.':'Aktuelle Trendprüfung fehlt.');
+      if(story)why.push(story.sweep);
+      else why.push(pick.reason);
+      next.push('Kurs und Struktur aktualisieren. Keine aktuelle Richtung ableitbar.');
+      return summary;
+    }
+    const buy=view.direction>0;
+    if(view.opposed)against.push('D1 und H4 zeigen in verschiedene Richtungen.');
+    else if(view.direction)why.push(view.frame+(buy?' aufwärts.':' abwärts.'));
+    else why.push('D1 und H4 liefern keine klare Richtung.');
+    if(story){
+      const list=view.direction&&story.side!==view.direction?against:why;
+      list.push(story.sweep);
+      if(story.divergence)list.push(story.divergence);
+      if(story.spent)against.push(story.explanation);
+    }else if(pick.rank!==3)why.push(pick.reason);
+    if(pick.rank===3)against.push(pick.reason);
+    if(view.pairConflict)against.push('Die Paar-Sweeps widersprechen der Richtung.');
+    if(view.zoneConflict)against.push('Bullische und bärische Zonen überlappen am Kurs.');
+    if(view.counterZone)against.push(view.counterZone);
+    if(result.tone==='wait'){
+      next.push('Erst eine klare Struktur und einen dazu passenden Sweep mit Rückkehr abwarten.');
+      if(!story&&pick.rank!==3)next.push(pick.next);
+      return summary;
+    }
+    if(story?.spent)next.push('Neuen Sweep mit Rückkehr und ein neues offenes Ziel abwarten.');
+    else if(!story)next.push(pick.next);
+    else if(!view.intact)next.push('Die Rückkehr ist im Detailcheck nicht gesichert. Erneut prüfen.');
+    if(story&&!story.spent&&view.intact&&view.confirmation&&pick.rank===0){
+      why.push(view.confirmation+'-Engulfing an der passenden FVG bestätigt.');
+      if(!view.pairChecked)next.push('M15-Paarvergleich fehlt.');
+      if(!view.hasTarget)next.push('Offenes Ziel prüfen.');
+      if(view.missing.length)next.push('Fehlende Zeitrahmen prüfen · '+view.missing.join(', '));
+      next.push('Risiko und Nachrichten manuell prüfen.');
+    }else{
+      next.push(view.candidate||'Eine passende H1- oder H4-Zone ist noch offen.');
+      const tf=prefs.m5&&prefs.m15?'M5 oder M15':prefs.m5?'M5':prefs.m15?'M15':'';
+      next.push(tf?(buy?'Bullisches':'Bärisches')+' Engulfing am Level abwarten ('+tf+').':'Engulfing-Prüfung ausgeschaltet.');
+    }
+    return summary;
+  }
+  globalThis.DGRadarStory={describe,verdict,interpret};
 })();

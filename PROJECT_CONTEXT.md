@@ -283,3 +283,13 @@ oder fehlender aktueller Prüfung bleibt WARTEN. Keine Orderfreigabe.
 Zeiten beziehen sich auf Kerzenschlüsse, nicht auf genaue Tick-Zeitpunkte.
 Browserprüfung bei 320/390/1440 mit BTC und Gold. BUY und SELL zusätzlich
 mit kontrollierten Testdaten in scripts/test-radar-story.js geprüft.
+
+## 0.76.0 · Interpretation
+
+radar-story.js interpret() erzeugt die drei Abschnitte der Trading-Karte
+aus dem Fokus, der Struktur und den lokalen Einstellungen. gold-radar.js
+liefert offene H1/H4-Zonen in Rücklaufrichtung und Gegenrichtung sowie den
+Prüfstand der bestehenden Regeln. Eine mögliche Zone belegt keinen Kontakt.
+Die Richtung ist keine Entry-Freigabe. Die Zeitleiste liegt unter Zeitverlauf.
+Tests in scripts/test-radar-story.js prüfen auch fehlende und widersprüchliche
+Daten, aktive Zeitrahmen und eine bereits vorliegende M5-Bestätigung.

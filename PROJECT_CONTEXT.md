@@ -256,3 +256,10 @@ VAPID und Verschlüsselung. Vier Kraken-Märkte aktuell, beide US-Indizes am
 letzten Kassaschluss. Reale iOS-Zustellung und offener US-Handel noch ungeprüft.
 Der separate Kraken-Test mit System-CA und Umgebungsproxy bestätigte BTCUSD
 über WebSocket und ETHUSD über REST mit allen fünf Zeitrahmen.
+
+## 0.73.1 · Marktauswahl
+
+radar-desk.js trennt die Rangfolge auf Home vom gewählten Markt im Trading.
+radar-market aktualisiert die Karte im aktuellen M5-Zeitfenster ohne neuen
+Netzabruf. Beim Wechsel BTC → ETH → Gold auch bei fehlenden Daten prüfen,
+dass grFocus und tradingWorkspace.dataset.asset zusammenpassen.

@@ -16,6 +16,7 @@
     const note=el('grNote'),kind=el('grKind');
     drafts.set(selected,{note:note.value,kind:kind.value});selected=e.detail;
     note.value=drafts.get(selected)?.note||'';kind.value=drafts.get(selected)?.kind||'Beobachtung';
+    if(lastScan&&Date.now()<focusEnd)paintMarket(lastScan);
     el('grResult').textContent=selected+' · nur auf diesem Gerät';
   });
   function describe(symbol,report,source,stale=false){
@@ -36,33 +37,36 @@
   const focus=el('grFocus'),home=el('grHomeFocus');
   const focusKeys=new Set();
   let focusByMarket=new Map(),focusEnd=0;
-  let primed=false;
+  let primed=false,lastScan=null;
+  home.addEventListener('click',()=>{
+    if(lastScan?.best&&Date.now()<focusEnd)
+      buttons.find(b=>b.dataset.symbol===lastScan.best.symbol)?.click();
+  });
   function pendingFocus(message){
-    focusByMarket.clear();
+    lastScan=null;focusByMarket.clear();
     focus.replaceChildren(make('b','JARVIS · Marktbriefing'),make('span',message));
     home.textContent='Trading · '+message;
   }
-  function paintFocus(rows,start){
-    const available=rows.filter(r=>r.focus.rank<6);
-    const gaps=rows.filter(r=>r.focus.rank===6).map(r=>r.symbol);
-    const pick=available[0]?.focus;
-    focusByMarket=new Map(available.map(r=>[r.symbol,r.focus]));
-    focusEnd=(Math.floor(start/five)+1)*five;
+  function paintMarket({start,available,gaps,rows,best}){
+    const pick=focusByMarket.get(selected);
     const header=make('div','');
     header.className='grFocusHead';
     header.append(make('b','JARVIS · Fokus M5/M15'),make('small',fmt(start)+' CH'));
     focus.replaceChildren(header);
-    const title=pick&&pick.rank<=4?pick.symbol+' · '+pick.title:
-      pick?'Kein klares Session-Szenario':'Aktuelle Kerzen fehlen';
-    const next=pick&&pick.rank<=4?pick.next:pick?'Auf einen Session-Sweep mit Rückkehr achten.':'Kerzenversorgung prüfen. Keine aktuelle Richtung ableitbar.';
-    focus.append(make('strong',title));
-    if(pick&&pick.rank<=4)focus.append(make('p',pick.reason));
-    const step=make('div',next);step.className='grFocusNext';focus.append(step);
+    const paused=!prefs(selected).watch;
+    focus.append(make('strong',selected+' · '+(pick?.title||(paused?'Überwachung aus':'Aktuelle Kerzen fehlen'))));
+    if(pick)focus.append(make('p',pick.reason));
+    const step=make('div',pick?.next||(paused?'Unter „Märkte & Muster“ aktivieren.':
+      'M5 oder M15 fehlen oder sind veraltet. Keine aktuelle Richtung ableitbar.'));
+    step.className='grFocusNext';focus.append(step);
     if(pick?.target)focus.append(make('p','Offenes Ziel · '+pick.target+' · Rückkehr verloren bei '+pick.invalid));
     const links=make('div','');links.className='grFocusLinks';
-    for(const row of available.filter(r=>r.focus.rank<=4).slice(0,2)){
-      const button=make('button',row.symbol+' öffnen');button.type='button';
-      button.onclick=()=>el('grScan').querySelector('[data-market="'+row.symbol+'"]')?.click();
+    const partner=session.partner(selected);
+    for(const symbol of new Set([partner,best?.rank<=4?best.symbol:null])){
+      if(!symbol||symbol===selected||!focusByMarket.has(symbol))continue;
+      const button=make('button',(symbol===partner?'Partner · ':'Watchlist · ')+symbol);
+      button.type='button';
+      button.onclick=()=>buttons.find(b=>b.dataset.symbol===symbol)?.click();
       links.append(button);
     }
     if(links.children.length)focus.append(links);
@@ -79,6 +83,18 @@
     const coverage=make('small',available.length+'/'+rows.length+' mit M5 und M15 · keine Entry-Freigabe'+
       (gaps.length?' · Ungeprüft: '+gaps.join(', '):''));
     focus.append(coverage);
+  }
+  function paintFocus(rows,start){
+    const available=rows.filter(r=>r.focus.rank<6);
+    const gaps=rows.filter(r=>r.focus.rank===6).map(r=>r.symbol);
+    const pick=available[0]?.focus;
+    focusByMarket=new Map(available.map(r=>[r.symbol,r.focus]));
+    focusEnd=(Math.floor(start/five)+1)*five;
+    lastScan={start,available,gaps,rows,best:pick};
+    paintMarket(lastScan);
+    const title=pick&&pick.rank<=4?pick.symbol+' · '+pick.title:
+      pick?'Kein klares Session-Szenario':'Aktuelle Kerzen fehlen';
+    const next=pick&&pick.rank<=4?pick.next:pick?'Auf einen Session-Sweep mit Rückkehr achten.':'Kerzenversorgung prüfen. Keine aktuelle Richtung ableitbar.';
     home.replaceChildren(make('small','JARVIS · TRADING · '+available.length+'/'+rows.length+' · '+fmt(start)+' CH'),make('strong',title),make('span',pick&&pick.rank<=3?pick.reason+' '+next:next));
     const ready=available.filter(r=>r.focus.rank===0);
     const fresh=ready.filter(r=>!focusKeys.has(r.focus.key));
@@ -96,7 +112,7 @@
     snapshots.set(d.symbol,d);
     const existing=el('grScan').querySelector('[data-market="'+d.symbol+'"] .grPatternsText');
     if(existing&&prefs(d.symbol).watch&&Date.now()-d.at<five&&d.at<=Date.now())
-      existing.textContent=patternText(d.symbol,d.frames,Date.now());
+      existing.textContent=DGRadarPatterns(prefs(d.symbol),d.frames,Date.now());
   });
   el('grExtra').onchange=()=>root.dispatchEvent(new CustomEvent('radar-options',{detail:null}));
   root.addEventListener('radar-options',()=>{

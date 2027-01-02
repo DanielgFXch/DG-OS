@@ -1,5 +1,12 @@
 # DG OS Roadmap
 
+## 0.73.1 · Marktbezogener Fokus
+
+Das Trading-Briefing folgt dem gewählten Symbol. Der Startbildschirm
+priorisiert weiterhin die Watchlist und öffnet den hervorgehobenen Markt.
+Bei fehlenden Kerzen bleibt die Auswahl sichtbar. Der Marktüberblick
+nutzt auch bei nachgeladenen Kerzen die gemeinsame Musterprüfung.
+
 ## 0.73.0 · Hintergrundmeldungen
 
 - Implementiert und bereitgestellt sind Geräteanmeldung für Push, M5-Prüfung,

@@ -1,3 +1,10 @@
+# v0.73.1 — Marktbezogener Fokus
+
+Das Trading-Briefing folgt dem gewählten Symbol. Der Startbildschirm
+priorisiert weiterhin die Watchlist und öffnet den hervorgehobenen Markt.
+Bei fehlenden Kerzen bleibt die Auswahl sichtbar. Der Marktüberblick
+nutzt auch bei nachgeladenen Kerzen die gemeinsame Musterprüfung.
+
 # v0.73.0 — Hintergrundmeldungen und US-Kassahandel
 
 Unter Trading → Hintergrundmeldungen kann ein verbundenes Gerät Web Push

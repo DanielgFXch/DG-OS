@@ -1,5 +1,12 @@
 # DG OS Roadmap
 
+## 0.75.0 · Trend und Ablauf
+
+Die Trading-Karte zeigt BUY in Grün und SELL in Rot als Strukturrichtung.
+Der Setup-Status steht separat daneben. JARVIS zeigt belegte Ereignisse
+nach Kerzenschluss in Schweizer Zeit und markiert bereits vor dem Sweep
+berührte Ziele. Keine Änderung der Strategie oder Push-Regeln.
+
 ## 0.74.0 · Kompakte Trading-Ansicht
 
 Auswahl, Kurs, Datenstand und nächster Prüfschritt stehen oben. Die

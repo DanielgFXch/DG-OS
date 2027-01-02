@@ -264,3 +264,11 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
  #goldRadar .grSecondary>.grFold:last-child{border-bottom:0}
  #goldRadar .grPrimary>header{margin-top:4px}
 }
+#grFocus .grDecision{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#goldRadar #grFocus .grDecision strong{font:800 24px/1.1 system-ui;letter-spacing:-.03em;color:#ffda8d}
+#goldRadar #grFocus strong[data-tone=buy]{color:#51edac}
+#goldRadar #grFocus strong[data-tone=sell]{color:#ff7885}
+#grFocus .grDecision b{font:700 11px/1.4 system-ui;color:#ffe1a6;background:#372f29;padding:5px 8px;border-radius:6px}
+#grFocus .grTimeline{list-style:none;margin:3px 0 0;padding:0;border-top:1px solid #36536e}
+#grFocus .grTimeline li{display:grid;grid-template-columns:48px 1fr;gap:6px;padding-top:7px}
+#goldRadar #grFocus .grTimeline time{font:600 12px/1.6 system-ui;color:#8ad9ff}

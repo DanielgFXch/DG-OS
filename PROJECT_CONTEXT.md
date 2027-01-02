@@ -272,3 +272,14 @@ grBrief. grSecondary bündelt Marktüberblick, Journal, Muster und Push. Ab
 1000 px stehen beide Bereiche nebeneinander. grLevels enthält die Tabellen.
 Bei Tests erst die jeweiligen Details öffnen. Mobil schliesst ein Klick
 auf ein Symbol die Watchlist, ein Häkchen bleibt separat bedienbar.
+
+## 0.75.0 · Richtung und Ereignisfolge
+
+radar-story.js bereitet die vorhandenen Fokus-Level und M15-Paarvergleiche
+für die Anzeige auf. radar-structure liefert die bestehenden Strukturstimmen
+des ausgewählten Markts. BUY/SELL bezeichnen die D1/H4-Tendenz oder den
+ausgewiesenen einzelnen Zeitrahmen. Bei Konflikten, historischen Daten
+oder fehlender aktueller Prüfung bleibt WARTEN. Keine Orderfreigabe.
+Zeiten beziehen sich auf Kerzenschlüsse, nicht auf genaue Tick-Zeitpunkte.
+Browserprüfung bei 320/390/1440 mit BTC und Gold. BUY und SELL zusätzlich
+mit kontrollierten Testdaten in scripts/test-radar-story.js geprüft.

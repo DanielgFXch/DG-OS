@@ -422,6 +422,7 @@
   }
   function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe',plan=null){
     const box=el('grBrief');
+    root.dispatchEvent(new CustomEvent('radar-structure',{detail:{symbol:active,view:plan?.view||null}}));
     el('grDirection').textContent=title+' · '+status;
     const heading=node('div','','grHeadline');
     heading.append(node('small','JARVIS · '+pair()),node('span',status));
@@ -618,7 +619,10 @@
     const invalid=historical?'Kein aktuelles Szenario.':plan.intact?
       'M5-Schluss '+(sweep.bull?'bei oder unter ':'bei oder über ')+fmt(sweep.level)+' hebt die Sweep-Rückkehr auf. Kein Stop-Loss.':
       plan.aligned?'Rückkehr verloren oder Verlauf unvollständig.':'Ohne passenden Sweep kein belastbares Level.';
-    brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests});
+    brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests,
+      view:{direction,frame,historical,opposed,conflict:!!(conflict||plan.mixed||plan.against),review:!!plan.review,
+        zone:zone&&!historical?level:null,period:Math.floor(at/300000)}});
+
     const bodyBox=node('div','','grInsight grM5Body');
     const fresh=historical||Math.floor(at/300000)===Math.floor(Date.now()/300000);
     const found=fresh&&m5?.found;

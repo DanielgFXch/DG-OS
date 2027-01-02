@@ -220,3 +220,39 @@ Hinweise im Marktüberblick sind optional und nur im Vordergrund sichtbar.
 Lokale Einträge speichern scenario und optional lesson. Bei gleichem Symbol,
 Session und Sweep-Seite ist die jüngste eigene Notiz im Fokus aufklappbar.
 Kein automatisches Training, keine Veränderung der Regeln aus Journaltext.
+
+## 0.73.0 · Hintergrundmeldungen
+
+Die PWA verwendet radar-background.js, der Service Worker öffnet bei einem
+Klick ?radar=SYMBOL#trading. iOS ab 16.4 benötigt die installierte Home-App,
+eine gültige JARVIS-Gerätesitzung und die Zustimmung des Nutzers. Einstellungen
+sind pro Gerät. Beim Ausschalten löscht die Funktion das Abo. Nur aktivierte
+Märkte mit M5 oder M15 Engulfing werden gemeldet. Partnerdaten dienen dem
+Konfliktcheck. Bei Netzfehlern kann die letzte gespeicherte Auswahl fortgelten.
+
+Supabase-Projekt jzvnmhfhyvmmbontsoej, Migration 202701020001_dgos_radar.sql,
+Edge Function dgos-radar. verify_jwt=false wegen eigener Prüfung der
+Gerätesitzung und Eigentümerbindung bzw. des Cron-Secrets im Vault.
+VAPID-Schlüssel und Abos sind nur für den Server lesbar. Cron läuft eine
+Minute nach der M5-Grenze und ruft die Funktion nur bei aktiver Auswahl auf.
+Die Funktion reserviert den letzten Fokus-Schlüssel je Gerät und Markt vor
+dem Versand. Bei Versandfehlern keine Zustellgarantie. TTL 120 Sekunden.
+Kein Auftrag und keine Entry-Freigabe.
+
+Kraken liefert vier Märkte. Yahoo Finance liefert ^NDX und ^GSPC als
+USD-Kassaindizes, möglicherweise verzögert. Für das Briefing braucht es 78
+geschlossene M5-Kerzen vom letzten Werktag und lückenlose aktuelle US-Kerzen
+ab 09.30 America/New_York. Feiertage und verkürzte Vortage werden ausgelassen.
+Der Tagesvergleich im Marktüberblick bleibt getrennt.
+Für den optionalen Metallabruf muss ein berechtigter Twelve-Data-Schlüssel
+als DG_RADAR_TWELVE_KEY in Supabase Edge Function Secrets hinterlegt werden.
+Vorher Tarif und Kontingent prüfen. Beide Metalle können zusammen 576 Abrufe
+pro Tag im Hintergrund plus Vordergrundabrufe verursachen. Keine Übertragung
+des lokalen Schlüssels. Ohne Secret keine Metall-Pushs.
+
+Verifiziert mit WebKit 320/390 und Chromium 1440, simuliertem Push-Abo auf
+390/1440, HTTP 401 ohne Gerät und serverseitigem Test ohne Versand inklusive
+VAPID und Verschlüsselung. Vier Kraken-Märkte aktuell, beide US-Indizes am
+letzten Kassaschluss. Reale iOS-Zustellung und offener US-Handel noch ungeprüft.
+Der separate Kraken-Test mit System-CA und Umgebungsproxy bestätigte BTCUSD
+über WebSocket und ETHUSD über REST mit allen fünf Zeitrahmen.

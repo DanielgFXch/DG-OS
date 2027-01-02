@@ -1,3 +1,16 @@
+# v0.73.0 — Hintergrundmeldungen und US-Kassahandel
+
+Unter Trading → Hintergrundmeldungen kann ein verbundenes Gerät Web Push
+aktivieren. JARVIS prüft im Fünf-Minuten-Takt die ausgewählten Märkte. Eine
+Meldung setzt einen belegten Sweep mit Rückkehr, ein offenes Gegenziel und
+ein späteres passendes M5- oder M15-Engulfing voraus. Antippen öffnet den
+Markt. Flip und Dochte lösen alleine keine Meldung aus.
+
+Für NAS100 und SP500 prüft JARVIS die Hochs und Tiefs des vorigen regulären
+US-Handelstags. Verzögerte Daten bleiben vom aktuellen Briefing ausgeschlossen.
+Für Gold und Silber fehlt der serverseitige Twelve-Data-Zugang. Die lokalen
+Zugänge bleiben auf dem Gerät.
+
 # v0.72.0 — Persönliches Marktbriefing
 
 Startseite und Trading zeigen den ersten Beobachtungspunkt der ausgewählten

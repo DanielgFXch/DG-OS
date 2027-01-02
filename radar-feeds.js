@@ -221,5 +221,5 @@
       stop(){stopped=true;pending.forEach(c=>c.abort())}
     };
   }
-  globalThis.DGRadarFeeds={pack,kraken,twelve,quarters,bitcoin:kraken};
+  globalThis.DGRadarFeeds={pack,aggregate,kraken,twelve,quarters,bitcoin:kraken};
 })();

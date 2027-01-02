@@ -11,3 +11,4 @@
 - Nach Änderungen der Marktauswahl node scripts/test-radar-options.js ausführen und Gold/BTC getrennt nach Reload testen.
 - Bei Änderungen an Kerzen oder Zeitstempeln node scripts/test-candle-time.js ausführen und Gold sowie BTC mit geladenen Tageskerzen in WebKit prüfen.
 - Fokus mit node scripts/test-radar-focus.js sowie Home → Trading, pausierter Auswahl und Journal nach Reload prüfen.
+- Für Push und Kassasessions zusätzlich node scripts/test-radar-background.js prüfen. Bei Änderungen an marketBrain.js, radar-plan.js, radar-focus.js, radar-session.js, radar-feeds.js oder radar-patterns.js auch die Edge Function dgos-radar mit denselben Dateien neu bündeln. Beim flachen Upload die relativen Imports auf ./ umstellen. Cron mit dry=true ohne Versand prüfen. Keine echten Testmeldungen ohne Auftrag.

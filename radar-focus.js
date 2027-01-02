@@ -5,15 +5,30 @@
   const clock=t=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'}).format(t);
   const valid=b=>[b.low,b.high,b.open,b.close].every(n=>Number.isFinite(n)&&n>0)&&
     b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close);
-  function levels(bars,end,untouched=[]){
+  // Cash indices have no Asia candles. Require a complete preceding US session
+  // and every M5 bar since today's open. Skip holidays and shortened sessions.
+  function cashWindow(bars,base,end){
+    const day=new Date(base).getUTCDay();
+    if(!day||day===6)return [];
+    const prior=base-(day===1?3:1)*24*hour;
+    const ny=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
+    const opening=d=>[13.5,14.5].map(h=>d+h*hour).find(t=>ny.format(t)==='09:30');
+    const from=opening(prior),today=opening(base);
+    if(!from||!today||end<=today||end>today+6.5*hour)return [];
+    const rows=bars.filter(b=>time(b)>=from&&time(b)<end);
+    if(rows.length!==78+(end-today)/five||!rows.every((b,i)=>valid(b)&&time(b)===(i<78?from+i*five:today+(i-78)*five)))return [];
+    return [['US-Vortag',0,0,rows,78]];
+  }
+  function levels(bars,end,untouched=[],cash=false){
     const base=Math.floor(end/(24*hour))*24*hour;
     const out=[];
-    for(const [name,start,stop] of [['Asia',0,8],['London',8,16],['NY gestern',-11,-3]]){
+    const windows=cash?cashWindow(bars,base,end):[['Asia',0,8],['London',8,16],['NY gestern',-11,-3]];
+    for(const [name,start,stop,checked,count] of windows){
       const from=base+start*hour,until=base+stop*hour;
       if(end<=until)continue;
-      const rows=bars.filter(b=>time(b)>=from&&time(b)<end);
-      if(rows.length!==(end-from)/five||!rows.every((b,i)=>valid(b)&&time(b)===from+i*five))continue;
-      const n=(until-from)/five,ref=rows.slice(0,n),later=rows.slice(n);
+      const rows=checked||bars.filter(b=>time(b)>=from&&time(b)<end);
+      if(!checked&&(rows.length!==(end-from)/five||!rows.every((b,i)=>valid(b)&&time(b)===from+i*five)))continue;
+      const n=count||(until-from)/five,ref=rows.slice(0,n),later=rows.slice(n);
       const hi=Math.max(...ref.map(b=>b.high)),lo=Math.min(...ref.map(b=>b.low));
       for(const upper of [true,false]){
         const level=upper?hi:lo,target=upper?lo:hi;
@@ -39,7 +54,7 @@
     const fmt=n=>n.toFixed(['EURUSD','GBPUSD'].includes(symbol)?5:symbol==='XAGUSD'?3:2);
     const empty={symbol,rank:6,reason:!ok5&&!ok15?'M5/M15 fehlen oder veraltet':!ok5?'M5 ungeprüft':'M15 ungeprüft'};
     if(!ok5||!ok15)return empty;
-    const open=[],own=levels(bars,end,open),s=own[0];
+    const open=[],own=levels(bars,end,open,['NAS100','SP500'].includes(symbol)),s=own[0];
     const close=bars.at(-1).close;
     const nearest=open.sort((a,b)=>Math.abs(a.level-close)-Math.abs(b.level-close))[0];
     const pair=report?.end===Math.floor(now/900000)*900000?report.levels:[];

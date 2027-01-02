@@ -767,10 +767,18 @@
     }
     if(el('grPair')?.dataset.period!==String(Math.floor(now/900000)))drawPair();
     refreshPairs(now);
+    const relay=globalThis.DGRadarBackground;
+    const remote=(!getKey()||active==='XAUUSD')&&relay?.load(active,now)?.frames;
+    const packed=remote&&feeds.pack(active,remote,null,now);
+    if(packed)packed.provider=relay.source(active);
     if(active!=='XAUUSD'){
       const kraken=usesKraken(),provider=kraken?'Kraken':'Twelve Data';
       if(!marketFeed){
         if(!kraken&&!getKey()){
+          if(packed&&!packed.missing.includes('5min')){
+            if(referenceDue||spot){requestId++;referenceDue=0;spot=null}
+            visual(false);show(packed);return;
+          }
           if(active==='XAGUSD')visual(true);
           el('grKeyBox').hidden=false;
           reference(now);
@@ -810,6 +818,9 @@
     if(snap?.verified&&snap.radarFrames&&q){
       const d=feeds.pack('XAUUSD',snap.radarFrames,q,now);
       if(d?.live&&snap.radarFrames['5min']?.series?.length){show(d);return}
+    }
+    if(packed&&!packed.missing.includes('5min')&&(!data||Date.parse(packed.updatedAt)>Date.parse(data.updatedAt))){
+      show(packed);return;
     }
     if(data){
       show(data);
@@ -914,5 +925,6 @@
   ws.addEventListener('toggle',tick);document.addEventListener('visibilitychange',tick);
   window.addEventListener('hashchange',tick);
   window.addEventListener('pagehide',()=>{marketFeed?.stop();marketFeed=null});
-  setInterval(tick,2000);select();
+  const requested=new URLSearchParams(location.search).get('radar');
+  setInterval(tick,2000);select(buttons.find(b=>b.dataset.symbol===requested)?.dataset.symbol);
 })();

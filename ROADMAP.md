@@ -1,5 +1,15 @@
 # DG OS Roadmap
 
+## 0.73.0 · Hintergrundmeldungen
+
+- Implementiert und bereitgestellt sind Geräteanmeldung für Push, M5-Prüfung,
+  Deep Link zum Markt und M5/M15-Kassadaten für beide US-Indizes.
+- Offen bleiben ein echter iPhone-Empfang bei geschlossener App, eine Messung
+  der Indexverzögerung während der US-Session und ein berechtigter Serverzugang
+  für Gold und Silber. Erst nach Prüfung des Kontingents aktivieren.
+- Versandfehler überwachen und bei temporären Fehlern innerhalb der
+  Kerzengültigkeit erneut versuchen. Keine alten Meldungen nachliefern.
+
 ## 0.72.0 · Persönliches Briefing
 
 - [x] Fokus auf Startseite und Trading, sortierter Überblick und Hinweise bei passendem Engulfing.

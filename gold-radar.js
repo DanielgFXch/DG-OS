@@ -626,6 +626,7 @@
     const range=z=>z.label+'-FVG '+fmt(z.lo)+' – '+fmt(z.hi);
     brief(heading,reason,level,next,status,entry,{objective,invalid,tests:plan.tests,
       view:{direction,frame,historical,opposed,conflict:!!(conflict||plan.mixed||plan.against),review:!!plan.review,
+        objective:target?target.label+' '+fmt(target.level):null,
         pairChecked,pairConflict:plan.mixed||plan.against,zoneConflict:conflict,
         intact:plan.intact,confirmation:pattern?confirmed:null,missing,hasTarget:!!target,
         candidate:candidate?(candidate.dist===0?'Reaktion in der ':'Rücklauf zur ')+range(candidate)+' prüfen.':null,

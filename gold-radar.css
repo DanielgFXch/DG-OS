@@ -279,3 +279,8 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
 #grFocus .grWait li:before{content:'›'}
 #grFocus .grWait li{color:#f1f7ff;font-weight:500}
 #grFocus .grHistory summary{cursor:pointer;color:#9ddaff;padding:6px 0;font:600 12px system-ui}
+#goldRadar #grFocus .grAsia summary{color:#90d4ff;font-size:12px;padding:6px 0;cursor:pointer}
+#goldRadar #grFocus .grAsia small{display:block;margin:4px 0}
+#grAsiaWindow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#grAsiaWindow :is(select,small,output){grid-column:1/-1}
+#goldRadar #grOptions #grAsiaWindow input{display:block;width:100%;box-sizing:border-box;min-width:0;padding:6px;font-size:16px;color:white;background:#102e50;border:1px solid #345978;border-radius:8px}

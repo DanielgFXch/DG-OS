@@ -59,7 +59,7 @@
       status:story?.spent?'WARTEN · Ziel berührt':confirmed?'Setup prüfen':'WARTEN · Setup offen'};
   }
   // Explain the existing decision. No scoring, new confirmations or order logic.
-  function interpret(pick,view,prefs){
+  function interpret(pick,view,prefs,asia){
     const result=verdict(pick,view),story=pick?.story;
     const why=[],against=[],next=[];
     const summary={result,why,against,next};
@@ -81,6 +81,8 @@
       return summary;
     }
     const buy=view.direction>0;
+    const history=!asia?.custom&&asia?.highlights.find(h=>h.tf===5&&h.id===(buy?'low':'high'));
+    const interrupted=!story&&view.direction&&history&&['lost','again'].includes(history.state);
     if(view.opposed)against.push('D1 und H4 zeigen in verschiedene Richtungen.');
     else if(view.direction)why.push(view.frame+(buy?' aufwärts.':' abwärts.'));
     else why.push('D1 und H4 liefern keine klare Richtung.');
@@ -89,6 +91,8 @@
       list.push(story.sweep);
       if(story.divergence)list.push(story.divergence);
       if(story.spent)against.push(story.explanation);
+    }else if(interrupted){
+      against.push(history.state==='again'?'Die erste M5-Rückkehr hielt nicht. Die erneute Rückkehr allein bestätigt kein Setup.':'Der M5-Schluss hat die Sweep-Rückkehr aufgehoben.');
     }else if(pick.rank!==3)why.push(pick.reason);
     if(pick.rank===3)against.push(pick.reason);
     if(view.pairConflict)against.push('Die Paar-Sweeps widersprechen der Richtung.');
@@ -100,7 +104,8 @@
       return summary;
     }
     if(story?.spent)next.push('Neuen Sweep mit Rückkehr und ein neues offenes Ziel abwarten.');
-    else if(!story)next.push(pick.next);
+    else if(interrupted)next.push('Neue Liquidität und eine bestätigte Rückkehr am passenden Level abwarten.');
+    else if(!story)next.push(buy?'Auf einen Tief-Sweep mit M5-Schluss darüber achten.':'Auf einen Hoch-Sweep mit M5-Schluss darunter achten.');
     else if(!view.intact)next.push('Die Rückkehr ist im Detailcheck nicht gesichert. Erneut prüfen.');
     if(story&&!story.spent&&view.intact&&view.confirmation&&pick.rank===0){
       why.push(view.confirmation+'-Engulfing an der passenden FVG bestätigt.');

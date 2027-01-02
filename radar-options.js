@@ -37,7 +37,7 @@
   markets.onchange=e=>{get(e.target.value).watch=e.target.checked;update(null)};
   patterns.onchange=e=>{get(picker.value)[e.target.value]=e.target.checked;update(picker.value)};
   picker.onchange=paint;
-  for(const button of panel.querySelectorAll('button'))button.onclick=()=>{
+  for(const button of panel.querySelectorAll('button[data-watch]'))button.onclick=()=>{
     for(const s of symbols)get(s).watch=button.dataset.watch==='all';
     update(null);
   };

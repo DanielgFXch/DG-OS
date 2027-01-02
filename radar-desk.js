@@ -65,7 +65,10 @@
 
     const paused=!prefs(selected).watch;
     const view=structure?.period===Math.floor(start/five)?structure:null;
-    const {result,why,against,next}=DGRadarStory.interpret(pick,view,prefs(selected));
+
+    const asia=lastScan?.rows.find(r=>r.symbol===selected)?.asia;
+    const {result,why,against,next}=DGRadarStory.interpret(pick,view,prefs(selected),asia);
+    const asiaOpen=focus.querySelector('.grAsia[open]')?.dataset.market===selected;
     const expanded=focus.querySelector('details.grHistory[open]')?.dataset.market===selected;
     focus.replaceChildren(header);
     const decision=make('div','');decision.className='grDecision';
@@ -81,8 +84,22 @@
       block.append(list);focus.append(block);
     }
     group(result.frame?'Warum '+result.label.slice(2)+'?':'Was ist passiert?',why,'grWhy');
+    if(asia){
+      const box=make('div','');box.className='grReasons';
+      box.append(make('b',asia.custom?'Asia · eigener Vergleich':'Asia · Sessionverlauf'));
+      for(const id of ['high','low']){
+        const latest=asia.highlights.filter(h=>h.id===id).sort((a,b)=>b.at-a.at)[0];
+        if(latest)box.append(make('p',latest.text));
+      }
+      const more=make('details','');more.className='grAsia';more.dataset.market=selected;more.open=asiaOpen;
+      more.append(make('summary',asia.title+' · M5 / M15'));
+      for(const line of asia.details)more.append(make('small',line));
+      more.append(make('small','Kerzenschlüsse in CH · Verlauf allein bestätigt kein Setup.'));
+      box.append(more);focus.append(box);
+    }
     group('Was spricht dagegen?',against,'grAgainst');
     group(result.status==='Setup prüfen'?'Noch prüfen':'Worauf warten?',next,'grWait');
+    if(result.frame&&view?.objective)focus.append(make('p','Nächstes offenes Level · '+view.objective));
     if(result.frame&&pick?.target)focus.append(make('p','Session-Ziel · '+pick.target+' · Ungültig bei '+pick.invalid));
     const story=pick?.story;
     if(story){
@@ -238,6 +255,7 @@
         }catch{row.focus={symbol,rank:6};row.patterns='Muster ungeprüft'}
       }
       for(const row of results){
+        row.asia=DGRadarSweeps.summary(row.symbol,frames[row.symbol],start);
         row.focus.story=DGRadarStory.describe(row.focus,frames[row.symbol],reports[row.symbol],start);
       }
       results.sort((a,b)=>a.focus.rank-b.focus.rank||a.rank-b.rank);

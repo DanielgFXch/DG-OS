@@ -293,3 +293,17 @@ Prüfstand der bestehenden Regeln. Eine mögliche Zone belegt keinen Kontakt.
 Die Richtung ist keine Entry-Freigabe. Die Zeitleiste liegt unter Zeitverlauf.
 Tests in scripts/test-radar-story.js prüfen auch fehlende und widersprüchliche
 Daten, aktive Zeitrahmen und eine bereits vorliegende M5-Bestätigung.
+
+## 0.77.0 · Asia-Vergleich
+
+radar-sweeps.js verarbeitet vollständige geschlossene M5- und M15-Reihen
+getrennt. Pro Level bleibt der erste bestätigte Sweep sichtbar. Ein späterer
+Schluss am oder jenseits des Levels hebt die Rückkehr auf. Nach erneutem
+Überschreiten und Schluss zurück wird die erneute Rückkehr dokumentiert.
+Diese Historie erzeugt weder ein neues Signal noch eine Push-Meldung.
+Der Vergleich verwendet standardmässig 00–08 UTC. Ein eigenes Zeitfenster
+in UTC oder Europe/Zurich wird lokal unter dgos.radar.asia.compare.v1
+gespeichert. Mehrdeutige oder fehlende Zeitgrenzen beim Wechsel der
+Sommerzeit bleiben ungeprüft. Keine Asia-Berechnung aus US-Kassakursen.
+TradingView-Screenshots sind keine OHLC-Quelle. Für einen direkten Abgleich
+müssen Börse, Indikatorregeln und Sessionzeiten übereinstimmen.

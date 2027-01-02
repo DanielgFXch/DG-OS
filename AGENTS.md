@@ -13,3 +13,4 @@
 - Fokus mit node scripts/test-radar-focus.js sowie Home → Trading, pausierter Auswahl und Journal nach Reload prüfen.
 - Für Push und Kassasessions zusätzlich node scripts/test-radar-background.js prüfen. Bei Änderungen an marketBrain.js, radar-plan.js, radar-focus.js, radar-session.js, radar-feeds.js oder radar-patterns.js auch die Edge Function dgos-radar mit denselben Dateien neu bündeln. Beim flachen Upload die relativen Imports auf ./ umstellen. Cron mit dry=true ohne Versand prüfen. Keine echten Testmeldungen ohne Auftrag.
 - Trendanzeige mit node scripts/test-radar-story.js prüfen. Den Ablauf vor und nach dem Sweep getrennt testen. Die Farbe gibt keine Entry-Freigabe.
+- Sessionhistorie mit node scripts/test-radar-sweeps.js testen. Speichern der Vergleichszeiten darf die Marktauswahl nicht ändern.

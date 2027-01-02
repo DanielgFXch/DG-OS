@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=21">
+<link rel="stylesheet" href="./gold-radar.css?v=22">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -993,6 +993,15 @@
 <label class="grPaid"><input id="grExtra" type="checkbox" autocomplete="off"> Twelve Data für Metalle und Indizes im Überblick zuschalten</label>
 <small>Nur diese Sitzung · benötigt eigenen Zugang und verbraucht API-Kontingent. Je ausgewähltem Markt bis zu eine weitere Abfrage pro 5-Minuten-Kerze.</small>
 <output></output>
+<details><summary>Asia-Zeiten mit TradingView vergleichen</summary>
+<form id="grAsiaWindow">
+<label>Beginn<input type="time" name="from" step="900" required></label>
+<label>Ende<input type="time" name="to" step="900" required></label>
+<select name="zone" aria-label="Zeitzone"><option value="UTC">UTC</option><option value="Europe/Zurich">Zürich</option></select>
+<button type="submit">Speichern</button><button type="button">Standard</button>
+<small>Nur für den lokalen M5/M15-Vergleich. Strategie und Push bleiben bei 00–08 UTC. Kurse können je nach Börse abweichen.</small>
+<output role="status"></output>
+</form></details>
 </details>
 <details class="grFold" id="grPushPanel">
 <summary>Hintergrundmeldungen</summary>
@@ -1822,12 +1831,13 @@
 <script src="./radar-feeds.js?v=12"></script>
 <script src="./radar-session.js?v=3"></script>
 <script src="./radar-plan.js?v=5"></script>
-<script src="./radar-options.js?v=1"></script>
+<script src="./radar-options.js?v=2"></script>
 <script src="./radar-focus.js?v=2"></script>
 <script src="./radar-patterns.js?v=1"></script>
 <script src="./radar-background.js?v=1"></script>
-<script src="./radar-story.js?v=2"></script>
-<script src="./radar-desk.js?v=9"></script>
-<script src="./gold-radar.js?v=26"></script>
+<script src="./radar-story.js?v=3"></script>
+<script src="./radar-sweeps.js?v=1"></script>
+<script src="./radar-desk.js?v=10"></script>
+<script src="./gold-radar.js?v=27"></script>
 </body>
 </html>

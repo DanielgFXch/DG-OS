@@ -1,5 +1,13 @@
 # DG OS Roadmap
 
+## 0.77.0 · Asia-Sweeps
+
+Der Sessionverlauf zeigt M5- und M15-Sweeps auch nach verlorener oder
+erneuter Rückkehr. Die Vergleichszeiten unter Märkte & Muster gelten nur
+lokal für diese Anzeige. Für den exakten Abgleich mit TradingView sind
+Symbolanbieter und Indikatorzeiten noch zu überprüfen. Das nächste offene
+Level wird bei vorhandener Richtung getrennt vom Setup angezeigt.
+
 ## 0.76.0 · Marktbriefing
 
 Die Trading-Karte erklärt die Strukturrichtung, belegte Sweeps und

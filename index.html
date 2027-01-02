@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./tradingview-feed.css?v=1" />
   <link rel="stylesheet" href="./dg-unified-premium.css?v=1" />
   <title>DG OS · Dein Tag</title>
-<link rel="stylesheet" href="./gold-radar.css?v=18">
+<link rel="stylesheet" href="./gold-radar.css?v=19">
 </head>
 <body>
   <svg class="ic-sprite" aria-hidden="true">
@@ -941,9 +941,48 @@
         </div>
 
         <section id="goldRadar" aria-label="Marktübersicht">
-<section id="grFocus" aria-label="Persönliches Marktbriefing" aria-live="polite">JARVIS prüft deine Märkte …</section>
 <div class="grBar"><button type="button" id="grToggle" aria-expanded="false" aria-controls="grList"><span>Watchlist<small id="grProgress"></small></span></button><div id="grStrip" role="group" aria-label="Markt wechseln"></div></div>
 <button type="button" id="grAlert" role="status" hidden></button>
+<div class="grDesk"><div class="grRail" id="grList" hidden><div class="grListTitle"><strong>Watchlist</strong><span id="grDay"></span></div>
+<div id="grTotals"><span>Analyse</span><span id="grLon">London<b>0/8</b></span><span id="grNy">NY<b>0/8</b></span></div>
+<div id="grWatch" role="group" aria-label="Markt wählen und Analyse abhaken">
+<button type="button" data-symbol="XAUUSD" data-name="Gold" data-chart="OANDA:XAUUSD" title="Gold" aria-pressed="true"><i aria-hidden="true" style="background:#b17d19">Au<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/metal/gold.svg"></i>XAUUSD</button>
+<button type="button" data-symbol="XAGUSD" data-name="Silber" data-chart="OANDA:XAGUSD" title="Silber" aria-pressed="false"><i aria-hidden="true" style="background:#73869f">Ag<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/metal/silver.svg"></i>XAGUSD</button>
+<button type="button" data-symbol="EURUSD" data-name="Euro / Dollar" data-chart="OANDA:EURUSD" title="Euro / Dollar" aria-pressed="false"><i aria-hidden="true" style="background:#3265c4">€<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/EU.svg"><img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/US.svg"></i>EURUSD</button>
+<button type="button" data-symbol="GBPUSD" data-name="Pfund / Dollar" data-chart="OANDA:GBPUSD" title="Pfund / Dollar" aria-pressed="false"><i aria-hidden="true" style="background:#9458a9">£<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/GB.svg"><img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/US.svg"></i>GBPUSD</button>
+<button type="button" data-symbol="NAS100" data-name="Nasdaq 100" data-chart="NASDAQ:NDX" title="Nasdaq 100" aria-pressed="false"><i aria-hidden="true" style="background:#138893">N<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/indices/nasdaq-100.svg"></i>NAS100</button>
+<button type="button" data-symbol="SP500" data-name="S&P 500" data-chart="SP:SPX" title="S&P 500" aria-pressed="false"><i aria-hidden="true" style="background:#b64452">S<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/indices/s-and-p-500.svg"></i>SP500</button>
+<button type="button" data-symbol="BTCUSD" data-name="Bitcoin" data-chart="KRAKEN:BTCUSD" title="Bitcoin" aria-pressed="false"><i aria-hidden="true" style="background:#e98313">₿<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/crypto/XTVCBTC.svg"></i>BTCUSD</button>
+<button type="button" data-symbol="ETHUSD" data-name="Ethereum" data-chart="KRAKEN:ETHUSD" title="Ethereum" aria-pressed="false"><i aria-hidden="true" style="background:#606ec3">♦<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/crypto/XTVCETH.svg"></i>ETHUSD</button>
+</div><div class="grDue"><span role="status" id="grReminder"></span><button type="button" id="grNext" hidden></button></div></div>
+<div class="grBoard"><div class="grPrimary"><header><div><small id="grAsset">XAU/USD · Gold</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
+</header>
+<section id="grFocus" aria-label="Persönliches Marktbriefing" aria-live="polite">JARVIS prüft deine Märkte …</section>
+<details id="grAnalysis" class="grFold">
+<summary><span>Marktanalyse</span><strong id="grDirection">Daten werden geprüft</strong></summary>
+<aside id="grBrief" aria-label="JARVIS Marktbriefing"></aside>
+</details>
+<nav><a id="grChart" target="_blank" rel="noopener noreferrer">TradingView ↗</a><button id="grRefresh" type="button" aria-label="Aktualisieren">↻ Update</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav>
+</div>
+<div class="grSecondary">
+<details id="grDeskTools" class="grFold">
+<summary>Marktüberblick <small id="grCoverage"></small></summary>
+<small id="grScanStatus">8 Märkte</small><small id="grGaps"></small>
+<div id="grScan"></div>
+<label><input id="grFocusAlerts" type="checkbox"> Neue Sweeps mit passendem Engulfing hier melden</label><br>
+<label><input id="grAlerts" type="checkbox"> Neue M15-Divergenzen hier melden</label>
+<small>Muster nur mit aktuellen Kerzen · keine Entry-Freigabe. Hinweise zu Kraken-Paaren nur bei sichtbarer Trading-Ansicht.</small>
+</details>
+<details id="grJournal" class="grFold">
+<summary>Journal &amp; Rückblick <small id="grCount"></small></summary>
+<label>Entscheidung <select id="grKind"><option>Beobachtung</option><option>Long</option><option>Short</option><option>Ausgelassen</option><option>Strategiebeispiel</option></select></label>
+<textarea id="grNote" aria-label="Notiz für das Journal" rows="3" placeholder="Was hat dich überzeugt? Was hat gefehlt?"></textarea>
+<button type="button" id="grSave">Mit Briefing speichern</button>
+<button type="button" id="grExport">JSON-Export</button>
+<small id="grResult" role="status">Nur auf diesem Gerät gespeichert.</small>
+<details id="grReview"><summary>London → New York nachprüfen</summary>
+<p>Lückenlose M5-Verläufe bis zum Datenstand. War um 13 Uhr UTC ein Asia-Gegenziel offen? Was kam bis 21 Uhr zuerst, Zielkontakt oder Verlust der Rückkehr per M5-Schluss? Keine simulierten Trades.</p><div id="grReplay"></div></details>
+<div id="grEntries"></div></details>
 <details id="grOptions" class="grFold">
 <summary>Märkte &amp; Muster <small></small></summary>
 <div class="grPickHead"><b>Überwachen</b><button type="button" data-watch="all">Alle</button><button type="button" data-watch="none">Keine</button></div>
@@ -961,47 +1000,17 @@
 <small id="grPushStatus" role="status">Geräteverbindung prüfen …</small>
 <small>Nur Beobachtung · kein Entry. Kraken für Krypto und Devisen, US-Indizes nur während des Kassahandels bei aktuellen Daten. Zustellung kann sich verzögern.</small>
 </details>
-<details id="grDeskTools" class="grFold">
-<summary>Marktüberblick <small id="grScanStatus">8 Märkte</small></summary>
-<div id="grScan"></div>
-<label><input id="grFocusAlerts" type="checkbox"> Neue Sweeps mit passendem Engulfing hier melden</label><br>
-<label><input id="grAlerts" type="checkbox"> Neue M15-Divergenzen hier melden</label>
-<small>Muster nur mit aktuellen Kerzen · keine Entry-Freigabe. Hinweise zu Kraken-Paaren nur bei sichtbarer Trading-Ansicht.</small>
-</details>
-<div class="grDesk"><div class="grRail" id="grList" hidden><div class="grListTitle"><strong>Watchlist</strong><span id="grDay"></span></div>
-<div id="grTotals"><span>Analyse</span><span id="grLon">London<b>0/8</b></span><span id="grNy">NY<b>0/8</b></span></div>
-<div id="grWatch" role="group" aria-label="Markt wählen und Analyse abhaken">
-<button type="button" data-symbol="XAUUSD" data-name="Gold" data-chart="OANDA:XAUUSD" title="Gold" aria-pressed="true"><i aria-hidden="true" style="background:#b17d19">Au<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/metal/gold.svg"></i>XAUUSD</button>
-<button type="button" data-symbol="XAGUSD" data-name="Silber" data-chart="OANDA:XAGUSD" title="Silber" aria-pressed="false"><i aria-hidden="true" style="background:#73869f">Ag<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/metal/silver.svg"></i>XAGUSD</button>
-<button type="button" data-symbol="EURUSD" data-name="Euro / Dollar" data-chart="OANDA:EURUSD" title="Euro / Dollar" aria-pressed="false"><i aria-hidden="true" style="background:#3265c4">€<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/EU.svg"><img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/US.svg"></i>EURUSD</button>
-<button type="button" data-symbol="GBPUSD" data-name="Pfund / Dollar" data-chart="OANDA:GBPUSD" title="Pfund / Dollar" aria-pressed="false"><i aria-hidden="true" style="background:#9458a9">£<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/GB.svg"><img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/country/US.svg"></i>GBPUSD</button>
-<button type="button" data-symbol="NAS100" data-name="Nasdaq 100" data-chart="NASDAQ:NDX" title="Nasdaq 100" aria-pressed="false"><i aria-hidden="true" style="background:#138893">N<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/indices/nasdaq-100.svg"></i>NAS100</button>
-<button type="button" data-symbol="SP500" data-name="S&P 500" data-chart="SP:SPX" title="S&P 500" aria-pressed="false"><i aria-hidden="true" style="background:#b64452">S<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/indices/s-and-p-500.svg"></i>SP500</button>
-<button type="button" data-symbol="BTCUSD" data-name="Bitcoin" data-chart="KRAKEN:BTCUSD" title="Bitcoin" aria-pressed="false"><i aria-hidden="true" style="background:#e98313">₿<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/crypto/XTVCBTC.svg"></i>BTCUSD</button>
-<button type="button" data-symbol="ETHUSD" data-name="Ethereum" data-chart="KRAKEN:ETHUSD" title="Ethereum" aria-pressed="false"><i aria-hidden="true" style="background:#606ec3">♦<img alt="" width="21" height="21" referrerpolicy="no-referrer" src="https://s3-symbol-logo.tradingview.com/crypto/XTVCETH.svg"></i>ETHUSD</button>
-</div><div class="grDue"><span role="status" id="grReminder"></span><button type="button" id="grNext" hidden></button></div></div>
-<div class="grBoard"><header><div><small id="grAsset">XAU/USD · Gold</small><strong id="grPrice">—</strong><small id="grTime">Snapshot laden …</small></div>
-<nav><a id="grChart" target="_blank" rel="noopener noreferrer">TradingView ↗</a><button id="grRefresh" type="button">Aktualisieren</button><button id="grConnect" type="button">Live verbinden</button><button id="grAsk" type="button">Jarvis fragen</button></nav></header>
-<aside id="grBrief" aria-label="JARVIS Marktbriefing"></aside>
-<details id="grJournal" class="grFold">
-<summary>Journal &amp; Rückblick <small id="grCount"></small></summary>
-<label>Entscheidung <select id="grKind"><option>Beobachtung</option><option>Long</option><option>Short</option><option>Ausgelassen</option><option>Strategiebeispiel</option></select></label>
-<textarea id="grNote" aria-label="Notiz für das Journal" rows="3" placeholder="Was hat dich überzeugt? Was hat gefehlt?"></textarea>
-<button type="button" id="grSave">Mit Briefing speichern</button>
-<button type="button" id="grExport">JSON-Export</button>
-<small id="grResult" role="status">Nur auf diesem Gerät gespeichert.</small>
-<details id="grReview"><summary>London → New York nachprüfen</summary>
-<p>Lückenlose M5-Verläufe bis zum Datenstand. War um 13 Uhr UTC ein Asia-Gegenziel offen? Was kam bis 21 Uhr zuerst, Zielkontakt oder Verlust der Rückkehr per M5-Schluss? Keine simulierten Trades.</p><div id="grReplay"></div></details>
-<div id="grEntries"></div></details>
+</div>
 <div id="grVisual" hidden></div><div id="grKeyBox" hidden><input id="grKey" type="password" autocomplete="off" aria-label="Twelve Data API-Key" placeholder="Twelve Data API-Key"><button id="grLoad" type="button">Kerzen laden</button> <small>Optional für JARVIS · direkt an Twelve Data</small></div>
-<div id="grTick"></div><aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
+<div id="grTick"></div><details class="grFold" id="grLevels"><summary>Liquidität, FVG &amp; Struktur</summary>
+<aside id="grContext">JARVIS · Warte auf Marktdaten</aside>
 <div class="grGrid">
 <section><h3>Liquidity Radar</h3><table><thead><tr><th>Zeitraum</th><th>High</th><th>Low</th></tr></thead><tbody id="grRows"></tbody></table>
 <small>Letzte = vorherige Session mit Datum. Swept = Ausbruch und M5-Schluss zurück. Ungeprüft = Verlauf unvollständig.</small></section>
 <div><section><h3>Fair Value Gaps</h3><div class="grGroup"><span>TF</span><span class="mint">Bullish</span><span class="pink">Bearish</span></div><div id="grZones"></div>
 <small>Der Füllgrad zeigt, wie weit der Kurs seit der Bildung maximal in die Zone vorgedrungen ist. Der Abstand zeigt die Lage zum Datenstand.</small></section>
 <section><h3>Letzte Ereignisse · CH</h3><div id="grLog"></div></section></div>
-</div></div></div></section>
+</div></details></div></div></section>
 <details id="grTools"><summary>Session, TradingView &amp; weitere Analysen</summary>
 <section class="trading-jarvis-launch" id="tradingJarvisLaunch" aria-labelledby="tradingJarvisLaunchTitle">
           <div class="trading-jarvis-launch-copy">
@@ -1817,7 +1826,7 @@
 <script src="./radar-focus.js?v=2"></script>
 <script src="./radar-patterns.js?v=1"></script>
 <script src="./radar-background.js?v=1"></script>
-<script src="./radar-desk.js?v=6"></script>
-<script src="./gold-radar.js?v=23"></script>
+<script src="./radar-desk.js?v=7"></script>
+<script src="./gold-radar.js?v=24"></script>
 </body>
 </html>

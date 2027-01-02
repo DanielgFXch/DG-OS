@@ -147,11 +147,6 @@ body[data-dgos-route="trading"] .bottom-nav{position:relative!important;bottom:0
  #goldRadar #grStrip button[aria-pressed=true]{color:white;opacity:1}
  #goldRadar #grWatch{max-height:none}
  #grStrip:before,#grStrip:after{content:"";display:block;height:18px}
- #goldRadar header nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
- #goldRadar header nav:has(#grAsk[hidden]){grid-template-columns:1fr 1fr}
- #goldRadar header nav :is(button,a){font-size:11px!important;line-height:1.15;padding:3px!important;white-space:normal;overflow-wrap:anywhere;min-width:0}
- #goldRadar #grRefresh{font-size:0!important}
- #goldRadar #grRefresh:after{content:'↻ Update';font-size:11px}
 }
 #grContext details{margin-top:7px;color:#b8d6ef;font-size:12px}
 #grContext summary{cursor:pointer}
@@ -231,3 +226,41 @@ body:not([data-dgos-route="home"]) #grHomeFocus{display:none!important}
 #grFocus .grFocusNext{font-weight:600;color:#f3faff}
 #goldRadar #grFocus button{padding:8px 12px;min-height:38px;font-size:12px;color:#bdeaff;background:#103357;border:1px solid #42658a;border-radius:9px;white-space:normal}
 #grBrief{scroll-margin-top:180px}
+
+/* Market, current observation and next step precede optional details. */
+#goldRadar .grPrimary>header{margin:12px 2px;display:block}
+#goldRadar .grPrimary>header>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+#goldRadar #grPrice{font-size:clamp(21px,5vw,27px);margin:0;line-height:1.2}
+#goldRadar #grTime{grid-column:1/-1;font-size:12px;line-height:1.4}
+#goldRadar #grFocus{border-radius:12px;border-left-width:2px;margin:0;padding:14px;gap:8px;font-size:14px}
+#goldRadar #grFocus .grFocusNext{border-top:1px solid #36536e;padding-top:9px}
+#goldRadar #grFocus .grFocusNext:before{content:"Als Nächstes";display:block;color:#86dafa;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+#goldRadar #grFocus .grFocusLinks button{background:transparent;padding:5px 9px;font-size:12px;min-height:36px}
+#goldRadar .grPrimary>nav{display:flex;gap:6px;margin:10px 0 14px;text-align:center}
+#goldRadar .grPrimary>nav :is(button,a){flex:1;min-width:0;font:600 12px/1.2 system-ui!important;padding:5px 2px!important;min-height:40px;display:grid;place-items:center;box-sizing:border-box}
+#goldRadar .grBoard .grFold{border:0;border-bottom:1px solid #2b4665;border-radius:0;background:transparent;margin:0;padding-inline:2px}
+#goldRadar .grBoard .grFold>summary{display:flex;align-items:center;gap:7px;min-height:46px;padding:4px 0;list-style:none;font-size:14px;color:#e0efff;line-height:1.35}
+#goldRadar .grBoard .grFold>summary::-webkit-details-marker{display:none}
+#goldRadar .grBoard .grFold>summary:after{content:"";width:7px;height:7px;flex:none;border:solid #88c8f4;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 6px 0 auto}
+#goldRadar .grBoard .grFold[open]>summary:after{transform:rotate(45deg)}
+#goldRadar #grAnalysis>summary{display:grid;grid-template-columns:1fr auto;gap:3px;padding:10px 0}
+#goldRadar #grAnalysis>summary:after{grid-column:2;grid-row:1/3}
+#grAnalysis>summary span{font-size:11px;color:#87cdff;text-transform:uppercase;letter-spacing:.06em}
+#goldRadar #grAnalysis #grDirection{font-size:14px}
+#goldRadar #grLevels{margin-top:5px}
+#goldRadar[data-loaded=no] #grLevels{display:none}
+@media(max-width:700px){
+ #goldRadar #grStrip{height:60px}
+ #goldRadar #grStrip:before,#goldRadar #grStrip:after{height:12px}
+ #goldRadar #grFocus{padding:11px 12px;font-size:13px}
+ #goldRadar .grPrimary>nav :is(button,a){font-size:11px!important;overflow-wrap:anywhere}
+ #goldRadar #grAsset{letter-spacing:0}
+}
+#goldRadar .grPrimary,#goldRadar .grSecondary{min-width:0}
+@media(min-width:1000px){
+ #goldRadar .grBoard{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:24px;align-items:start}
+ #goldRadar .grBoard>:not(.grPrimary,.grSecondary){grid-column:1/-1}
+ #goldRadar .grSecondary{padding:5px 16px 10px;border:1px solid #294766;background:#081c33;border-radius:14px}
+ #goldRadar .grSecondary>.grFold:last-child{border-bottom:0}
+ #goldRadar .grPrimary>header{margin-top:4px}
+}

@@ -1,5 +1,13 @@
 # DG OS Roadmap
 
+## 0.74.0 · Kompakte Trading-Ansicht
+
+Auswahl, Kurs, Datenstand und nächster Prüfschritt stehen oben. Die
+Marktanalyse zeigt ihre Kernaussage bereits im geschlossenen Zustand.
+Liquidität, FVG und Struktur lassen sich separat aufklappen. Auf grossen
+Bildschirmen stehen Marktüberblick, Journal und Einstellungen rechts.
+Kein Wechsel bei Datenquellen, Strategie oder Push-Regeln.
+
 ## 0.73.1 · Marktbezogener Fokus
 
 Das Trading-Briefing folgt dem gewählten Symbol. Der Startbildschirm

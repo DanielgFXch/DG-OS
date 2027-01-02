@@ -263,3 +263,12 @@ radar-desk.js trennt die Rangfolge auf Home vom gewählten Markt im Trading.
 radar-market aktualisiert die Karte im aktuellen M5-Zeitfenster ohne neuen
 Netzabruf. Beim Wechsel BTC → ETH → Gold auch bei fehlenden Daten prüfen,
 dass grFocus und tradingWorkspace.dataset.asset zusammenpassen.
+
+## 0.74.0 · Trading-Layout
+
+In index.html enthält grPrimary den Kurs und grFocus sowie die aufklappbare
+Marktanalyse grAnalysis. gold-radar.js aktualisiert grDirection zusammen mit
+grBrief. grSecondary bündelt Marktüberblick, Journal, Muster und Push. Ab
+1000 px stehen beide Bereiche nebeneinander. grLevels enthält die Tabellen.
+Bei Tests erst die jeweiligen Details öffnen. Mobil schliesst ein Klick
+auf ein Symbol die Watchlist, ein Häkchen bleibt separat bedienbar.

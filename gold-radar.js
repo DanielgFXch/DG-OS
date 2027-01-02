@@ -422,6 +422,7 @@
   }
   function brief(title,reason,level,wait,status='KONTEXT',entry='Keine Freigabe',plan=null){
     const box=el('grBrief');
+    el('grDirection').textContent=title+' · '+status;
     const heading=node('div','','grHeadline');
     heading.append(node('small','JARVIS · '+pair()),node('span',status));
     box.replaceChildren(heading,node('strong',title),node('p',reason));
@@ -845,7 +846,10 @@
     clear(pair()+' wird geladen …');
     tick();
   }
-  for(const b of buttons)b.onclick=()=>{if(active!==b.dataset.symbol)select(b.dataset.symbol)};
+  for(const b of buttons)b.onclick=()=>{
+    if(active!==b.dataset.symbol)select(b.dataset.symbol);
+    if(wheel.matches&&!list.hidden)toggle.click();
+  };
   // A tick belongs to a market, session and Zurich calendar day, independent of price updates.
   function setupChecklist(){
     const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'});

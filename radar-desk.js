@@ -44,6 +44,7 @@
   });
   function pendingFocus(message){
     lastScan=null;focusByMarket.clear();
+    el('grCoverage').textContent=el('grGaps').textContent='';
     focus.replaceChildren(make('b','JARVIS · Marktbriefing'),make('span',message));
     home.textContent='Trading · '+message;
   }
@@ -51,7 +52,7 @@
     const pick=focusByMarket.get(selected);
     const header=make('div','');
     header.className='grFocusHead';
-    header.append(make('b','JARVIS · Fokus M5/M15'),make('small',fmt(start)+' CH'));
+    header.append(make('b','JARVIS · M5 / M15'),make('small',fmt(start)+' CH'));
     focus.replaceChildren(header);
     const paused=!prefs(selected).watch;
     focus.append(make('strong',selected+' · '+(pick?.title||(paused?'Überwachung aus':'Aktuelle Kerzen fehlen'))));
@@ -80,9 +81,9 @@
         }
       }catch{/* The scan is independent of local storage. */}
     }
-    const coverage=make('small',available.length+'/'+rows.length+' mit M5 und M15 · keine Entry-Freigabe'+
-      (gaps.length?' · Ungeprüft: '+gaps.join(', '):''));
-    focus.append(coverage);
+    el('grCoverage').textContent=available.length+'/'+rows.length+' aktuell';
+    el('grGaps').textContent=gaps.length?'M5/M15 ungeprüft · '+gaps.join(', '):'';
+    focus.append(make('small','Nur Beobachtung · keine Entry-Freigabe'));
   }
   function paintFocus(rows,start){
     const available=rows.filter(r=>r.focus.rank<6);
@@ -216,7 +217,7 @@
           buttons.find(b=>b.dataset.symbol===row.symbol)?.click();
           desk.open=false;
           if(!el('grList').hidden)el('grToggle').click();
-          el('grBrief').scrollIntoView({block:'nearest'});
+          focus.scrollIntoView({block:'nearest'});
         };
         grid.append(button);
         if(row.rank===0&&prior.has(row.symbol)&&prior.get(row.symbol)!==row.key&&(['BTCUSD','EURUSD'].includes(row.symbol)||!watched.includes(session.partner(row.symbol))))
